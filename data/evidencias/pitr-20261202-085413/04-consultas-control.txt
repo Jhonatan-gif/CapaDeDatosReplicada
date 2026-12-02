@@ -1,0 +1,14 @@
+## Consultas de control en la instancia restaurada
+  estado   | count  |     sum      
+-----------+--------+--------------
+ cancelado | 500000 | 124793493.76
+ entregado | 500000 | 124986034.76
+ enviado   | 500000 | 125083080.08
+ pendiente | 500000 | 125010444.27
+(4 rows)
+
+         ultimo_pedido         |     ultima_tx_reproducida     | timeline 
+-------------------------------+-------------------------------+----------
+ 2026-12-02 13:54:15.689849+00 | 2026-12-02 13:54:23.333423+00 |        7
+(1 row)
+

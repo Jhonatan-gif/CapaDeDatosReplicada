@@ -1,0 +1,17 @@
+{
+  "experimento": "pitr-20261202-083302",
+  "filas_cargadas": 50000,
+  "t_objetivo": "2026-12-02 13:33:08.037981+00",
+  "t_error": "2026-12-02 13:33:11.613555+00",
+  "filas_borradas_por_error": 50000,
+  "filas_que_debian_borrarse": 12500,
+  "huella_antes_del_error": "50000 | bdfe797cac78997220135807245fee5a",
+  "huella_despues_del_error": "0 | d41d8cd98f00b204e9800998ecf8427e",
+  "huella_restaurada": "50000 | bdfe797cac78997220135807245fee5a",
+  "datos_coinciden": true,
+  "rto_restauracion_s": 8.9,
+  "rto_fase_restore_s": 4.2,
+  "rto_fase_replay_y_promocion_s": 4.6,
+  "rpo_ventana_s": 3.576,
+  "transacciones_perdidas": 0
+}
