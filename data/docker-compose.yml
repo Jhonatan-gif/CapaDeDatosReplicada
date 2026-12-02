@@ -1,0 +1,230 @@
+# LogiAndes · Tarea 3 · Capa de datos replicada y tolerante a fallos
+# Ruta A: Patroni + etcd (3 nodos) + HAProxy + pgBackRest -> MinIO (S3, provisional)
+#
+# Las redes reproducen el direccionamiento de la Tarea 2:
+#   red_datos         10.0.21.0/24  (subred de datos, sin salida a Internet)
+#   red_app           10.0.11.0/24  (subred de aplicación: único origen permitido hacia 5432)
+#   red_restauracion  10.0.29.0/24  (entorno aislado para la restauración PITR)
+#
+# Secretos: se leen de data/.env (NO versionado). Ver .env.example.
+
+name: logiandes-datos
+
+x-pg-env: &pg-env
+  PATRONI_SUPERUSER_USERNAME: postgres
+  PATRONI_SUPERUSER_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?falta en .env}
+  PATRONI_REPLICATION_USERNAME: replicator
+  PATRONI_REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:?falta en .env}
+  PGBACKREST_REPO1_S3_KEY: ${PGBACKREST_REPO1_S3_KEY:?falta en .env}
+  PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_REPO1_S3_KEY_SECRET:?falta en .env}
+  PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_REPO1_CIPHER_PASS:?falta en .env}
+
+x-pg: &pg
+  build: ./patroni
+  image: logiandes/patroni-pg16:1.0
+  stop_grace_period: 30s
+  depends_on: [etcd1, etcd2, etcd3, minio]
+  restart: "no"            # tras el kill no se reinicia solo: la reincorporación se mide a mano
+
+x-etcd: &etcd
+  image: quay.io/coreos/etcd:v3.5.17
+  restart: unless-stopped
+
+services:
+  # ---------------------------------------------------------------- etcd (DCS)
+  etcd1:
+    <<: *etcd
+    container_name: etcd1
+    hostname: etcd1
+    command: >
+      etcd --name etcd1 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://10.0.21.11:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://10.0.21.11:2380
+      --initial-cluster etcd1=http://10.0.21.11:2380,etcd2=http://10.0.21.12:2380,etcd3=http://10.0.21.13:2380
+      --initial-cluster-token logiandes-etcd --initial-cluster-state new
+    volumes: [etcd1:/etcd-data]
+    networks: { red_datos: { ipv4_address: 10.0.21.11 } }
+  etcd2:
+    <<: *etcd
+    container_name: etcd2
+    hostname: etcd2
+    command: >
+      etcd --name etcd2 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://10.0.21.12:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://10.0.21.12:2380
+      --initial-cluster etcd1=http://10.0.21.11:2380,etcd2=http://10.0.21.12:2380,etcd3=http://10.0.21.13:2380
+      --initial-cluster-token logiandes-etcd --initial-cluster-state new
+    volumes: [etcd2:/etcd-data]
+    networks: { red_datos: { ipv4_address: 10.0.21.12 } }
+  etcd3:
+    <<: *etcd
+    container_name: etcd3
+    hostname: etcd3
+    command: >
+      etcd --name etcd3 --data-dir /etcd-data
+      --listen-client-urls http://0.0.0.0:2379 --advertise-client-urls http://10.0.21.13:2379
+      --listen-peer-urls http://0.0.0.0:2380 --initial-advertise-peer-urls http://10.0.21.13:2380
+      --initial-cluster etcd1=http://10.0.21.11:2380,etcd2=http://10.0.21.12:2380,etcd3=http://10.0.21.13:2380
+      --initial-cluster-token logiandes-etcd --initial-cluster-state new
+    volumes: [etcd3:/etcd-data]
+    networks: { red_datos: { ipv4_address: 10.0.21.13 } }
+
+  # ------------------------------------------------------- PostgreSQL 16 + Patroni
+  pg1:
+    <<: *pg
+    container_name: pg1
+    hostname: pg1
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg1
+      PATRONI_RESTAPI_CONNECT_ADDRESS: 10.0.21.21:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.0.21.21:5432
+    volumes:
+      - ./patroni/patroni.yml:/etc/patroni/patroni.yml:ro
+      - ./pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./tls/generados:/tls-src:ro
+      - pg1:/var/lib/postgresql/data
+    networks: { red_datos: { ipv4_address: 10.0.21.21 } }
+  pg2:
+    <<: *pg
+    container_name: pg2
+    hostname: pg2
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg2
+      PATRONI_RESTAPI_CONNECT_ADDRESS: 10.0.21.22:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.0.21.22:5432
+    volumes:
+      - ./patroni/patroni.yml:/etc/patroni/patroni.yml:ro
+      - ./pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./tls/generados:/tls-src:ro
+      - pg2:/var/lib/postgresql/data
+    networks: { red_datos: { ipv4_address: 10.0.21.22 } }
+  pg3:
+    <<: *pg
+    container_name: pg3
+    hostname: pg3
+    environment:
+      <<: *pg-env
+      PATRONI_NAME: pg3
+      PATRONI_RESTAPI_CONNECT_ADDRESS: 10.0.21.23:8008
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: 10.0.21.23:5432
+    volumes:
+      - ./patroni/patroni.yml:/etc/patroni/patroni.yml:ro
+      - ./pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./tls/generados:/tls-src:ro
+      - pg3:/var/lib/postgresql/data
+    networks: { red_datos: { ipv4_address: 10.0.21.23 } }
+
+  # ----------------------------------------- Punto de acceso rw (5432) / ro (5433)
+  haproxy:
+    image: haproxy:2.9-alpine
+    container_name: haproxy
+    hostname: haproxy
+    restart: unless-stopped
+    volumes: [./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro]
+    ports: ["127.0.0.1:7000:7000"]   # solo la página de estadísticas, y solo en localhost
+    networks:
+      red_datos: { ipv4_address: 10.0.21.10 }
+      red_app:   { ipv4_address: 10.0.11.10 }
+
+  # ---------------------------------- Almacenamiento de objetos S3 (provisional)
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    hostname: minio
+    restart: unless-stopped
+    command: server /data --certs-dir /certs --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?falta en .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?falta en .env}
+    volumes:
+      - minio:/data
+      - ./tls/generados/minio:/certs:ro
+    networks:
+      red_datos:        { ipv4_address: 10.0.21.30 }
+      red_restauracion: { ipv4_address: 10.0.29.30 }
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: minio-init
+    depends_on: [minio]
+    entrypoint: ["/bin/sh", "/init/init.sh"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      PGBACKREST_REPO1_S3_KEY: ${PGBACKREST_REPO1_S3_KEY}
+      PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_REPO1_S3_KEY_SECRET}
+    volumes:
+      - ./minio:/init:ro
+      - ./tls/generados/ca.crt:/root/.mc/certs/CAs/ca.crt:ro
+    networks: [red_datos]
+
+  # ------------------------- Cliente en la subred de aplicación (carga y medición)
+  cliente:
+    build: ./cliente
+    image: logiandes/cliente-carga:1.0
+    container_name: cliente
+    hostname: cliente
+    command: ["sleep", "infinity"]
+    working_dir: /trabajo
+    environment:
+      PGHOST: haproxy
+      PGPORT: "5432"
+      PGDATABASE: logiandes
+      PGUSER: app_logiandes
+      PGPASSWORD: ${APP_PASSWORD:?falta en .env}
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /tls/ca.crt
+    volumes:
+      - ./scripts:/trabajo/scripts:ro
+      - ./evidencias:/trabajo/evidencias
+      - ./tls/generados/ca.crt:/tls/ca.crt:ro
+    networks: { red_app: { ipv4_address: 10.0.11.20 } }
+
+  # ----------------- Instancia aislada para PITR (solo ve MinIO; no está en etcd)
+  pg-restore:
+    image: logiandes/patroni-pg16:1.0
+    container_name: pg-restore
+    hostname: pg-restore
+    profiles: ["pitr"]
+    environment:
+      ROL: restauracion
+      PGBACKREST_REPO1_S3_KEY: ${PGBACKREST_REPO1_S3_KEY}
+      PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_REPO1_S3_KEY_SECRET}
+      PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_REPO1_CIPHER_PASS}
+    volumes:
+      - ./pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./tls/generados:/tls-src:ro
+      - pgrestore:/var/lib/postgresql/data
+    networks: { red_restauracion: { ipv4_address: 10.0.29.40 } }
+
+  # ------------------------------------------- Generación de certificados (1 vez)
+  tls-init:
+    image: alpine:3.20
+    profiles: ["setup"]
+    entrypoint: ["/bin/sh", "/tls/generar-certs.sh"]
+    volumes: [./tls:/tls]
+
+networks:
+  red_datos:
+    name: logiandes_red_datos
+    internal: true
+    ipam: { config: [{ subnet: 10.0.21.0/24 }] }
+  red_app:
+    name: logiandes_red_app
+    ipam: { config: [{ subnet: 10.0.11.0/24 }] }
+  red_restauracion:
+    name: logiandes_red_restauracion
+    internal: true
+    ipam: { config: [{ subnet: 10.0.29.0/24 }] }
+
+volumes:
+  etcd1: {}
+  etcd2: {}
+  etcd3: {}
+  pg1: {}
+  pg2: {}
+  pg3: {}
+  pgrestore: {}
+  minio: {}
