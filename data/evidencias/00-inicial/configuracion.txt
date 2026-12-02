@@ -1,0 +1,64 @@
+## patronictl show-config
+loop_wait: 10
+maximum_lag_on_failover: 1048576
+postgresql:
+  parameters:
+    archive_command: pgbackrest --stanza=logiandes archive-push %p
+    archive_mode: 'on'
+    archive_timeout: 60
+    hot_standby: 'on'
+    log_connections: 'on'
+    log_disconnections: 'on'
+    log_line_prefix: '%m [%p] %q%u@%d/%a %h '
+    max_replication_slots: 10
+    max_wal_senders: 10
+    password_encryption: scram-sha-256
+    synchronous_commit: 'on'
+    wal_keep_size: 256MB
+    wal_level: replica
+    wal_log_hints: 'on'
+  remove_data_directory_on_rewind_failure: true
+  use_pg_rewind: true
+  use_slots: true
+retry_timeout: 10
+synchronous_mode: false
+synchronous_node_count: 1
+ttl: 30
+
+
+## pg_hba_file_rules
+ line_number |  type   |   database    |    user_name    |  address   |     netmask     |  auth_method  
+-------------+---------+---------------+-----------------+------------+-----------------+---------------
+           3 | local   | {all}         | {all}           |            |                 | peer
+           4 | hostssl | {replication} | {replicator}    | 10.0.21.0  | 255.255.255.0   | scram-sha-256
+           5 | hostssl | {replication} | {replicator}    | 127.0.0.1  | 255.255.255.255 | scram-sha-256
+           6 | hostssl | {all}         | {postgres}      | 10.0.21.20 | 255.255.255.252 | scram-sha-256
+           7 | hostssl | {logiandes}   | {app_logiandes} | 10.0.21.10 | 255.255.255.255 | scram-sha-256
+           8 | hostssl | {logiandes}   | {app_logiandes} | 10.0.11.0  | 255.255.255.0   | scram-sha-256
+           9 | host    | {all}         | {all}           | 0.0.0.0    | 0.0.0.0         | reject
+          10 | host    | {all}         | {all}           | ::         | ::              | reject
+(8 rows)
+
+## parámetros
+           name            |                    setting                    
+---------------------------+-----------------------------------------------
+ archive_command           | pgbackrest --stanza=logiandes archive-push %p
+ archive_mode              | on
+ archive_timeout           | 60
+ data_checksums            | on
+ password_encryption       | scram-sha-256
+ ssl                       | on
+ ssl_min_protocol_version  | TLSv1.2
+ synchronous_commit        | on
+ synchronous_standby_names | 
+ wal_level                 | replica
+ wal_log_hints             | on
+(11 rows)
+
+## cron de respaldos
+# Respaldos programados (hora UTC del contenedor)
+# Completo semanal (domingo 02:00) y diferencial diario (lunes-sábado 02:00).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/16/bin
+0 2 * * 0   postgres /usr/local/bin/respaldo-si-primario.sh full >> /var/log/pgbackrest/cron.log 2>&1
+0 2 * * 1-6 postgres /usr/local/bin/respaldo-si-primario.sh diff >> /var/log/pgbackrest/cron.log 2>&1

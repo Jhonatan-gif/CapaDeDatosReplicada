@@ -1,0 +1,13 @@
+### pg1
+2026-12-02T13:54:07+00:00 nodo no primario: se omite respaldo diff
+### pg2
+2026-12-02T13:54:07+00:00 nodo no primario: se omite respaldo diff
+### pg3
+2026-12-02T13:54:07+00:00 inicio respaldo diff
+2026-12-02 13:54:10.355 P00   INFO: diff backup size = 4.2MB, file total = 1281
+    status: ok
+        full backup: 20261202-131500F
+            repo1: backup set size: 3.7MB, backup size: 3.7MB
+        diff backup: 20261202-131500F_20261202-135407D
+            repo1: backup set size: 3.9MB, backup size: 430.1KB
+2026-12-02T13:54:10+00:00 fin respaldo diff

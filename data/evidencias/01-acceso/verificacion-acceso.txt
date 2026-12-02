@@ -1,0 +1,58 @@
+=== 1. App -> HAProxy rw:5432 con TLS verify-full + SCRAM  (esperado: aceptada)
+$ docker exec cliente psql -X -c SELECT inet_server_addr() AS nodo, pg_is_in_recovery() AS replica, s.ssl, s.version, s.cipher FROM pg_stat_ssl s WHERE s.pid = pg_backend_pid()
+    nodo    | replica | ssl | version |         cipher         
+------------+---------+-----+---------+------------------------
+ 10.0.21.23 | f       | t   | TLSv1.3 | TLS_AES_256_GCM_SHA384
+(1 row)
+
+--> resultado: CONEXIÓN ACEPTADA
+
+=== 2. App -> HAProxy ro:5433 (debe caer en una réplica)  (esperado: aceptada, replica = t)
+$ docker exec -e PGPORT=5433 cliente psql -X -c SELECT inet_server_addr() AS nodo, pg_is_in_recovery() AS replica
+    nodo    | replica 
+------------+---------
+ 10.0.21.21 | t
+(1 row)
+
+--> resultado: CONEXIÓN ACEPTADA
+
+=== 3. App sin TLS (sslmode=disable)  (esperado: rechazada por pg_hba)
+$ docker exec -e PGSSLMODE=disable cliente psql -X -c SELECT 1
+psql: error: connection to server at "haproxy" (10.0.11.10), port 5432 failed: FATAL:  pg_hba.conf rejects connection for host "10.0.21.10", user "app_logiandes", database "logiandes", no encryption
+--> resultado: RECHAZADA
+
+=== 4. App con contraseña incorrecta  (esperado: rechazada (SCRAM))
+$ docker exec -e PGPASSWORD=<oculta> cliente psql -X -c SELECT 1
+psql: error: connection to server at "haproxy" (10.0.11.10), port 5432 failed: FATAL:  password authentication failed for user "app_logiandes"
+--> resultado: RECHAZADA
+
+=== 5. App -> pg1:5432 directo (pg1 no está en la red de aplicación)  (esperado: rechazada (sin ruta))
+$ docker exec -e PGHOST=10.0.21.21 -e PGCONNECT_TIMEOUT=3 cliente psql -X -c SELECT 1
+psql: error: connection to server at "10.0.21.21", port 5432 failed: timeout expired
+--> resultado: RECHAZADA
+
+=== 6. Superusuario postgres a través de HAProxy  (esperado: rechazada por pg_hba)
+$ docker exec -e PGUSER=postgres -e PGPASSWORD=<oculta> cliente psql -X -d postgres -c SELECT 1
+psql: error: connection to server at "haproxy" (10.0.11.10), port 5432 failed: FATAL:  pg_hba.conf rejects connection for host "10.0.21.10", user "postgres", database "postgres", SSL encryption
+--> resultado: RECHAZADA
+
+=== 7. Rol de aplicación a otra base (postgres)  (esperado: rechazada por pg_hba)
+$ docker exec cliente psql -X -d postgres -c SELECT 1
+psql: error: connection to server at "haproxy" (10.0.11.10), port 5432 failed: FATAL:  pg_hba.conf rejects connection for host "10.0.21.10", user "app_logiandes", database "postgres", SSL encryption
+--> resultado: RECHAZADA
+
+=== Método de cifrado de contraseñas almacenado
+    rolname    |    prefijo     
+---------------+----------------
+ postgres      | SCRAM-SHA-256$
+ replicator    | SCRAM-SHA-256$
+ app_logiandes | SCRAM-SHA-256$
+(3 rows)
+
+=== Conexiones de replicación (deben ir cifradas)
+ application_name | client_addr |   state   | sync_state | ssl | version 
+------------------+-------------+-----------+------------+-----+---------
+ pg2              | 10.0.21.22  | streaming | async      | t   | TLSv1.3
+ pg1              | 10.0.21.21  | streaming | async      | t   | TLSv1.3
+(2 rows)
+

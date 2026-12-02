@@ -1,0 +1,54 @@
+## patronictl list
++ Cluster: pg-pedidos (7714694137666232367) -------+----+-------------+-----+------------+-----+
+| Member | Host       | Role           | State     | TL | Receive LSN | Lag | Replay LSN | Lag |
++--------+------------+----------------+-----------+----+-------------+-----+------------+-----+
+| pg1    | 10.0.21.21 | Quorum Standby | streaming |  6 |  0/33000060 |   0 | 0/33000060 |   0 |
+| pg2    | 10.0.21.22 | Quorum Standby | streaming |  6 |  0/33000060 |   0 | 0/33000060 |   0 |
+| pg3    | 10.0.21.23 | Leader         | running   |  6 |             |     |            |     |
++--------+------------+----------------+-----------+----+-------------+-----+------------+-----+
+
+## patronictl topology
++ Cluster: pg-pedidos (7714694137666232367) -------+----+-------------+-----+------------+-----+
+| Member | Host       | Role           | State     | TL | Receive LSN | Lag | Replay LSN | Lag |
++--------+------------+----------------+-----------+----+-------------+-----+------------+-----+
+| pg3    | 10.0.21.23 | Leader         | running   |  6 |             |     |            |     |
+| + pg1  | 10.0.21.21 | Quorum Standby | streaming |  6 |  0/33000060 |   0 | 0/33000060 |   0 |
+| + pg2  | 10.0.21.22 | Quorum Standby | streaming |  6 |  0/33000060 |   0 | 0/33000060 |   0 |
++--------+------------+----------------+-----------+----+-------------+-----+------------+-----+
+
+## pg_stat_replication (líder pg3)
+ application_name | client_addr |   state   | sync_state | sync_priority | write_lag | flush_lag | replay_lag 
+------------------+-------------+-----------+------------+---------------+-----------+-----------+------------
+ pg2              | 10.0.21.22  | streaming | quorum     |             1 |           |           | 
+ pg1              | 10.0.21.21  | streaming | quorum     |             1 |           |           | 
+(2 rows)
+
+## synchronous_standby_names
+ANY 1 (pg1,pg2)
+
+## pg_stat_archiver
+ archived_count |    last_archived_wal     |      last_archived_time       | failed_count 
+----------------+--------------------------+-------------------------------+--------------
+             36 | 000000060000000000000032 | 2026-12-02 13:54:33.892139+00 |            0
+(1 row)
+
+## pgbackrest info
+stanza: logiandes
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (16): 000000010000000000000001/000000060000000000000032
+
+        full backup: 20261202-131500F
+            timestamp start/stop: 2026-12-02 13:15:00+00 / 2026-12-02 13:15:05+00
+            wal start/stop: 000000010000000000000005 / 000000010000000000000006
+            database size: 29.8MB, database backup size: 29.8MB
+            repo1: backup set size: 3.7MB, backup size: 3.7MB
+
+        diff backup: 20261202-131500F_20261202-135407D
+            timestamp start/stop: 2026-12-02 13:54:07+00 / 2026-12-02 13:54:10+00
+            wal start/stop: 000000060000000000000016 / 000000060000000000000016
+            database size: 31.2MB, database backup size: 4.2MB
+            repo1: backup set size: 3.9MB, backup size: 430.1KB
+            backup reference total: 1 full
