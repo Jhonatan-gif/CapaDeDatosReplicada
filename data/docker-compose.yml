@@ -130,7 +130,10 @@ services:
 
   # ---------------------------------- Almacenamiento de objetos S3 (provisional)
   minio:
-    image: minio/minio:latest
+    # Binario oficial de MinIO (las imágenes minio/minio dejaron de publicarse en Docker Hub)
+    image: bitnamilegacy/minio:2025.4.22
+    user: root
+    entrypoint: ["/opt/bitnami/minio/bin/minio"]
     container_name: minio
     hostname: minio
     restart: unless-stopped
@@ -146,11 +149,13 @@ services:
       red_restauracion: { ipv4_address: 10.0.29.30 }
 
   minio-init:
-    image: minio/mc:latest
+    image: bitnamilegacy/minio-client:2025.4.16
+    user: root
     container_name: minio-init
     depends_on: [minio]
     entrypoint: ["/bin/sh", "/init/init.sh"]
     environment:
+      HOME: /root
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       PGBACKREST_REPO1_S3_KEY: ${PGBACKREST_REPO1_S3_KEY}

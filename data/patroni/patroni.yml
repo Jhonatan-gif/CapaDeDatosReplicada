@@ -94,6 +94,8 @@ postgresql:
     - local   all          all                               peer
     # replicación y pg_rewind entre nodos de la subred de datos, solo TLS
     - hostssl replication  replicator      10.0.21.0/24      scram-sha-256
+    # Patroni consulta la línea de tiempo local con una conexión de replicación a sí mismo
+    - hostssl replication  replicator      127.0.0.1/32      scram-sha-256
     - hostssl all          postgres        10.0.21.20/30     scram-sha-256
     # aplicación: a través de HAProxy (10.0.21.10) o directa desde la subred de aplicación
     - hostssl logiandes    app_logiandes   10.0.21.10/32     scram-sha-256
