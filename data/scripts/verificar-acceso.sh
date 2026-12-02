@@ -11,7 +11,7 @@ prueba() {  # prueba "descripción" "resultado esperado" comando...
   local desc="$1" esperado="$2"; shift 2
   {
     echo "=== $desc  (esperado: $esperado)"
-    echo "\$ $*"
+    echo "\$ $*" | sed -E 's/(PGPASSWORD=)[^ ]+/\1<oculta>/g'   # nunca imprimir contraseñas
     if "$@" 2>&1; then echo "--> resultado: CONEXIÓN ACEPTADA"; else echo "--> resultado: RECHAZADA"; fi
     echo
   } | tee -a "$OUT"
