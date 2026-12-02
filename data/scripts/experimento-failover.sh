@@ -18,7 +18,11 @@ MODO="${1:?uso: experimento-failover.sh async|sync}"
 DURACION="${DURACION:-150}"
 T_CAIDA="${T_CAIDA:-40}"
 TASA="${TASA:-50}"
-EXP="failover-${MODO}-$(date +%Y%m%d-%H%M%S)"
+# RETARDO_MS > 0: inyecta latencia (tc netem) SOLO en el tráfico primario -> réplicas,
+# para emular réplicas en otra AZ/región. Requiere: docker build -t logiandes/netem:1.0 netem/
+RETARDO_MS="${RETARDO_MS:-0}"
+PREFIJO=""; [ "$RETARDO_MS" -gt 0 ] && PREFIJO="wan${RETARDO_MS}ms-"
+EXP="${PREFIJO}failover-${MODO}-$(date +%Y%m%d-%H%M%S)"
 DIR="evidencias/$EXP"
 mkdir -p "$DIR"
 
@@ -36,6 +40,22 @@ patronictl list | tee "$DIR/01-patronictl-antes.txt"
 psql_nodo "$ANTIGUO" -d postgres -c "SELECT application_name, client_addr, state, sync_state, replay_lag FROM pg_stat_replication" \
   | tee "$DIR/01-replicacion-antes.txt"
 
+if [ "$RETARDO_MS" -gt 0 ]; then
+  log "Inyectando ${RETARDO_MS} ms de latencia en $ANTIGUO -> réplicas (tc netem)"
+  # Sidecar que comparte red y procesos con el primario: permite emular un corte de energía
+  # (se descartan los paquetes en vuelo hacia las réplicas y muere PostgreSQL en el mismo instante)
+  docker rm -f "caos-$ANTIGUO" >/dev/null 2>&1 || true
+  docker run -d --name "caos-$ANTIGUO" --network "container:$ANTIGUO" --pid "container:$ANTIGUO" \
+    --cap-add NET_ADMIN --entrypoint sleep logiandes/netem:1.0 infinity >/dev/null
+  netem() { docker exec "caos-$ANTIGUO" tc "$@"; }
+  netem qdisc add dev eth0 root handle 1: prio
+  netem qdisc add dev eth0 parent 1:3 handle 30: netem delay "${RETARDO_MS}ms"
+  for ip in 10.0.21.21 10.0.21.22 10.0.21.23; do
+    netem filter add dev eth0 protocol ip parent 1:0 prio 3 u32 match ip dst "$ip/32" flowid 1:3
+  done
+  netem qdisc show dev eth0 | tee "$DIR/01-netem.txt"
+fi
+
 log "Vaciando prueba_failover"
 docker exec cliente psql -X -q -c "TRUNCATE prueba_failover"
 
@@ -43,12 +63,24 @@ log "Iniciando generador de carga"
 docker exec -d cliente python /trabajo/scripts/carga/generador_carga.py \
   --salida "/trabajo/$DIR" --duracion "$DURACION" --tasa "$TASA"
 
-sleep "$T_CAIDA"
+sleep "$((T_CAIDA - 1))"
+# Retraso de las réplicas justo antes de la caída (bytes de WAL aún no recibidos/reproducidos)
+psql_nodo "$ANTIGUO" -d postgres -c "SELECT application_name, sync_state, pg_wal_lsn_diff(pg_current_wal_lsn(), write_lsn) AS bytes_sin_escribir, pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn) AS bytes_sin_reproducir, write_lag, replay_lag FROM pg_stat_replication" \
+  > "$DIR/01-retraso-antes-de-caida.txt" 2>&1 || true
+sleep 1
 
 log "kill -9 del primario $ANTIGUO"
+METODO="docker kill --signal=SIGKILL (equivale a apagado abrupto de la VM)"
+[ "$RETARDO_MS" -gt 0 ] && METODO="corte de red hacia réplicas (descarta WAL en vuelo) + pkill -9 postgres + docker kill SIGKILL"
 T0="$(t_cliente)"
+if [ "$RETARDO_MS" -gt 0 ]; then
+  # Corte abrupto: reemplazar la cola netem descarta el WAL en vuelo hacia las réplicas y
+  # kill -9 a todos los procesos postgres en el mismo comando (como una VM que se apaga).
+  docker exec "caos-$ANTIGUO" sh -c "tc qdisc replace dev eth0 parent 1:3 handle 31: netem loss 100%; pkill -9 postgres" || true
+fi
 docker kill --signal=SIGKILL "$ANTIGUO" >/dev/null
 T1="$(t_cliente)"
+docker rm -f "caos-$ANTIGUO" >/dev/null 2>&1 || true
 log "Primario muerto (t_caida=$T0)"
 
 log "Esperando nuevo líder (el bloqueo del antiguo expira tras ttl)..."
@@ -65,11 +97,12 @@ patronictl list | tee "$DIR/02-patronictl-tras-failover.txt"
 cat > "$DIR/eventos.json" <<EOF
 {
   "modo": "$MODO",
+  "retardo_ms_primario_a_replicas": $RETARDO_MS,
   "primario_antiguo": "$ANTIGUO",
   "primario_nuevo": "$NUEVO",
   "t_caida": $T0,
   "t_caida_confirmada": $T1,
-  "metodo_caida": "docker kill --signal=SIGKILL (equivale a apagado abrupto de la VM)"
+  "metodo_caida": "$METODO"
 }
 EOF
 

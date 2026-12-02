@@ -61,7 +61,10 @@ def main():
         filas_tabla = c.execute("SELECT count(*) FROM prueba_failover").fetchone()[0]
     perdidos = sorted(set(confirmados) - existentes)
     t_por_id = {r["id"]: r["t"] for r in ok}
-    ventana_rpo = (t_caida - min(t_por_id[i] for i in perdidos)) if perdidos else 0.0
+    # Ventana de datos perdidos: desde el primer ack perdido hasta el último, más un intervalo
+    # entre escrituras (cada escritura representa 1/tasa s de actividad).
+    intervalo = 1.0 / float(fin.get("tasa_objetivo") or 50)
+    ventana_rpo = (max(t_por_id[i] for i in perdidos) - min(t_por_id[i] for i in perdidos) + intervalo) if perdidos else 0.0
 
     # Consulta del enunciado (válida si los ids confirmados fueran contiguos)
     ultimo_ack = fin.get("ultimo_ack")
@@ -69,6 +72,7 @@ def main():
     res = {
         "experimento": os.path.basename(os.path.normpath(d)),
         "modo": ev["modo"],
+        "retardo_ms_primario_a_replicas": ev.get("retardo_ms_primario_a_replicas", 0),
         "primario_antiguo": ev.get("primario_antiguo"),
         "primario_nuevo": ev.get("primario_nuevo"),
         "tasa_objetivo_wps": fin.get("tasa_objetivo"),
@@ -93,7 +97,7 @@ def main():
     with open(os.path.join(d, "resumen.md"), "w", encoding="utf-8") as f:
         f.write(f"# {res['experimento']}\n\n")
         f.write("| Métrica | Valor |\n|---|---|\n")
-        for k in ["modo", "primario_antiguo", "primario_nuevo", "escrituras_confirmadas",
+        for k in ["modo", "retardo_ms_primario_a_replicas", "primario_antiguo", "primario_nuevo", "escrituras_confirmadas",
                   "intentos_fallidos", "rto_s", "indisponibilidad_observada_s",
                   "rpo_escrituras_perdidas", "rpo_ventana_s", "p50_ms_antes", "p95_ms_antes",
                   "p95_ms_despues", "ultimo_ack_cliente", "filas_en_nuevo_primario"]:
@@ -135,7 +139,8 @@ def graficar(d, filas, t_caida, primera_nueva, res):
                  ha="center", color="#7b2432", fontweight="bold")
     ax1.set_ylabel("Escrituras/s")
     ax1.set_ylim(0, max(por_seg) * 1.2)
-    ax1.set_title(f"Conmutación por error · modo {res['modo']} · "
+    extra = f" + {res['retardo_ms_primario_a_replicas']} ms a réplicas" if res["retardo_ms_primario_a_replicas"] else ""
+    ax1.set_title(f"Conmutación por error · modo {res['modo']}{extra} · "
                   f"RPO = {res['rpo_escrituras_perdidas']} escrituras confirmadas perdidas")
     ax1.grid(alpha=.3)
     ax1.legend(loc="lower right")
