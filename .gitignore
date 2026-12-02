@@ -1,0 +1,15 @@
+# Secretos: nunca al repositorio
+data/.env
+*.env
+!*.env.example
+data/tls/generados/
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db
