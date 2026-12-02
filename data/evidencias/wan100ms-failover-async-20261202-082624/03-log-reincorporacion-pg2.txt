@@ -1,0 +1,272 @@
+2026-12-02 13:29:11,234 INFO: Using default value thread_stack_size = 524288
+2026-12-02 13:29:11,316 INFO: Patroni global thread_pool_size = 5
+2026-12-02 13:29:11,447 INFO: Selected new etcd server http://10.0.21.13:2379
+2026-12-02 13:29:11,465 INFO: No PostgreSQL configuration items changed, nothing to reload.
+2026-12-02 13:29:11,472 INFO: REST API thread_pool_size = 5
+2026-12-02 13:29:11,529 WARNING: Postgresql is not running.
+2026-12-02 13:29:11,530 INFO: Lock owner: pg1; I am pg2
+2026-12-02 13:29:11,531 INFO: pg_controldata:
+  pg_control version number: 1300
+  Catalog version number: 202307071
+  Database system identifier: 7714694137666232367
+  Database cluster state: in production
+  pg_control last modified: Wed Dec  2 13:24:02 2026
+  Latest checkpoint location: 0/D035A10
+  Latest checkpoint's REDO location: 0/D032D50
+  Latest checkpoint's REDO WAL file: 00000004000000000000000D
+  Latest checkpoint's TimeLineID: 4
+  Latest checkpoint's PrevTimeLineID: 4
+  Latest checkpoint's full_page_writes: on
+  Latest checkpoint's NextXID: 0:15060
+  Latest checkpoint's NextOID: 40960
+  Latest checkpoint's NextMultiXactId: 1
+  Latest checkpoint's NextMultiOffset: 0
+  Latest checkpoint's oldestXID: 723
+  Latest checkpoint's oldestXID's DB: 1
+  Latest checkpoint's oldestActiveXID: 15060
+  Latest checkpoint's oldestMultiXid: 1
+  Latest checkpoint's oldestMulti's DB: 1
+  Latest checkpoint's oldestCommitTsXid: 0
+  Latest checkpoint's newestCommitTsXid: 0
+  Time of latest checkpoint: Wed Dec  2 13:24:02 2026
+  Fake LSN counter for unlogged rels: 0/3E8
+  Minimum recovery ending location: 0/0
+  Min recovery ending loc's timeline: 0
+  Backup start location: 0/0
+  Backup end location: 0/0
+  End-of-backup record required: no
+  wal_level setting: replica
+  wal_log_hints setting: on
+  max_connections setting: 100
+  max_worker_processes setting: 8
+  max_wal_senders setting: 10
+  max_prepared_xacts setting: 0
+  max_locks_per_xact setting: 64
+  track_commit_timestamp setting: off
+  Maximum data alignment: 8
+  Database block size: 8192
+  Blocks per segment of large relation: 131072
+  WAL block size: 8192
+  Bytes per WAL segment: 16777216
+  Maximum length of identifiers: 64
+  Maximum columns in an index: 32
+  Maximum size of a TOAST chunk: 1996
+  Size of a large-object chunk: 2048
+  Date/time type storage: 64-bit integers
+  Float8 argument passing: by value
+  Data page checksum version: 1
+  Mock authentication nonce: 7b7b63d0fa283ab6f91a99029ead249e1754e2d9246e02fe4964304ed1974a3a
+
+2026-12-02 13:29:11,594 INFO: doing crash recovery in a single user mode
+2026-12-02 13:29:12,776 WARNING: Postgresql is not running.
+2026-12-02 13:29:12,776 INFO: Lock owner: pg1; I am pg2
+2026-12-02 13:29:12,777 INFO: pg_controldata:
+  pg_control version number: 1300
+  Catalog version number: 202307071
+  Database system identifier: 7714694137666232367
+  Database cluster state: shut down
+  pg_control last modified: Wed Dec  2 13:29:12 2026
+  Latest checkpoint location: 0/11000028
+  Latest checkpoint's REDO location: 0/11000028
+  Latest checkpoint's REDO WAL file: 000000040000000000000011
+  Latest checkpoint's TimeLineID: 4
+  Latest checkpoint's PrevTimeLineID: 4
+  Latest checkpoint's full_page_writes: on
+  Latest checkpoint's NextXID: 0:21107
+  Latest checkpoint's NextOID: 49152
+  Latest checkpoint's NextMultiXactId: 1
+  Latest checkpoint's NextMultiOffset: 0
+  Latest checkpoint's oldestXID: 723
+  Latest checkpoint's oldestXID's DB: 1
+  Latest checkpoint's oldestActiveXID: 0
+  Latest checkpoint's oldestMultiXid: 1
+  Latest checkpoint's oldestMulti's DB: 1
+  Latest checkpoint's oldestCommitTsXid: 0
+  Latest checkpoint's newestCommitTsXid: 0
+  Time of latest checkpoint: Wed Dec  2 13:29:12 2026
+  Fake LSN counter for unlogged rels: 0/3E8
+  Minimum recovery ending location: 0/0
+  Min recovery ending loc's timeline: 0
+  Backup start location: 0/0
+  Backup end location: 0/0
+  End-of-backup record required: no
+  wal_level setting: replica
+  wal_log_hints setting: on
+  max_connections setting: 100
+  max_worker_processes setting: 8
+  max_wal_senders setting: 10
+  max_prepared_xacts setting: 0
+  max_locks_per_xact setting: 64
+  track_commit_timestamp setting: off
+  Maximum data alignment: 8
+  Database block size: 8192
+  Blocks per segment of large relation: 131072
+  WAL block size: 8192
+  Bytes per WAL segment: 16777216
+  Maximum length of identifiers: 64
+  Maximum columns in an index: 32
+  Maximum size of a TOAST chunk: 1996
+  Size of a large-object chunk: 2048
+  Date/time type storage: 64-bit integers
+  Float8 argument passing: by value
+  Data page checksum version: 1
+  Mock authentication nonce: 7b7b63d0fa283ab6f91a99029ead249e1754e2d9246e02fe4964304ed1974a3a
+
+2026-12-02 13:29:12,778 INFO: Lock owner: pg1; I am pg2
+2026-12-02 13:29:12,786 INFO: Local timeline=4 lsn=0/11000028
+2026-12-02 13:29:12,819 INFO: primary_timeline=5
+2026-12-02 13:29:12,820 INFO: primary: history=1	0/801CB50	no recovery target specified
+2	0/A062820	no recovery target specified
+3	0/D0327C0	no recovery target specified
+4	0/1002B780	no recovery target specified
+2026-12-02 13:29:12,881 INFO: running pg_rewind from pg1
+2026-12-02 13:29:12,916 INFO: Trying to archive 000000040000000000000010: pgbackrest --stanza=logiandes archive-push /var/lib/postgresql/data/pgdata/pg_wal/000000040000000000000010
+2026-12-02 13:29:12.935 P00   INFO: archive-push command begin 2.60.1: [/var/lib/postgresql/data/pgdata/pg_wal/000000040000000000000010] --archive-async --archive-push-queue-max=4GiB --compress-level=3 --compress-type=zst --exec-id=57-a48f8cd2 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:13.240 P00   INFO: pushed WAL file '000000040000000000000010' to the archive asynchronously
+2026-12-02 13:29:13.240 P00   INFO: archive-push command end: completed successfully (310ms)
+2026-12-02 13:29:13,272 INFO: running pg_rewind from dbname=postgres user=postgres host=10.0.21.21 port=5432 sslmode=verify-ca sslrootcert=/etc/ssl/pg/ca.crt target_session_attrs=read-write
+2026-12-02 13:29:16,735 INFO: Lock owner: pg1; I am pg2
+2026-12-02 13:29:16,780 INFO: running pg_rewind from pg1 in progress
+2026-12-02 13:29:19,162 INFO: pg_rewind exit code=0
+2026-12-02 13:29:19,163 INFO:  stdout=
+2026-12-02 13:29:19,163 INFO:  stderr=pg_rewind: servers diverged at WAL location 0/1002B780 on timeline 4
+pg_rewind: rewinding from last common checkpoint at 0/D035A10 on timeline 4
+pg_rewind: Done!
+
+2026-12-02 13:29:19,165 WARNING: Postgresql is not running.
+2026-12-02 13:29:19,165 INFO: Lock owner: pg1; I am pg2
+2026-12-02 13:29:19,167 INFO: pg_controldata:
+  pg_control version number: 1300
+  Catalog version number: 202307071
+  Database system identifier: 7714694137666232367
+  Database cluster state: in archive recovery
+  pg_control last modified: Wed Dec  2 13:29:18 2026
+  Latest checkpoint location: 0/10037608
+  Latest checkpoint's REDO location: 0/10035DF8
+  Latest checkpoint's REDO WAL file: 000000050000000000000010
+  Latest checkpoint's TimeLineID: 5
+  Latest checkpoint's PrevTimeLineID: 5
+  Latest checkpoint's full_page_writes: on
+  Latest checkpoint's NextXID: 0:21103
+  Latest checkpoint's NextOID: 49152
+  Latest checkpoint's NextMultiXactId: 1
+  Latest checkpoint's NextMultiOffset: 0
+  Latest checkpoint's oldestXID: 723
+  Latest checkpoint's oldestXID's DB: 1
+  Latest checkpoint's oldestActiveXID: 21103
+  Latest checkpoint's oldestMultiXid: 1
+  Latest checkpoint's oldestMulti's DB: 1
+  Latest checkpoint's oldestCommitTsXid: 0
+  Latest checkpoint's newestCommitTsXid: 0
+  Time of latest checkpoint: Wed Dec  2 13:27:46 2026
+  Fake LSN counter for unlogged rels: 0/3E8
+  Minimum recovery ending location: 0/11038400
+  Min recovery ending loc's timeline: 5
+  Backup start location: 0/0
+  Backup end location: 0/0
+  End-of-backup record required: no
+  wal_level setting: replica
+  wal_log_hints setting: on
+  max_connections setting: 100
+  max_worker_processes setting: 8
+  max_wal_senders setting: 10
+  max_prepared_xacts setting: 0
+  max_locks_per_xact setting: 64
+  track_commit_timestamp setting: off
+  Maximum data alignment: 8
+  Database block size: 8192
+  Blocks per segment of large relation: 131072
+  WAL block size: 8192
+  Bytes per WAL segment: 16777216
+  Maximum length of identifiers: 64
+  Maximum columns in an index: 32
+  Maximum size of a TOAST chunk: 1996
+  Size of a large-object chunk: 2048
+  Date/time type storage: 64-bit integers
+  Float8 argument passing: by value
+  Data page checksum version: 1
+  Mock authentication nonce: 7b7b63d0fa283ab6f91a99029ead249e1754e2d9246e02fe4964304ed1974a3a
+
+2026-12-02 13:29:19,167 INFO: Lock owner: pg1; I am pg2
+2026-12-02 13:29:19,221 INFO: starting as a secondary
+2026-12-02 13:29:19.604 UTC [73] LOG:  starting PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+2026-12-02 13:29:19.604 UTC [73] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-02 13:29:19.612 UTC [73] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-02 13:29:19,613 INFO: postmaster pid=73
+2026-12-02 13:29:19.622 UTC [77] LOG:  database system was interrupted while in recovery at log time 2026-12-02 13:27:46 UTC
+2026-12-02 13:29:19.622 UTC [77] HINT:  If this has occurred more than once some data might be corrupted and you might need to choose an earlier recovery target.
+2026-12-02 13:29:19.624 UTC [78] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:19.624 UTC [78] postgres@postgres/[unknown] [local] FATAL:  the database system is starting up
+/var/run/postgresql:5432 - rejecting connections
+2026-12-02 13:29:19.632 UTC [80] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:19.632 UTC [80] postgres@postgres/[unknown] [local] FATAL:  the database system is starting up
+/var/run/postgresql:5432 - rejecting connections
+2026-12-02 13:29:19,694 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-02 13:29:19.696 UTC [81] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:19.697 UTC [81] postgres@postgres/[unknown] [local] FATAL:  the database system is starting up
+2026-12-02 13:29:20.549 P00   INFO: archive-get command begin 2.60.1: [00000006.history, pg_wal/RECOVERYHISTORY] --archive-async --exec-id=83-f79e07f4 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:20.562 P00   INFO: unable to find 00000006.history in the archive
+2026-12-02 13:29:20.562 P00   INFO: archive-get command end: completed successfully (19ms)
+2026-12-02 13:29:20.564 UTC [77] LOG:  entering standby mode
+2026-12-02 13:29:20.564 UTC [77] LOG:  starting backup recovery with redo LSN 0/D032D50, checkpoint LSN 0/D035A10, on timeline ID 4
+2026-12-02 13:29:20.580 P00   INFO: archive-get command begin 2.60.1: [00000005.history, pg_wal/RECOVERYHISTORY] --archive-async --exec-id=85-593960dc --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:20.597 P00   INFO: found 00000005.history in the repo1: 16-1 archive
+2026-12-02 13:29:20.597 P00   INFO: archive-get command end: completed successfully (21ms)
+2026-12-02 13:29:20.599 UTC [77] LOG:  restored log file "00000005.history" from archive
+2026-12-02 13:29:20,609 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-02 13:29:20.611 UTC [87] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:20.612 UTC [87] postgres@postgres/[unknown] [local] FATAL:  the database system is starting up
+2026-12-02 13:29:20.642 UTC [90] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:20.642 UTC [90] postgres@postgres/[unknown] [local] FATAL:  the database system is starting up
+/var/run/postgresql:5432 - rejecting connections
+2026-12-02 13:29:20.647 P00   INFO: archive-get command begin 2.60.1: [00000004000000000000000D, pg_wal/RECOVERYXLOG] --archive-async --exec-id=88-1a1003ea --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:20,701 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-02 13:29:20.706 UTC [95] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:20.706 UTC [95] postgres@postgres/[unknown] [local] FATAL:  the database system is starting up
+2026-12-02 13:29:21.013 P00   INFO: found 00000004000000000000000D in the archive asynchronously
+2026-12-02 13:29:21.014 P00   INFO: archive-get command end: completed successfully (376ms)
+2026-12-02 13:29:21.016 UTC [77] LOG:  restored log file "00000004000000000000000D" from archive
+2026-12-02 13:29:21.058 P00   INFO: archive-get command begin 2.60.1: [00000004.history, pg_wal/RECOVERYHISTORY] --archive-async --exec-id=97-b7be651b --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:21.073 P00   INFO: found 00000004.history in the repo1: 16-1 archive
+2026-12-02 13:29:21.073 P00   INFO: archive-get command end: completed successfully (19ms)
+2026-12-02 13:29:21.075 UTC [77] LOG:  restored log file "00000004.history" from archive
+2026-12-02 13:29:21.091 UTC [77] LOG:  redo starts at 0/D032D50
+2026-12-02 13:29:21.112 P00   INFO: archive-get command begin 2.60.1: [00000004000000000000000E, pg_wal/RECOVERYXLOG] --archive-async --exec-id=99-21b7f7f8 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:21.127 P00   INFO: found 00000004000000000000000E in the archive asynchronously
+2026-12-02 13:29:21.132 P00   INFO: archive-get command end: completed successfully (24ms)
+2026-12-02 13:29:21.135 UTC [77] LOG:  restored log file "00000004000000000000000E" from archive
+2026-12-02 13:29:21.194 P00   INFO: archive-get command begin 2.60.1: [00000004000000000000000F, pg_wal/RECOVERYXLOG] --archive-async --exec-id=103-80dbb33f --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:21.214 P00   INFO: found 00000004000000000000000F in the archive asynchronously
+2026-12-02 13:29:21.218 P00   INFO: archive-get command end: completed successfully (45ms)
+2026-12-02 13:29:21.220 UTC [77] LOG:  restored log file "00000004000000000000000F" from archive
+2026-12-02 13:29:21.255 P00   INFO: archive-get command begin 2.60.1: [000000050000000000000010, pg_wal/RECOVERYXLOG] --archive-async --exec-id=107-3fc80736 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:21.394 P00   INFO: found 000000050000000000000010 in the repo1: 16-1 archive
+2026-12-02 13:29:21.394 P00   INFO: archive-get command end: completed successfully (144ms)
+2026-12-02 13:29:21.397 UTC [77] LOG:  restored log file "000000050000000000000010" from archive
+2026-12-02 13:29:21.439 P00   INFO: archive-get command begin 2.60.1: [000000050000000000000011, pg_wal/RECOVERYXLOG] --archive-async --exec-id=113-bfc6eb6a --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo1-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo1-s3-endpoint=minio --repo1-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo1-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo1-storage-port=9000 --repo1-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-02 13:29:21.557 P00   INFO: unable to find 000000050000000000000011 in the archive
+2026-12-02 13:29:21.557 P00   INFO: archive-get command end: completed successfully (123ms)
+2026-12-02 13:29:21.563 UTC [77] LOG:  completed backup recovery with redo LSN 0/D032D50 and end LSN 0/11038400
+2026-12-02 13:29:21.563 UTC [77] LOG:  consistent recovery state reached at 0/11038400
+2026-12-02 13:29:21.563 UTC [77] LOG:  invalid record length at 0/11038400: expected at least 24, got 0
+2026-12-02 13:29:21.563 UTC [73] LOG:  database system is ready to accept read-only connections
+2026-12-02 13:29:21.583 UTC [114] LOG:  started streaming WAL from primary at 0/11000000 on timeline 5
+2026-12-02 13:29:21.655 UTC [116] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:21.656 UTC [116] postgres@postgres/[unknown] [local] LOG:  connection authenticated: identity="postgres" method=peer (/var/lib/postgresql/data/pgdata/pg_hba.conf:3)
+2026-12-02 13:29:21.656 UTC [116] postgres@postgres/[unknown] [local] LOG:  connection authorized: user=postgres database=postgres application_name=pg_isready
+/var/run/postgresql:5432 - accepting connections
+2026-12-02 13:29:21.668 UTC [116] postgres@postgres/pg_isready [local] LOG:  disconnection: session time: 0:00:00.012 user=postgres database=postgres host=[local]
+2026-12-02 13:29:21,671 INFO: Lock owner: pg1; I am pg2
+2026-12-02 13:29:21,672 INFO: establishing a new patroni heartbeat connection to postgres
+2026-12-02 13:29:21.673 UTC [117] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:21.675 UTC [117] postgres@postgres/[unknown] [local] LOG:  connection authenticated: identity="postgres" method=peer (/var/lib/postgresql/data/pgdata/pg_hba.conf:3)
+2026-12-02 13:29:21.675 UTC [117] postgres@postgres/[unknown] [local] LOG:  connection authorized: user=postgres database=postgres application_name=Patroni heartbeat
+2026-12-02 13:29:21,710 INFO: establishing a new patroni restapi connection to postgres
+2026-12-02 13:29:21.714 UTC [118] [unknown]@[unknown]/[unknown] [local] LOG:  connection received: host=[local]
+2026-12-02 13:29:21.715 UTC [118] postgres@postgres/[unknown] [local] LOG:  connection authenticated: identity="postgres" method=peer (/var/lib/postgresql/data/pgdata/pg_hba.conf:3)
+2026-12-02 13:29:21.715 UTC [118] postgres@postgres/[unknown] [local] LOG:  connection authorized: user=postgres database=postgres application_name=Patroni restapi
+2026-12-02 13:29:21.727 UTC [119] [unknown]@[unknown]/[unknown] 127.0.0.1 LOG:  connection received: host=127.0.0.1 port=50258
+2026-12-02 13:29:21.735 UTC [119] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/var/lib/postgresql/data/pgdata/pg_hba.conf:5)
+2026-12-02 13:29:21.735 UTC [119] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  replication connection authorized: user=replicator SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-02 13:29:21.737 UTC [119] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  disconnection: session time: 0:00:00.010 user=replicator database= host=127.0.0.1 port=50258
+2026-12-02 13:29:21,847 INFO: no action. I am (pg2), a secondary, and following a leader (pg1)

@@ -1,0 +1,8 @@
+{
+  "t_inicio": 1796218201.7979417,
+  "t_fin": 1796218351.8065307,
+  "tasa_objetivo": 50.0,
+  "escrituras_ok": 4388,
+  "intentos_fallidos": 439,
+  "ultimo_ack": 4827
+}

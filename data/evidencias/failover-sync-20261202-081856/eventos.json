@@ -1,0 +1,8 @@
+{
+  "modo": "sync",
+  "primario_antiguo": "pg1",
+  "primario_nuevo": "pg3",
+  "t_caida": 1796217585.612580893,
+  "t_caida_confirmada": 1796217586.392430627,
+  "metodo_caida": "docker kill --signal=SIGKILL (equivale a apagado abrupto de la VM)"
+}

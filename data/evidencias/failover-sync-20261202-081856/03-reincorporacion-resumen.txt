@@ -1,0 +1,29 @@
+Estado final de pg1: streaming
+Líneas relevantes del log de Patroni:
+  Latest checkpoint's TimeLineID: 2
+  Latest checkpoint's PrevTimeLineID: 2
+  Min recovery ending loc's timeline: 0
+  wal_level setting: replica
+  Latest checkpoint's TimeLineID: 2
+  Latest checkpoint's PrevTimeLineID: 2
+  Min recovery ending loc's timeline: 0
+  wal_level setting: replica
+2026-12-02 13:21:42,561 INFO: Local timeline=2 lsn=0/B000028
+2026-12-02 13:21:42,601 INFO: primary_timeline=3
+2026-12-02 13:21:42,663 INFO: running pg_rewind from pg3
+2026-12-02 13:21:43,041 INFO: running pg_rewind from dbname=postgres user=postgres host=10.0.21.23 port=5432 sslmode=verify-ca sslrootcert=/etc/ssl/pg/ca.crt target_session_attrs=read-write
+2026-12-02 13:21:46,681 INFO: pg_rewind exit code=0
+2026-12-02 13:21:46,681 INFO:  stderr=pg_rewind: servers diverged at WAL location 0/A062820 on timeline 2
+pg_rewind: rewinding from last common checkpoint at 0/801CC68 on timeline 2
+pg_rewind: Done!
+  Latest checkpoint's TimeLineID: 3
+  Latest checkpoint's PrevTimeLineID: 3
+  Min recovery ending loc's timeline: 3
+  wal_level setting: replica
+2026-12-02 13:21:48.083 UTC [90] LOG:  starting backup recovery with redo LSN 0/801CC30, checkpoint LSN 0/801CC68, on timeline ID 2
+2026-12-02 13:21:49.106 UTC [133] LOG:  started streaming WAL from primary at 0/B000000 on timeline 3
+2026-12-02 13:21:49.554 UTC [138] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/var/lib/postgresql/data/pgdata/pg_hba.conf:5)
+2026-12-02 13:21:49.555 UTC [138] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  replication connection authorized: user=replicator SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-02 13:21:49.569 UTC [138] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  disconnection: session time: 0:00:00.039 user=replicator database= host=127.0.0.1 port=57128
+2026-12-02 13:21:49,629 INFO: no action. I am (pg1), a secondary, and following a leader (pg3)
+2026-12-02 13:21:51,292 INFO: no action. I am (pg1), a secondary, and following a leader (pg3)

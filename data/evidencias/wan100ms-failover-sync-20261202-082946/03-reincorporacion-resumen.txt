@@ -1,0 +1,30 @@
+Estado final de pg1: streaming
+Líneas relevantes del log de Patroni:
+  Latest checkpoint's TimeLineID: 5
+  Latest checkpoint's PrevTimeLineID: 5
+  Min recovery ending loc's timeline: 0
+  wal_level setting: replica
+  Latest checkpoint's TimeLineID: 5
+  Latest checkpoint's PrevTimeLineID: 5
+  Min recovery ending loc's timeline: 0
+  wal_level setting: replica
+2026-12-02 13:32:39,688 INFO: Local timeline=5 lsn=0/13000028
+2026-12-02 13:32:39,723 INFO: primary_timeline=6
+2026-12-02 13:32:39,781 INFO: running pg_rewind from pg3
+2026-12-02 13:32:40,474 INFO: running pg_rewind from dbname=postgres user=postgres host=10.0.21.23 port=5432 sslmode=verify-ca sslrootcert=/etc/ssl/pg/ca.crt target_session_attrs=read-write
+2026-12-02 13:32:41,350 INFO: running pg_rewind from pg3 in progress
+2026-12-02 13:32:46,407 INFO: pg_rewind exit code=0
+2026-12-02 13:32:46,408 INFO:  stderr=pg_rewind: servers diverged at WAL location 0/12013028 on timeline 5
+pg_rewind: rewinding from last common checkpoint at 0/10037608 on timeline 5
+pg_rewind: Done!
+  Latest checkpoint's TimeLineID: 6
+  Latest checkpoint's PrevTimeLineID: 6
+  Min recovery ending loc's timeline: 6
+  wal_level setting: replica
+2026-12-02 13:32:47.890 UTC [101] LOG:  starting backup recovery with redo LSN 0/10035DF8, checkpoint LSN 0/10037608, on timeline ID 5
+2026-12-02 13:32:48.835 UTC [141] LOG:  started streaming WAL from primary at 0/13000000 on timeline 6
+2026-12-02 13:32:49,175 INFO: no action. I am (pg1), a secondary, and following a leader (pg3)
+2026-12-02 13:32:49.765 UTC [146] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/var/lib/postgresql/data/pgdata/pg_hba.conf:5)
+2026-12-02 13:32:49.765 UTC [146] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  replication connection authorized: user=replicator SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-02 13:32:49.767 UTC [146] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  disconnection: session time: 0:00:00.021 user=replicator database= host=127.0.0.1 port=58614
+2026-12-02 13:32:51,359 INFO: no action. I am (pg1), a secondary, and following a leader (pg3)

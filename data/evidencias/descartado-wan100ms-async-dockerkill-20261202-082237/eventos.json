@@ -1,0 +1,9 @@
+{
+  "modo": "async",
+  "retardo_ms_primario_a_replicas": 100,
+  "primario_antiguo": "pg3",
+  "primario_nuevo": "pg2",
+  "t_caida": 1796217813.038027066,
+  "t_caida_confirmada": 1796217813.971296358,
+  "metodo_caida": "docker kill --signal=SIGKILL (equivale a apagado abrupto de la VM)"
+}

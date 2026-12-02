@@ -1,0 +1,10 @@
+Not changed
+[1;34m[08:26:25][0m Esperando a que Patroni aplique el modo async...
+[1;34m[08:26:27][0m synchronous_standby_names = ''
++ Cluster: pg-pedidos (7714694137666232367) +----+-------------+-----+------------+-----+
+| Member | Host       | Role    | State     | TL | Receive LSN | Lag | Replay LSN | Lag |
++--------+------------+---------+-----------+----+-------------+-----+------------+-----+
+| pg1    | 10.0.21.21 | Replica | streaming |  4 |   0/F009338 |   0 |  0/F009338 |   0 |
+| pg2    | 10.0.21.22 | Leader  | running   |  4 |             |     |            |     |
+| pg3    | 10.0.21.23 | Replica | streaming |  4 |   0/F009338 |   0 |  0/F009338 |   0 |
++--------+------------+---------+-----------+----+-------------+-----+------------+-----+

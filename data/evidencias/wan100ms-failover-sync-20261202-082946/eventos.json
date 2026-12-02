@@ -1,0 +1,9 @@
+{
+  "modo": "sync",
+  "retardo_ms_primario_a_replicas": 100,
+  "primario_antiguo": "pg1",
+  "primario_nuevo": "pg3",
+  "t_caida": 1796218242.514955139,
+  "t_caida_confirmada": 1796218243.901434390,
+  "metodo_caida": "corte de red hacia réplicas (descarta WAL en vuelo) + pkill -9 postgres + docker kill SIGKILL"
+}

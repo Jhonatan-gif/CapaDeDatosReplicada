@@ -1,0 +1,6 @@
+ application_name | client_addr |   state   | sync_state |   replay_lag    
+------------------+-------------+-----------+------------+-----------------
+ pg2              | 10.0.21.22  | streaming | quorum     | 00:00:00.045333
+ pg3              | 10.0.21.23  | streaming | quorum     | 00:00:00.042948
+(2 rows)
+

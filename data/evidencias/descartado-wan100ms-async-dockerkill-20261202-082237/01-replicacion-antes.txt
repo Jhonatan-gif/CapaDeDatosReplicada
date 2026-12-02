@@ -1,0 +1,6 @@
+ application_name | client_addr |   state   | sync_state |   replay_lag    
+------------------+-------------+-----------+------------+-----------------
+ pg2              | 10.0.21.22  | streaming | async      | 00:00:00.004323
+ pg1              | 10.0.21.21  | streaming | async      | 00:00:00.002657
+(2 rows)
+

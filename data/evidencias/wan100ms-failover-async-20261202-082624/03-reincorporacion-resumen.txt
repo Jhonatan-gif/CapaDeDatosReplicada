@@ -1,0 +1,29 @@
+Estado final de pg2: streaming
+Líneas relevantes del log de Patroni:
+  Latest checkpoint's TimeLineID: 4
+  Latest checkpoint's PrevTimeLineID: 4
+  Min recovery ending loc's timeline: 0
+  wal_level setting: replica
+  Latest checkpoint's TimeLineID: 4
+  Latest checkpoint's PrevTimeLineID: 4
+  Min recovery ending loc's timeline: 0
+  wal_level setting: replica
+2026-12-02 13:29:12,786 INFO: Local timeline=4 lsn=0/11000028
+2026-12-02 13:29:12,819 INFO: primary_timeline=5
+2026-12-02 13:29:12,881 INFO: running pg_rewind from pg1
+2026-12-02 13:29:13,272 INFO: running pg_rewind from dbname=postgres user=postgres host=10.0.21.21 port=5432 sslmode=verify-ca sslrootcert=/etc/ssl/pg/ca.crt target_session_attrs=read-write
+2026-12-02 13:29:16,780 INFO: running pg_rewind from pg1 in progress
+2026-12-02 13:29:19,162 INFO: pg_rewind exit code=0
+2026-12-02 13:29:19,163 INFO:  stderr=pg_rewind: servers diverged at WAL location 0/1002B780 on timeline 4
+pg_rewind: rewinding from last common checkpoint at 0/D035A10 on timeline 4
+pg_rewind: Done!
+  Latest checkpoint's TimeLineID: 5
+  Latest checkpoint's PrevTimeLineID: 5
+  Min recovery ending loc's timeline: 5
+  wal_level setting: replica
+2026-12-02 13:29:20.564 UTC [77] LOG:  starting backup recovery with redo LSN 0/D032D50, checkpoint LSN 0/D035A10, on timeline ID 4
+2026-12-02 13:29:21.583 UTC [114] LOG:  started streaming WAL from primary at 0/11000000 on timeline 5
+2026-12-02 13:29:21.735 UTC [119] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/var/lib/postgresql/data/pgdata/pg_hba.conf:5)
+2026-12-02 13:29:21.735 UTC [119] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  replication connection authorized: user=replicator SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-02 13:29:21.737 UTC [119] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  disconnection: session time: 0:00:00.010 user=replicator database= host=127.0.0.1 port=50258
+2026-12-02 13:29:21,847 INFO: no action. I am (pg2), a secondary, and following a leader (pg1)

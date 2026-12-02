@@ -1,0 +1,29 @@
+Estado final de pg3: streaming
+Líneas relevantes del log de Patroni:
+  Latest checkpoint's TimeLineID: 1
+  Latest checkpoint's PrevTimeLineID: 1
+  Min recovery ending loc's timeline: 0
+  wal_level setting: replica
+  Latest checkpoint's TimeLineID: 1
+  Latest checkpoint's PrevTimeLineID: 1
+  Min recovery ending loc's timeline: 0
+  wal_level setting: replica
+2026-12-02 13:18:16,108 INFO: Local timeline=1 lsn=0/9000028
+2026-12-02 13:18:16,149 INFO: primary_timeline=2
+2026-12-02 13:18:16,207 INFO: running pg_rewind from pg1
+2026-12-02 13:18:16,594 INFO: running pg_rewind from dbname=postgres user=postgres host=10.0.21.21 port=5432 sslmode=verify-ca sslrootcert=/etc/ssl/pg/ca.crt target_session_attrs=read-write
+2026-12-02 13:18:19,019 INFO: running pg_rewind from pg1 in progress
+2026-12-02 13:18:19,576 INFO: pg_rewind exit code=0
+2026-12-02 13:18:19,577 INFO:  stderr=pg_rewind: servers diverged at WAL location 0/801CB50 on timeline 1
+pg_rewind: rewinding from last common checkpoint at 0/5000060 on timeline 1
+pg_rewind: Done!
+  Latest checkpoint's TimeLineID: 2
+  Latest checkpoint's PrevTimeLineID: 2
+  Min recovery ending loc's timeline: 2
+  wal_level setting: replica
+2026-12-02 13:18:20.977 UTC [73] LOG:  starting backup recovery with redo LSN 0/5000028, checkpoint LSN 0/5000060, on timeline ID 1
+2026-12-02 13:18:21.866 UTC [106] LOG:  started streaming WAL from primary at 0/9000000 on timeline 2
+2026-12-02 13:18:22,396 INFO: no action. I am (pg3), a secondary, and following a leader (pg1)
+2026-12-02 13:18:22.742 UTC [111] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  connection authenticated: identity="replicator" method=scram-sha-256 (/var/lib/postgresql/data/pgdata/pg_hba.conf:5)
+2026-12-02 13:18:22.742 UTC [111] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  replication connection authorized: user=replicator SSL enabled (protocol=TLSv1.3, cipher=TLS_AES_256_GCM_SHA384, bits=256)
+2026-12-02 13:18:22.744 UTC [111] replicator@[unknown]/[unknown] 127.0.0.1 LOG:  disconnection: session time: 0:00:00.020 user=replicator database= host=127.0.0.1 port=39966
