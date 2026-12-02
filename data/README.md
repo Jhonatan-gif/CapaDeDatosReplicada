@@ -93,7 +93,31 @@ Cómo se mide (reproducible):
 
 Variables de ajuste: `DURACION`, `T_CAIDA`, `TASA` (failover) y `FILAS` (PITR). Por ejemplo: `TASA=100 scripts/experimento-failover.sh async`.
 
-> En un PC local la red entre réplicas tiene latencia de microsegundos, así que en modo asíncrono es probable que el RPO salga **0**. Es un hallazgo válido y hay que explicarlo en el informe: la ventana de pérdida asíncrona es proporcional al retraso de replicación, y aquí es casi nulo. Para hacerla visible, se puede repetir con más carga (`TASA=400`) o añadir latencia a una réplica (`docker exec pg2 tc qdisc …` no está disponible en la imagen; en las VM: `tc qdisc add dev eth0 root netem delay 20ms`).
+### Emular réplicas en otra AZ o región
+
+En un PC local la red entre réplicas tiene latencia de microsegundos, así que en modo asíncrono el RPO sale **0** (medido). Para hacer visible la ventana de pérdida, `RETARDO_MS` inyecta latencia con `tc netem` solo en el tráfico primario → réplicas, desde un contenedor auxiliar que comparte la red del primario:
+
+```bash
+docker build -t logiandes/netem:1.0 netem/
+RETARDO_MS=100 scripts/experimento-failover.sh async
+RETARDO_MS=100 scripts/experimento-failover.sh sync
+```
+
+En ese modo la caída emula un corte de energía: se descarta el WAL en vuelo hacia las réplicas y se mata PostgreSQL en el mismo instante. Un `docker kill` simple deja salir los paquetes en cola y oculta la pérdida (ver `evidencias/descartado-*`).
+
+### Resultados (2026-12-02)
+
+| Escenario | RTO | Escrituras confirmadas perdidas | p95 |
+|---|---|---|---|
+| Asíncrono · LAN | 31,0 s | 0 | 5,9 ms |
+| Síncrono ANY 1 · LAN | 25,8 s | 0 | 10,1 ms |
+| Asíncrono · réplicas a 100 ms | 28,9 s | 5 (0,1 s) | 6,2 ms |
+| Síncrono ANY 1 · réplicas a 100 ms | 29,0 s | 0 | 117,0 ms |
+| PITR 50 mil / 2 M de filas | 8,9 s / 12,7 s | 0 (datos verificados con md5) | — |
+
+Análisis completo: [docs/resultados-tarea3.md](../docs/resultados-tarea3.md). Decisión: [ADR 0004](../docs/adr/0004-modo-de-replicacion.md).
+
+> MinIO: las imágenes `minio/minio` dejaron de publicarse en Docker Hub, así que se usa `bitnamilegacy/minio` (binario oficial de MinIO, RELEASE 2025-04-22).
 
 ## Estructura
 
