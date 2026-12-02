@@ -1,0 +1,6 @@
+# Respaldos programados (hora UTC del contenedor)
+# Completo semanal (domingo 02:00) y diferencial diario (lunes-sábado 02:00).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/16/bin
+0 2 * * 0   postgres /usr/local/bin/respaldo-si-primario.sh full >> /var/log/pgbackrest/cron.log 2>&1
+0 2 * * 1-6 postgres /usr/local/bin/respaldo-si-primario.sh diff >> /var/log/pgbackrest/cron.log 2>&1
