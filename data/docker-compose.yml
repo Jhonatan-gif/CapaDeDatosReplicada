@@ -18,6 +18,10 @@ x-pg-env: &pg-env
   PGBACKREST_REPO1_S3_KEY: ${PGBACKREST_REPO1_S3_KEY:?falta en .env}
   PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_REPO1_S3_KEY_SECRET:?falta en .env}
   PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_REPO1_CIPHER_PASS:?falta en .env}
+  # Tarea 4 · repo2 en el MinIO distribuido (cuenta svc-pgbackrest, sin borrado)
+  PGBACKREST_REPO2_S3_KEY: ${PGBACKREST_REPO2_S3_KEY:?falta en .env (storage/scripts/conectar-pgbackrest.sh)}
+  PGBACKREST_REPO2_S3_KEY_SECRET: ${PGBACKREST_REPO2_S3_KEY_SECRET:?falta en .env}
+  PGBACKREST_REPO2_CIPHER_PASS: ${PGBACKREST_REPO2_CIPHER_PASS:?falta en .env}
 
 x-pg: &pg
   build: ./patroni
@@ -83,6 +87,7 @@ services:
       - ./patroni/patroni.yml:/etc/patroni/patroni.yml:ro
       - ./pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
       - ./tls/generados:/tls-src:ro
+      - ../storage/tls/generados/ca-publica:/etc/ssl/almacen:ro   # CA del almacenamiento (Tarea 4)
       - pg1:/var/lib/postgresql/data
     networks: { red_datos: { ipv4_address: 10.0.21.21 } }
   pg2:
@@ -98,6 +103,7 @@ services:
       - ./patroni/patroni.yml:/etc/patroni/patroni.yml:ro
       - ./pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
       - ./tls/generados:/tls-src:ro
+      - ../storage/tls/generados/ca-publica:/etc/ssl/almacen:ro   # CA del almacenamiento (Tarea 4)
       - pg2:/var/lib/postgresql/data
     networks: { red_datos: { ipv4_address: 10.0.21.22 } }
   pg3:
@@ -113,6 +119,7 @@ services:
       - ./patroni/patroni.yml:/etc/patroni/patroni.yml:ro
       - ./pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
       - ./tls/generados:/tls-src:ro
+      - ../storage/tls/generados/ca-publica:/etc/ssl/almacen:ro   # CA del almacenamiento (Tarea 4)
       - pg3:/var/lib/postgresql/data
     networks: { red_datos: { ipv4_address: 10.0.21.23 } }
 
@@ -198,11 +205,34 @@ services:
       PGBACKREST_REPO1_S3_KEY: ${PGBACKREST_REPO1_S3_KEY}
       PGBACKREST_REPO1_S3_KEY_SECRET: ${PGBACKREST_REPO1_S3_KEY_SECRET}
       PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_REPO1_CIPHER_PASS}
+      PGBACKREST_REPO2_S3_KEY: ${PGBACKREST_REPO2_S3_KEY}
+      PGBACKREST_REPO2_S3_KEY_SECRET: ${PGBACKREST_REPO2_S3_KEY_SECRET}
+      PGBACKREST_REPO2_CIPHER_PASS: ${PGBACKREST_REPO2_CIPHER_PASS}
     volumes:
       - ./pgbackrest/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro
       - ./tls/generados:/tls-src:ro
+      - ../storage/tls/generados/ca-publica:/etc/ssl/almacen:ro   # CA del almacenamiento (Tarea 4)
       - pgrestore:/var/lib/postgresql/data
     networks: { red_restauracion: { ipv4_address: 10.0.29.40 } }
+
+  # ------------- Tarea 4 · Expiración de repo2 con su propia cuenta (svc-pgbackrest-expira)
+  # Tarea programada (p. ej. diaria, después del respaldo). Es el ÚNICO proceso con permiso de
+  # borrado en pg-backups; no corre PostgreSQL ni tiene las credenciales de respaldo.
+  pg-expira:
+    image: logiandes/patroni-pg16:1.0
+    container_name: pg-expira
+    hostname: pg-expira
+    profiles: ["expira"]
+    environment:
+      ROL: expiracion
+      PGBACKREST_REPO2_S3_KEY: ${PGBACKREST_REPO2_EXPIRA_S3_KEY:?falta en .env}
+      PGBACKREST_REPO2_S3_KEY_SECRET: ${PGBACKREST_REPO2_EXPIRA_S3_KEY_SECRET:?falta en .env}
+      PGBACKREST_REPO2_CIPHER_PASS: ${PGBACKREST_REPO2_CIPHER_PASS}
+    volumes:
+      - ./pgbackrest/pgbackrest-expira.conf:/etc/pgbackrest/pgbackrest.conf:ro
+      - ./tls/generados:/tls-src:ro
+      - ../storage/tls/generados/ca-publica:/etc/ssl/almacen:ro
+    networks: { red_datos: { ipv4_address: 10.0.21.50 } }
 
   # ------------------------------------------- Generación de certificados (1 vez)
   tls-init:

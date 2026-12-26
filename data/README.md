@@ -137,3 +137,12 @@ data/
 │   └── carga/                  generador_carga.py, analizar_failover.py, tabla_comparacion.py
 └── evidencias/                 salidas de los scripts (se versionan)
 ```
+
+## Tarea 4 · segundo repositorio de respaldos (repo2)
+
+Desde la Tarea 4, pgBackRest archiva el WAL y respalda también en **repo2**: el bucket `pg-backups` del MinIO distribuido (`storage/`), por TLS (`s3.logiandes.local`, CA en `/etc/ssl/almacen`), con cifrado del repositorio (`repo2-cipher-pass`) y SSE-KMS (`clave-respaldos`). repo1 (MinIO de un nodo) se mantiene durante la transición.
+
+- Credenciales: `storage/scripts/conectar-pgbackrest.sh` las escribe en `data/.env`. La cuenta `svc-pgbackrest` **no puede borrar**.
+- Respaldo en repo2: `pgbackrest --stanza=logiandes --repo=2 --type=full --no-expire-auto backup` (el cron lo hace después de repo1).
+- Expiración de repo2: `docker compose --profile expira run --rm pg-expira`, con la cuenta `svc-pgbackrest-expira` y una configuración que solo conoce repo2 (`pgbackrest/pgbackrest-expira.conf`).
+- Prueba completa (respaldo, `verify`, expiración y restauración): `bash storage/scripts/prueba-respaldos.sh`.
