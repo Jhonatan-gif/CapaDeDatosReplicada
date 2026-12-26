@@ -18,3 +18,8 @@ Thumbs.db
 storage/.secretos/
 storage/tls/generados/
 *.snap
+
+# Tarea 5 · mensajería y servicios: secretos, cookie de Erlang y certificados generados
+messaging/.secretos/
+messaging/tls/generados/
+services/.secretos/
