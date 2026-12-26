@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://logiandes.local/esquemas/VehiculoAsignado.v1.json",
+  "title": "VehiculoAsignado v1",
+  "description": "Evento · Se reservó capacidad de un vehículo para el pedido.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tipo",
+    "version",
+    "id",
+    "pedido_id",
+    "ocurrido_en",
+    "emisor",
+    "datos"
+  ],
+  "properties": {
+    "tipo": {
+      "const": "VehiculoAsignado"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Igual al message_id AMQP; clave de idempotencia"
+    },
+    "saga_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pedido_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "ocurrido_en": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "emisor": {
+      "const": "rastreo"
+    },
+    "datos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pedido_id",
+        "vehiculo_id"
+      ],
+      "properties": {
+        "pedido_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "vehiculo_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

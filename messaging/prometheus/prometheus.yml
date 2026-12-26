@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+rule_files: [/etc/prometheus/alertas.yml]
+
+scrape_configs:
+  # Métricas por cola (mensajes listos, sin confirmar, publicados…) de cada nodo
+  - job_name: rabbitmq-colas
+    scheme: https
+    metrics_path: /metrics/detailed
+    params:
+      vhost: [logiandes]
+      family: [queue_coarse_metrics, queue_consumer_count]
+    tls_config: { ca_file: /etc/prometheus-ca/ca.crt }
+    static_configs:
+      - targets: [rabbit1:15691, rabbit2:15691, rabbit3:15691]
+  # Métricas agregadas del nodo (memoria, conexiones, estado del clúster)
+  - job_name: rabbitmq-nodos
+    scheme: https
+    tls_config: { ca_file: /etc/prometheus-ca/ca.crt }
+    static_configs:
+      - targets: [rabbit1:15691, rabbit2:15691, rabbit3:15691]

@@ -1,0 +1,674 @@
+{
+  "rabbit_version": "4.1.8",
+  "vhosts": [
+    {
+      "name": "logiandes"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "logiandes.eventos",
+      "vhost": "logiandes",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "logiandes.comandos",
+      "vhost": "logiandes",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "logiandes.retorno",
+      "vhost": "logiandes",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "logiandes.dlx",
+      "vhost": "logiandes",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "pedidos.entrada",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-dead-letter-exchange": "logiandes.dlx",
+        "x-dead-letter-routing-key": "pedidos.entrada"
+      }
+    },
+    {
+      "name": "pedidos.dlq",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3
+      }
+    },
+    {
+      "name": "pedidos.reintento.5s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 5000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "pedidos.entrada"
+      }
+    },
+    {
+      "name": "pedidos.reintento.30s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 30000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "pedidos.entrada"
+      }
+    },
+    {
+      "name": "pedidos.reintento.2m",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 120000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "pedidos.entrada"
+      }
+    },
+    {
+      "name": "orquestador.entrada",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-dead-letter-exchange": "logiandes.dlx",
+        "x-dead-letter-routing-key": "orquestador.entrada"
+      }
+    },
+    {
+      "name": "orquestador.dlq",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3
+      }
+    },
+    {
+      "name": "orquestador.reintento.5s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 5000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "orquestador.entrada"
+      }
+    },
+    {
+      "name": "orquestador.reintento.30s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 30000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "orquestador.entrada"
+      }
+    },
+    {
+      "name": "orquestador.reintento.2m",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 120000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "orquestador.entrada"
+      }
+    },
+    {
+      "name": "rastreo.entrada",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-dead-letter-exchange": "logiandes.dlx",
+        "x-dead-letter-routing-key": "rastreo.entrada"
+      }
+    },
+    {
+      "name": "rastreo.dlq",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3
+      }
+    },
+    {
+      "name": "rastreo.reintento.5s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 5000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "rastreo.entrada"
+      }
+    },
+    {
+      "name": "rastreo.reintento.30s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 30000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "rastreo.entrada"
+      }
+    },
+    {
+      "name": "rastreo.reintento.2m",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 120000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "rastreo.entrada"
+      }
+    },
+    {
+      "name": "facturacion.entrada",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-dead-letter-exchange": "logiandes.dlx",
+        "x-dead-letter-routing-key": "facturacion.entrada"
+      }
+    },
+    {
+      "name": "facturacion.dlq",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3
+      }
+    },
+    {
+      "name": "facturacion.reintento.5s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 5000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "facturacion.entrada"
+      }
+    },
+    {
+      "name": "facturacion.reintento.30s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 30000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "facturacion.entrada"
+      }
+    },
+    {
+      "name": "facturacion.reintento.2m",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 120000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "facturacion.entrada"
+      }
+    },
+    {
+      "name": "notificaciones.entrada",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-dead-letter-exchange": "logiandes.dlx",
+        "x-dead-letter-routing-key": "notificaciones.entrada"
+      }
+    },
+    {
+      "name": "notificaciones.dlq",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3
+      }
+    },
+    {
+      "name": "notificaciones.reintento.5s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 5000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "notificaciones.entrada"
+      }
+    },
+    {
+      "name": "notificaciones.reintento.30s",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 30000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "notificaciones.entrada"
+      }
+    },
+    {
+      "name": "notificaciones.reintento.2m",
+      "vhost": "logiandes",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-quorum-initial-group-size": 3,
+        "x-message-ttl": 120000,
+        "x-dead-letter-exchange": "logiandes.retorno",
+        "x-dead-letter-routing-key": "notificaciones.entrada"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "logiandes.dlx",
+      "vhost": "logiandes",
+      "destination": "pedidos.dlq",
+      "destination_type": "queue",
+      "routing_key": "pedidos.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.retorno",
+      "vhost": "logiandes",
+      "destination": "pedidos.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "pedidos.reintento.5s",
+      "destination_type": "queue",
+      "routing_key": "pedidos.5s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "pedidos.reintento.30s",
+      "destination_type": "queue",
+      "routing_key": "pedidos.30s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "pedidos.reintento.2m",
+      "destination_type": "queue",
+      "routing_key": "pedidos.2m",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.comandos",
+      "vhost": "logiandes",
+      "destination": "pedidos.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.dlx",
+      "vhost": "logiandes",
+      "destination": "orquestador.dlq",
+      "destination_type": "queue",
+      "routing_key": "orquestador.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.retorno",
+      "vhost": "logiandes",
+      "destination": "orquestador.entrada",
+      "destination_type": "queue",
+      "routing_key": "orquestador.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "orquestador.reintento.5s",
+      "destination_type": "queue",
+      "routing_key": "orquestador.5s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "orquestador.reintento.30s",
+      "destination_type": "queue",
+      "routing_key": "orquestador.30s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "orquestador.reintento.2m",
+      "destination_type": "queue",
+      "routing_key": "orquestador.2m",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "orquestador.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos.pedido_creado.v1",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "orquestador.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos.pedido_confirmado.v1",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "orquestador.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos.pedido_cancelado.v1",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "orquestador.entrada",
+      "destination_type": "queue",
+      "routing_key": "rastreo.*.v1",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "orquestador.entrada",
+      "destination_type": "queue",
+      "routing_key": "facturacion.*.v1",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.dlx",
+      "vhost": "logiandes",
+      "destination": "rastreo.dlq",
+      "destination_type": "queue",
+      "routing_key": "rastreo.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.retorno",
+      "vhost": "logiandes",
+      "destination": "rastreo.entrada",
+      "destination_type": "queue",
+      "routing_key": "rastreo.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "rastreo.reintento.5s",
+      "destination_type": "queue",
+      "routing_key": "rastreo.5s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "rastreo.reintento.30s",
+      "destination_type": "queue",
+      "routing_key": "rastreo.30s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "rastreo.reintento.2m",
+      "destination_type": "queue",
+      "routing_key": "rastreo.2m",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "rastreo.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos.pedido_confirmado.v1",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.comandos",
+      "vhost": "logiandes",
+      "destination": "rastreo.entrada",
+      "destination_type": "queue",
+      "routing_key": "rastreo",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.dlx",
+      "vhost": "logiandes",
+      "destination": "facturacion.dlq",
+      "destination_type": "queue",
+      "routing_key": "facturacion.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.retorno",
+      "vhost": "logiandes",
+      "destination": "facturacion.entrada",
+      "destination_type": "queue",
+      "routing_key": "facturacion.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "facturacion.reintento.5s",
+      "destination_type": "queue",
+      "routing_key": "facturacion.5s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "facturacion.reintento.30s",
+      "destination_type": "queue",
+      "routing_key": "facturacion.30s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "facturacion.reintento.2m",
+      "destination_type": "queue",
+      "routing_key": "facturacion.2m",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.comandos",
+      "vhost": "logiandes",
+      "destination": "facturacion.entrada",
+      "destination_type": "queue",
+      "routing_key": "facturacion",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.dlx",
+      "vhost": "logiandes",
+      "destination": "notificaciones.dlq",
+      "destination_type": "queue",
+      "routing_key": "notificaciones.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.retorno",
+      "vhost": "logiandes",
+      "destination": "notificaciones.entrada",
+      "destination_type": "queue",
+      "routing_key": "notificaciones.entrada",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "notificaciones.reintento.5s",
+      "destination_type": "queue",
+      "routing_key": "notificaciones.5s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "notificaciones.reintento.30s",
+      "destination_type": "queue",
+      "routing_key": "notificaciones.30s",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.reintentos",
+      "vhost": "logiandes",
+      "destination": "notificaciones.reintento.2m",
+      "destination_type": "queue",
+      "routing_key": "notificaciones.2m",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "notificaciones.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos.pedido_creado.v1",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "notificaciones.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos.pedido_confirmado.v1",
+      "arguments": {}
+    },
+    {
+      "source": "logiandes.eventos",
+      "vhost": "logiandes",
+      "destination": "notificaciones.entrada",
+      "destination_type": "queue",
+      "routing_key": "pedidos.pedido_cancelado.v1",
+      "arguments": {}
+    }
+  ],
+  "policies": [
+    {
+      "vhost": "logiandes",
+      "name": "logiandes-quorum",
+      "pattern": "^(pedidos|orquestador|rastreo|facturacion|notificaciones)\\.",
+      "apply-to": "quorum_queues",
+      "priority": 10,
+      "definition": {
+        "delivery-limit": 5,
+        "dead-letter-strategy": "at-least-once",
+        "overflow": "reject-publish"
+      }
+    }
+  ]
+}

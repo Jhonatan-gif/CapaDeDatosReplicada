@@ -1,0 +1,43 @@
+{
+  "_comentario": "Un usuario por servicio en el vhost logiandes. configure vacío: ningún servicio declara ni borra topología (la topología solo la importa el administrador). write = exchanges donde publica; read = la única cola que consume. topic_write limita las claves de enrutamiento que puede publicar en logiandes.eventos (un servicio no puede suplantar eventos de otro dominio). Las contraseñas NO están aquí: se generan en messaging/.secretos/.",
+  "vhost": "logiandes",
+  "usuarios": {
+    "svc-pedidos": {
+      "configure": "^$",
+      "write": "^logiandes\\.(eventos|reintentos)$",
+      "read": "^pedidos\\.entrada$",
+      "topic_write": "^pedidos\\."
+    },
+    "svc-orquestador": {
+      "configure": "^$",
+      "write": "^logiandes\\.(comandos|reintentos)$",
+      "read": "^orquestador\\.entrada$",
+      "topic_write": "^$"
+    },
+    "svc-rastreo": {
+      "configure": "^$",
+      "write": "^logiandes\\.(eventos|reintentos)$",
+      "read": "^rastreo\\.entrada$",
+      "topic_write": "^rastreo\\."
+    },
+    "svc-facturacion": {
+      "configure": "^$",
+      "write": "^logiandes\\.(eventos|reintentos)$",
+      "read": "^facturacion\\.entrada$",
+      "topic_write": "^facturacion\\."
+    },
+    "svc-notificaciones": {
+      "configure": "^$",
+      "write": "^logiandes\\.reintentos$",
+      "read": "^notificaciones\\.entrada$",
+      "topic_write": "^$"
+    },
+    "svc-monitoreo": {
+      "configure": "^$",
+      "write": "^$",
+      "read": "^$",
+      "topic_write": "^$",
+      "etiquetas": "monitoring"
+    }
+  }
+}

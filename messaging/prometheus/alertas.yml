@@ -1,0 +1,19 @@
+groups:
+  - name: logiandes-mensajeria
+    rules:
+      # Métrica visible: mensajes en cada DLQ (máximo entre los nodos que la informan)
+      - record: logiandes:dlq_mensajes
+        expr: max by (queue) (rabbitmq_detailed_queue_messages{queue=~".+\\.dlq"})
+      - alert: MensajesEnDLQ
+        expr: logiandes:dlq_mensajes > 0
+        for: 30s
+        labels: { severidad: advertencia }
+        annotations:
+          resumen: "La DLQ {{ $labels.queue }} tiene {{ $value }} mensajes"
+          accion: "Revisar la causa (x-death, registros del consumidor) y reinyectar o descartar con el runbook de mensajería"
+      - alert: NodoRabbitCaido
+        expr: up{job="rabbitmq-nodos"} == 0
+        for: 30s
+        labels: { severidad: critica }
+        annotations:
+          resumen: "El nodo {{ $labels.instance }} no responde"

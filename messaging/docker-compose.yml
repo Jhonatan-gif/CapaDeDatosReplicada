@@ -1,0 +1,88 @@
+# Mensajería de LogiAndes (Tarea 5): clúster RabbitMQ 4.1 de tres nodos con TLS
+# y Prometheus con la alerta de mensajes en DLQ.
+#   Requisitos: scripts/generar-secretos.sh y scripts/generar-certs.sh (una vez)
+#   Arranque:   docker compose up -d && bash scripts/configurar.sh
+name: logiandes-mensajeria
+
+x-rabbit: &rabbit
+  build: ./rabbitmq
+  image: logiandes/rabbitmq:4.1.8
+  restart: unless-stopped
+  environment:
+    # La distribución Erlang (tráfico entre nodos y CLI) va sobre TLS
+    RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-proto_dist inet_tls -ssl_dist_optfile /etc/rabbitmq/inter_node_tls.config"
+    RABBITMQ_CTL_ERL_ARGS: "-proto_dist inet_tls -ssl_dist_optfile /etc/rabbitmq/inter_node_tls.config"
+  secrets: [erlang_cookie, rabbit_admin]
+  healthcheck:
+    test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+    interval: 15s
+    timeout: 20s
+    retries: 10
+    start_period: 60s
+
+services:
+  rabbit1:
+    <<: *rabbit
+    container_name: rabbit1
+    hostname: rabbit1
+    volumes:
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/20-logiandes.conf:ro
+      - ./rabbitmq/inter_node_tls.config:/etc/rabbitmq/inter_node_tls.config:ro
+      - ./definiciones:/etc/rabbitmq/definiciones:ro
+      - ./tls/generados/rabbit1:/certs-src:ro
+      - rabbit1:/var/lib/rabbitmq
+    ports: ["127.0.0.1:15671:15671"]     # consola de gestión (HTTPS) solo en el equipo local
+    networks:
+      red_mensajeria: { ipv4_address: 10.0.13.11, aliases: [rabbit1.mensajeria.logiandes.local] }
+  rabbit2:
+    <<: *rabbit
+    container_name: rabbit2
+    hostname: rabbit2
+    volumes:
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/20-logiandes.conf:ro
+      - ./rabbitmq/inter_node_tls.config:/etc/rabbitmq/inter_node_tls.config:ro
+      - ./definiciones:/etc/rabbitmq/definiciones:ro
+      - ./tls/generados/rabbit2:/certs-src:ro
+      - rabbit2:/var/lib/rabbitmq
+    networks:
+      red_mensajeria: { ipv4_address: 10.0.13.12, aliases: [rabbit2.mensajeria.logiandes.local] }
+  rabbit3:
+    <<: *rabbit
+    container_name: rabbit3
+    hostname: rabbit3
+    volumes:
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/20-logiandes.conf:ro
+      - ./rabbitmq/inter_node_tls.config:/etc/rabbitmq/inter_node_tls.config:ro
+      - ./definiciones:/etc/rabbitmq/definiciones:ro
+      - ./tls/generados/rabbit3:/certs-src:ro
+      - rabbit3:/var/lib/rabbitmq
+    networks:
+      red_mensajeria: { ipv4_address: 10.0.13.13, aliases: [rabbit3.mensajeria.logiandes.local] }
+
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    container_name: prometheus-mensajeria
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - ./tls/generados/ca-publica/ca.crt:/etc/prometheus-ca/ca.crt:ro
+    ports: ["127.0.0.1:9090:9090"]
+    networks:
+      red_mensajeria: { ipv4_address: 10.0.13.30 }
+
+secrets:
+  erlang_cookie: { file: ./.secretos/erlang_cookie }
+  rabbit_admin:  { file: ./.secretos/rabbit_admin }
+
+networks:
+  red_mensajeria:
+    name: logiandes_red_mensajeria
+    ipam: { config: [{ subnet: 10.0.13.0/24 }] }
+
+volumes:
+  rabbit1: {}
+  rabbit2: {}
+  rabbit3: {}

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://logiandes.local/esquemas/EmitirFactura.v1.json",
+  "title": "EmitirFactura v1",
+  "description": "Comando · Paso 2 de la SAGA: facturar.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tipo",
+    "version",
+    "id",
+    "pedido_id",
+    "ocurrido_en",
+    "emisor",
+    "datos"
+  ],
+  "properties": {
+    "tipo": {
+      "const": "EmitirFactura"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Igual al message_id AMQP; clave de idempotencia"
+    },
+    "saga_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pedido_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "ocurrido_en": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "emisor": {
+      "const": "orquestador"
+    },
+    "datos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pedido_id",
+        "cliente",
+        "total"
+      ],
+      "properties": {
+        "pedido_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "cliente": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "total": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000
+        }
+      }
+    }
+  }
+}
