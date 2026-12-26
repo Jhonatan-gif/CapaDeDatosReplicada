@@ -1,0 +1,128 @@
+# Servicios de LogiAndes (Tarea 5): productor de pedidos, orquestador de la SAGA
+# y consumidores idempotentes. Requiere la capa de datos (data/) y la mensajería
+# (messaging/) levantadas, y scripts/preparar-bd.sh ejecutado una vez.
+name: logiandes-servicios
+
+x-servicio: &servicio
+  build: .
+  image: logiandes/servicios:1.0
+  restart: unless-stopped
+  volumes:
+    - ../messaging/catalogo/esquemas:/catalogo:ro
+    - ../messaging/tls/generados/ca-publica/ca.crt:/certs/rabbit-ca.crt:ro
+    - ../data/tls/generados/ca.crt:/certs/pg-ca.crt:ro
+  networks: [red_app, red_mensajeria]
+
+services:
+  pedidos:
+    <<: *servicio
+    container_name: svc-pedidos
+    hostname: pedidos
+    command: ["python", "-m", "pedidos.app"]
+    environment:
+      SERVICIO: pedidos
+      PG_POOL_MAX: "10"
+      CONSUMIDORES: "2"
+      RELEVOS: "3"
+      PROB_DUPLICAR: "0.01"     # 1 % de publicaciones duplicadas a propósito (prueba de idempotencia)
+      RABBIT_PASSWORD_FILE: /run/secrets/rabbit
+      PG_PASSWORD_FILE: /run/secrets/bd
+    secrets:
+      - { source: rabbit_pedidos, target: rabbit }
+      - { source: bd_pedidos, target: bd }
+    ports: ["127.0.0.1:8080:8080"]
+    networks:
+      red_app:
+        aliases: [pedidos]
+      red_mensajeria: {}
+
+  orquestador:
+    <<: *servicio
+    # Escalado horizontal: réplicas que compiten por orquestador.entrada (en la T7 lo hará KEDA)
+    deploy: { replicas: 2 }
+    command: ["python", "-m", "orquestador.app"]
+    environment:
+      SERVICIO: orquestador
+      CONSUMIDORES: "4"        # consumidores en competencia por réplica (≈5 mensajes por pedido)
+      RELEVOS: "2"             # hilos de relevo de la outbox por réplica (≈3 comandos por pedido)
+      PG_POOL_MAX: "8"
+      PROB_DUPLICAR: "0.01"
+      SAGA_TIEMPO_LIMITE_S: "300"
+      RABBIT_PASSWORD_FILE: /run/secrets/rabbit
+      PG_PASSWORD_FILE: /run/secrets/bd
+    secrets:
+      - { source: rabbit_orquestador, target: rabbit }
+      - { source: bd_orquestador, target: bd }
+
+  rastreo:
+    <<: *servicio
+    container_name: svc-rastreo
+    command: ["python", "-m", "rastreo.app"]
+    environment:
+      SERVICIO: rastreo
+      CONSUMIDORES: "4"        # corrida 1: 2 no alcanzaban (≈100 mensajes/s)
+      # RELEVOS se deja en 1: la corrida 3 con 3 relevos saturó el primario de PostgreSQL (API p95 578 ms)
+      PROB_DUPLICAR: "0.01"
+      RABBIT_PASSWORD_FILE: /run/secrets/rabbit
+      PG_PASSWORD_FILE: /run/secrets/bd
+    secrets:
+      - { source: rabbit_rastreo, target: rabbit }
+      - { source: bd_rastreo, target: bd }
+
+  facturacion:
+    <<: *servicio
+    container_name: svc-facturacion
+    command: ["python", "-m", "facturacion.app"]
+    environment:
+      SERVICIO: facturacion
+      CONSUMIDORES: "3"        # drena más rápido el retraso tras una caída
+      # RELEVOS en 1 por la misma razón (ver docs/resultados-tarea5.md, corrida 3)
+      PROB_DUPLICAR: "0.01"
+      PROB_FALLO_TRANSITORIO: "0.03"
+      RABBIT_PASSWORD_FILE: /run/secrets/rabbit
+      PG_PASSWORD_FILE: /run/secrets/bd
+    secrets:
+      - { source: rabbit_facturacion, target: rabbit }
+      - { source: bd_facturacion, target: bd }
+
+  notificaciones:
+    <<: *servicio
+    container_name: svc-notificaciones
+    command: ["python", "-m", "notificaciones.app"]
+    environment:
+      SERVICIO: notificaciones
+      CONSUMIDORES: "4"        # corrida 1: 2 no alcanzaban (≈100 mensajes/s)
+      RABBIT_PASSWORD_FILE: /run/secrets/rabbit
+      PG_PASSWORD_FILE: /run/secrets/bd
+    secrets:
+      - { source: rabbit_notificaciones, target: rabbit }
+      - { source: bd_notificaciones, target: bd }
+
+  # Generador de carga (perfil «carga»): docker compose run --rm carga ...
+  carga:
+    image: logiandes/servicios:1.0
+    profiles: ["carga"]
+    entrypoint: ["python", "-m", "carga.generador"]
+    volumes: ["./evidencias:/evidencias"]
+    user: root
+    networks: [red_app]
+
+secrets:
+  rabbit_pedidos:        { file: ../messaging/.secretos/svc-pedidos }
+  rabbit_orquestador:    { file: ../messaging/.secretos/svc-orquestador }
+  rabbit_rastreo:        { file: ../messaging/.secretos/svc-rastreo }
+  rabbit_facturacion:    { file: ../messaging/.secretos/svc-facturacion }
+  rabbit_notificaciones: { file: ../messaging/.secretos/svc-notificaciones }
+  bd_pedidos:            { file: ./.secretos/bd_pedidos }
+  bd_orquestador:        { file: ./.secretos/bd_orquestador }
+  bd_rastreo:            { file: ./.secretos/bd_rastreo }
+  bd_facturacion:        { file: ./.secretos/bd_facturacion }
+  bd_notificaciones:     { file: ./.secretos/bd_notificaciones }
+
+networks:
+  red_app:
+    name: logiandes_red_app
+    external: true
+  red_mensajeria:
+    name: logiandes_red_mensajeria
+    external: true
