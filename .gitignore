@@ -13,3 +13,8 @@ __pycache__/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Tarea 4 · almacenamiento: secretos y material criptográfico generado en cada despliegue
+storage/.secretos/
+storage/tls/generados/
+*.snap
