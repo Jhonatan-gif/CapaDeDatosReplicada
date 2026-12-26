@@ -1,0 +1,18 @@
+2026-12-26 17:00:32,368 orquestador consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:00:32,369 orquestador relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit3
+2026-12-26 17:00:32,373 orquestador consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:00:32,375 orquestador relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 17:00:32,377 orquestador consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:00:32,381 orquestador consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:07:19,481 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:07:34,768 orquestador barrido WARNING barrido: 3 sagas superaron 300s y se compensan
+2026-12-26 17:08:05,087 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 17:08:35,476 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:09:20,880 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:09:36,039 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:09:51,234 orquestador barrido WARNING barrido: 3 sagas superaron 300s y se compensan
+2026-12-26 17:10:06,454 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:10:36,649 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:11:37,219 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:14:37,813 orquestador barrido WARNING barrido: 3 sagas superaron 300s y se compensan
+2026-12-26 17:15:07,911 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan

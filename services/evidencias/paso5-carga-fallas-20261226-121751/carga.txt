@@ -1,0 +1,30 @@
+ Container logiandes-servicios-carga-run-253b1debea33 Creating 
+ Container logiandes-servicios-carga-run-253b1debea33 Created 
+inicio 17:19:49 · 15000 pedidos a 50.0/s
+  t=30s encolados=1500 aceptados=1355
+  t=60s encolados=3000 aceptados=2596
+  t=90s encolados=4500 aceptados=4025
+  t=120s encolados=6000 aceptados=5492
+  t=150s encolados=7500 aceptados=6964
+  t=180s encolados=9000 aceptados=8167
+  t=210s encolados=10500 aceptados=9607
+  t=240s encolados=12000 aceptados=10906
+  t=270s encolados=13500 aceptados=12096
+{
+ "enviados": 15000,
+ "aceptados": 15000,
+ "rechazados": 0,
+ "errores": 0,
+ "codigos": {
+  "201": 15000
+ },
+ "duracion_s": 336.9,
+ "tasa_efectiva": 44.52,
+ "latencia_ms": {
+  "p50": 337.7,
+  "p95": 578.3,
+  "p99": 725.1,
+  "max": 1239.3
+ },
+ "inicio": "2026-12-26T17:19:49"
+}

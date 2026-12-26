@@ -1,0 +1,6 @@
+2026-12-26 16:41:53,762 notificaciones consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 16:41:53,764 notificaciones consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 16:45:05,776 notificaciones consumidor-2 ERROR error no previsto en PedidoCreado f401f9cd-3d83-4d3e-bb83-b701cb165d2a; nack con reencolado
+2026-12-26 16:45:05,810 notificaciones consumidor-2 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 16:45:10,878 notificaciones consumidor-2 WARNING consumidor interrumpido: gaierror(-2, 'Name or service not known'); reconectando
+2026-12-26 16:45:11,980 notificaciones consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1

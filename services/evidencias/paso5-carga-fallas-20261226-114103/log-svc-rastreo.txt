@@ -1,0 +1,6 @@
+2026-12-26 16:41:53,212 rastreo consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 16:41:53,214 rastreo relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 16:41:53,233 rastreo consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 16:45:05,904 rastreo consumidor-1 ERROR error no previsto en AsignarVehiculo 08444efd-b03b-4aa5-864b-9e36fcb3a32a; nack con reencolado
+2026-12-26 16:45:05,941 rastreo consumidor-1 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 16:45:07,222 rastreo consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1

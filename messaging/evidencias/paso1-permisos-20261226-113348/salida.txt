@@ -1,0 +1,21 @@
+OK  svc-pedidos         publicar evento propio en logiandes.eventos (pedidos.*)    PERMITIDO  
+OK  svc-pedidos         consumir su cola pedidos.entrada                           PERMITIDO  
+OK  svc-pedidos         publicar un comando en logiandes.comandos                  DENEGADO   403 ACCESS_REFUSED - write access to exchange 'logiandes.comandos' in vhost 'logiandes' re
+OK  svc-pedidos         declarar una cola nueva                                    DENEGADO   403 ACCESS_REFUSED - configure access to queue 'cola-no-autorizada' in vhost 'logiandes' r
+OK  svc-pedidos         consumir facturacion.entrada                               DENEGADO   403 ACCESS_REFUSED - read access to queue 'facturacion.entrada' in vhost 'logiandes' refus
+OK  svc-orquestador     publicar comando en logiandes.comandos                     PERMITIDO  
+OK  svc-orquestador     publicar en logiandes.eventos                              DENEGADO   403 ACCESS_REFUSED - write access to exchange 'logiandes.eventos' in vhost 'logiandes' ref
+OK  svc-orquestador     borrar su propia DLQ                                       DENEGADO   403 ACCESS_REFUSED - configure access to queue 'orquestador.dlq' in vhost 'logiandes' refu
+OK  svc-rastreo         publicar evento propio (rastreo.*)                         PERMITIDO  
+OK  svc-rastreo         suplantar un evento de pedidos (pedidos.pedido_creado.v1)  DENEGADO   403 ACCESS_REFUSED - write access to topic 'pedidos.pedido_creado.v1' in exchange 'logiand
+OK  svc-facturacion     consumir facturacion.entrada                               PERMITIDO  
+OK  svc-facturacion     consumir rastreo.entrada                                   DENEGADO   403 ACCESS_REFUSED - read access to queue 'rastreo.entrada' in vhost 'logiandes' refused f
+OK  svc-facturacion     purgar facturacion.dlq                                     DENEGADO   403 ACCESS_REFUSED - read access to queue 'facturacion.dlq' in vhost 'logiandes' refused f
+OK  svc-notificaciones  consumir notificaciones.entrada                            PERMITIDO  
+OK  svc-notificaciones  publicar en logiandes.eventos                              DENEGADO   403 ACCESS_REFUSED - write access to exchange 'logiandes.eventos' in vhost 'logiandes' ref
+OK  svc-notificaciones  leer la DLQ de facturación                                 DENEGADO   403 ACCESS_REFUSED - read access to queue 'facturacion.dlq' in vhost 'logiandes' refused f
+OK  svc-monitoreo       consumir orquestador.entrada                               DENEGADO   403 ACCESS_REFUSED - read access to queue 'orquestador.entrada' in vhost 'logiandes' refus
+OK  svc-pedidos         conectar con contraseña incorrecta                         DENEGADO   ProbableAuthenticationError
+OK  guest               conectar con guest/guest                                   DENEGADO   ProbableAuthenticationError
+
+Resultado: 19/19 casos cumplen lo esperado

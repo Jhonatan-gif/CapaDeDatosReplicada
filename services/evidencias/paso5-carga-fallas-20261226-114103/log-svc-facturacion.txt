@@ -1,0 +1,89 @@
+2026-12-26 16:41:54,050 facturacion consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 16:41:54,056 facturacion consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 16:41:54,060 facturacion relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit3
+2026-12-26 16:44:23,875 facturacion consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:44:23,935 facturacion relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 16:44:23,947 facturacion consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 16:45:05,646 facturacion consumidor-2 ERROR error no previsto en EmitirFactura 97f7aff7-b989-40c7-8668-072aa156d05c; nack con reencolado
+2026-12-26 16:45:05,683 facturacion consumidor-2 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 16:45:06,731 facturacion consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:45:38,428 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 9f53da60-a5e8-437c-87d0-994a22102e51: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:45:45,971 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura f301368c-6c0d-478a-bdf5-431fc8cb6822: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:45:47,716 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 273b9af4-39fc-41be-8a31-220b3b740a9d: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:47:07,613 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 5ebc999d-e2cb-4f11-a641-334694f5e74a: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:47:08,677 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura ccae41bc-0ca9-47f2-b489-ac2209cee7ba: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:47:08,984 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 6f9cde46-28fb-40eb-a38d-bed5db1dda21: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:47:12,120 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 25b3b4cd-6a04-4511-a2ba-896bd30e1fc0: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:47:17,233 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura c3adaa55-5ce1-40eb-855b-ccf89752b7ff: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:47:17,358 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 92a05856-d977-4e0e-b33e-60b0b8680f15: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:42,203 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 1acb46cd-efed-44b7-924c-a7a57aa0ffed: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:42,438 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 8b7a15e6-fb62-4a7e-bc4f-cc9fadb6e12f: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:43,766 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 3b48c8e6-5a17-47ac-b794-fc3cf92c161b: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:44,128 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 3d564f43-20d9-46c7-802f-9c7ce375dea6: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:45,427 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura eb005195-5bba-407e-8b48-55cdb671ed31: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:45,641 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 42cadb72-3cc7-4417-8eb5-dac16acccc5f: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:46,626 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 0ef72817-7621-4d95-9a95-ca785f70c087: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:48,446 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura a47b8cab-4579-4080-99cc-04b52ba48766: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:49,216 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura b9937650-0d42-4436-b2d6-c3754c49fe3b: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:57,469 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 4590bc6c-9e1b-4892-9f25-5f26b806a3b1: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:57,988 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura dd555701-874f-4282-90f6-b35fee6f0b95: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:58,304 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 96c28d3f-a982-402f-8a56-81ac1a547212: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:48:59,786 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura bb33c96e-192f-4368-9ad0-d6bcd9d96406: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:00,654 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura fe9ecd53-da73-4481-af6b-f50df47b81c1: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:05,735 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura bff31a91-8248-46ab-91eb-37245bb35b42: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:06,565 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 7eda4d47-f894-4c35-9d45-bc5b9d4f57cc: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:07,472 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura a02528b1-d7c6-45dd-b583-c4e325724304: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:07,751 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 1ca98054-5c63-44d7-a745-429b9a81c4d7: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:09,898 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 45e9e212-5790-4499-a6cd-65a3a5e8bab5: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:12,844 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 454c3128-9fb9-41ed-8eb5-9824df676965: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:13,324 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 13c453eb-a153-4a43-be0c-0956aa816aad: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:13,550 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 6e0fff51-88c5-4d28-a678-c215ce81dffc: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:14,613 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura c2dc5781-b4c9-4cf6-8d9b-3ac8e6b8eb60: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:15,594 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 2e3dda1d-92f6-4733-bdc0-15b7c256131e: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:15,744 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 412e5ca8-d1e6-4d43-907f-015a2456ffef: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:15,864 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura fb7d7434-1d05-4be5-8552-d02c3830a582: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:17,266 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura c71a9657-a19b-4f74-a98d-220b694da73b: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:17,469 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 0efbfc00-2392-454a-985f-39d6e780b2e6: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:20,723 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 826e3b10-25c5-4a97-9532-25ccf54ffb5d: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:22,149 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 90209246-f13e-48f2-8776-a722d9405249: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:23,605 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 4d310803-3143-4c02-a95f-921363445472: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:28,763 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura d34c3f6e-0251-4e87-a5f5-2b14a96ce294: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:32,389 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura b131737f-4b64-4650-86c6-87d47468bab7: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:35,118 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura bcfffe12-45d3-4c20-8940-3ef28b8dc0a7: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:35,490 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 296d762b-c648-43db-992c-4d297a2a76ee: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:41,438 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura cf472210-0229-4ad4-957f-cc00018e9cef: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:44,079 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura d2ff09a2-dd8b-48af-bac4-c2a21ae31548: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:45,079 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura c50d3971-e1c3-47b0-82a3-56f975f84520: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:45,573 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 58e4b69c-1784-4746-9386-d237795e09c4: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:46,633 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 211b0f07-c75e-4d7c-b0e8-31b1d9caa49d: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:48,055 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura c5be3ab4-cf30-42ec-8be0-ea90596a2e86: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:48,216 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 89719a52-275f-4c80-8bd8-a925a5ad207d: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:48,435 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 9892f4ca-feb0-42cf-9f0c-a2022becee5f: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:52,944 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura e245bf8b-421e-48da-998b-5ff2e8b231dc: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:54,202 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 3b2089ae-f093-448e-bf42-5755f8b15596: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:57,859 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 5fcd57c7-3fbb-44e0-af8c-e404254a84e4: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:49:58,859 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 8dbe30b6-6600-4f74-82db-f2c113654de9: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:00,456 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 0292f6ba-4ccc-48de-8cd8-48db86eb0dd2: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:01,182 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 74c49e08-39cb-4228-90f2-ed566e93a8eb: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:03,182 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 4bdd0b7d-af47-45c2-8b7d-c6c9365499f2: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:03,834 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura d9c1712f-edf8-4632-a279-3c140f779100: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:09,160 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura aa3d350e-c3b4-46c2-8fa3-a3ed35016b05: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:09,293 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura da516a70-3b02-40a3-ab19-f5692d6aaee0: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:27,423 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 045a99c3-901c-4079-aeaa-69e864b2b992: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:28,105 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 64c14a69-414c-4f77-87b5-5424fbe44ccd: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:28,689 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 937d99a0-a6de-4658-acb3-27e1635cd2b9: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:29,563 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 3c8e8908-d70f-4bc4-bcf9-9cd9830e3966: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:45,464 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 81100e87-ccd8-4844-bb73-ee2fc2ee75da: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:48,675 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 30e00efa-1107-4bda-8991-e0da24a0ff4a: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:50:55,473 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 3a87ac07-6fd8-467d-acca-606370abd032: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:07,463 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 2b34d77d-f30c-46e2-a6e2-3397b50f0c84: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:08,835 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 1a661986-f9ee-424e-84d2-316e2d73ddd9: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:12,562 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 9821e4c7-fb85-4ccf-a289-0546bd71ca47: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:12,779 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 46555558-c6b2-449e-a04e-4ab3d7cb2b17: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:13,343 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura b96e4f37-e665-4d2d-88fb-3019e20fc54a: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:30,473 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 1e8f662d-f2e9-42f6-b55c-a593d1ca08ff: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:35,601 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 52f44870-0e3e-4486-8873-5d8c019a621b: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:36,970 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 4f95799a-6ff2-4a2b-9dfd-b76a84c0ca28: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:52,776 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 35688192-6b16-4d94-a62d-552bde79a0ad: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:51:55,891 facturacion consumidor-2 ERROR reintentos agotados para EmitirFactura 4be4921c-5c32-47ad-a50d-e0fefc780aaa: el servicio de autorización del SRI no responde (simulado) -> DLQ
+2026-12-26 16:52:01,110 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 6e12ebc0-bc29-4b8f-86bd-acaad08adff6: el servicio de autorización del SRI no responde (simulado) -> DLQ

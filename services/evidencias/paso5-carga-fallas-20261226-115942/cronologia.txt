@@ -1,0 +1,130 @@
+[12:00:41] t=1s inicio de la carga: 50 pedidos/s durante 300 s
+[12:01:41] t=60s FALLA (a): docker stop -t 0 svc-facturacion
+[12:02:56] t=135s RECUPERACIÓN (a): docker start svc-facturacion
+[12:03:41] t=180s FALLA (b): docker stop -t 0 rabbit2 (SIGKILL al nodo)
+[12:03:52] t=191s clúster sin rabbit2:
+  en ejecución: rabbit@rabbit3, rabbit@rabbit1
+[12:04:46] t=245s RECUPERACIÓN (b): docker start rabbit2
+[12:05:44] t=304s fin de la carga
+ "aceptados": 15000,
+ "rechazados": 0,
+ "errores": 0,
+ "codigos": {
+  "201": 15000
+ },
+ "duracion_s": 300.1,
+ "tasa_efectiva": 49.98,
+ "latencia_ms": {
+  "p50": 51.2,
+  "p95": 264.7,
+  "p99": 478.3,
+  "max": 1355.3
+ },
+ "inicio": "2026-12-26T17:00:43"
+}
+  nodos en ejecución tras reincorporar rabbit2: rabbit@rabbit2, rabbit@rabbit3, rabbit@rabbit1
+[12:06:40] t=359s esperando a que drenen outbox, colas y SAGA (máx. 12 min)
+  t=388s outbox_pendiente=8368 sagas_no_finales=9721 mensajes_en_colas(no DLQ)=2291
+  t=421s outbox_pendiente=7608 sagas_no_finales=8365 mensajes_en_colas(no DLQ)=823
+  t=462s outbox_pendiente=7051 sagas_no_finales=7461 mensajes_en_colas(no DLQ)=364
+  t=494s outbox_pendiente=6363 sagas_no_finales=6430 mensajes_en_colas(no DLQ)=147
+  t=521s outbox_pendiente=5757 sagas_no_finales=5766 mensajes_en_colas(no DLQ)=30
+  t=551s outbox_pendiente=5138 sagas_no_finales=5112 mensajes_en_colas(no DLQ)=44
+  t=590s outbox_pendiente=4461 sagas_no_finales=4389 mensajes_en_colas(no DLQ)=40
+  t=623s outbox_pendiente=3606 sagas_no_finales=3544 mensajes_en_colas(no DLQ)=47
+  t=651s outbox_pendiente=2828 sagas_no_finales=2814 mensajes_en_colas(no DLQ)=116
+  t=681s outbox_pendiente=2005 sagas_no_finales=2178 mensajes_en_colas(no DLQ)=170
+  t=710s outbox_pendiente=1306 sagas_no_finales=1277 mensajes_en_colas(no DLQ)=17
+  t=740s outbox_pendiente=557 sagas_no_finales=496 mensajes_en_colas(no DLQ)=63
+  t=756s outbox_pendiente=0 sagas_no_finales=18 mensajes_en_colas(no DLQ)=2
+  t=771s outbox_pendiente=0 sagas_no_finales=16 mensajes_en_colas(no DLQ)=1
+  t=788s outbox_pendiente=0 sagas_no_finales=15 mensajes_en_colas(no DLQ)=0
+  t=806s outbox_pendiente=0 sagas_no_finales=15 mensajes_en_colas(no DLQ)=0
+  t=821s outbox_pendiente=0 sagas_no_finales=13 mensajes_en_colas(no DLQ)=0
+  t=836s outbox_pendiente=0 sagas_no_finales=11 mensajes_en_colas(no DLQ)=0
+  t=852s outbox_pendiente=0 sagas_no_finales=8 mensajes_en_colas(no DLQ)=0
+  t=867s outbox_pendiente=0 sagas_no_finales=5 mensajes_en_colas(no DLQ)=0
+  t=882s outbox_pendiente=0 sagas_no_finales=3 mensajes_en_colas(no DLQ)=0
+  t=899s outbox_pendiente=0 sagas_no_finales=3 mensajes_en_colas(no DLQ)=0
+  t=914s outbox_pendiente=0 sagas_no_finales=2 mensajes_en_colas(no DLQ)=0
+  t=930s outbox_pendiente=0 sagas_no_finales=1 mensajes_en_colas(no DLQ)=0
+  t=946s outbox_pendiente=0 sagas_no_finales=0 mensajes_en_colas(no DLQ)=0
+[12:16:27] t=946s drenado: outbox_pendiente=0 sagas_no_finales=0 mensajes_en_colas=0
+[12:16:33] t=952s verificación
+== 1. Pedidos registrados vs. eventos PedidoCreado publicados desde la outbox
+ pedidos_registrados | pedido_creado_publicados | outbox_pedidos_pendientes | outbox_pedidos_total_publicados 
+---------------------+--------------------------+---------------------------+---------------------------------
+               15000 |                    15000 |                         0 |                           30000
+
+== 2. Outbox de todos los servicios: filas, publicadas, pendientes y reenvíos (at-least-once)
+  servicio   | filas | publicadas | pendientes | publicaciones | reenvios 
+-------------+-------+------------+------------+---------------+----------
+ rastreo     | 15696 |      15696 |          0 |         15839 |      143
+ pedidos     | 30000 |      30000 |          0 |         30344 |      344
+ facturacion | 14487 |      14487 |          0 |         14622 |      135
+ orquestador | 45253 |      45253 |          0 |         45679 |      426
+
+== 3. Cada consumidor: mensajes esperados (publicados hacia él) vs. procesados y duplicados descartados
+   consumidor   | esperados | procesados | diferencia | duplicados_descartados 
+----------------+-----------+------------+------------+------------------------
+ facturacion    |     14557 |      14487 |         70 |                    132
+ notificaciones |     30000 |      30000 |          0 |                    406
+ orquestador    |     60183 |      60183 |          0 |                    703
+ pedidos        |     15000 |      15000 |          0 |                    144
+ rastreo        |     29557 |      29557 |          0 |                    329
+
+== 4. Mensajes que facturación NO procesó (deben ser exactamente los de su DLQ)
+    cliente    | emitir_factura_sin_procesar 
+---------------+-----------------------------
+ RUC-SRI-CAIDO |                          70
+
+== 5. Efectos duplicados (todos deben ser 0)
+ facturas_duplicadas | notificaciones_duplicadas | asignaciones_duplicadas | seguimientos_duplicados | transiciones_repetidas 
+---------------------+---------------------------+-------------------------+-------------------------+------------------------
+                   0 |                         0 |                       0 |                       0 |                      0
+
+== 6. Estado de las SAGA
+   estado   | count 
+------------+-------
+ CANCELADO  |  1139
+ CONFIRMADO | 13861
+
+ sagas_no_finales 
+------------------
+                0
+
+ pedidos_sin_saga 
+------------------
+                0
+
+== 7. Compensaciones ejecutadas, por causa
+             causa             |          compensaciones          | count 
+-------------------------------+----------------------------------+-------
+ FACTURA_RECHAZADA             | {LiberarVehiculo,CancelarPedido} |   626
+ SIN_VEHICULO en GALAPAGOS     | {CancelarPedido}                 |   443
+ TIEMPO_AGOTADO en facturacion | {LiberarVehiculo,CancelarPedido} |    70
+
+== 8. Coherencia entre servicios (todas deben ser 0)
+ saga_y_pedido_distintos | vehiculo_retenido_en_cancelado | factura_vigente_en_cancelado | confirmado_sin_factura | confirmado_sin_seguimiento | contador_flota_incoherente 
+-------------------------+--------------------------------+------------------------------+------------------------+----------------------------+----------------------------
+                       0 |                              0 |                            0 |                      0 |                          0 |                          0
+
+== 9. Duración de las SAGA (s)
+   estado   | count |  p50   |  p95   |  max  
+------------+-------+--------+--------+-------
+ CANCELADO  |  1139 | 350.34 | 515.29 | 624.1
+ CONFIRMADO | 13861 | 272.31 | 390.60 | 426.5
+
+facturacion.dlq	quorum	73	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+rastreo.dlq	quorum	0	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+orquestador.dlq	quorum	0	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+pedidos.dlq	quorum	0	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+notificaciones.dlq	quorum	0	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+svc-pedidos: reconexiones=7 interrupciones=2
+logiandes-servicios-orquestador-1: reconexiones=10 interrupciones=4
+logiandes-servicios-orquestador-2: reconexiones=6 interrupciones=0
+svc-rastreo: reconexiones=7 interrupciones=2
+svc-facturacion: reconexiones=9 interrupciones=1
+svc-notificaciones: reconexiones=7 interrupciones=3
+[12:16:45] t=965s evidencia en evidencias/paso5-carga-fallas-20261226-115942
+[análisis] facturacion.dlq: 73 mensajes = 70 message_id distintos (los 70 EmitirFactura de RUC-SRI-CAIDO no procesados) + 3 copias de duplicados deliberados del relevo (PROB_DUPLICAR=0.01); causa x-first-death-reason=expired en los 73 (agotaron 5 s/30 s/2 min).

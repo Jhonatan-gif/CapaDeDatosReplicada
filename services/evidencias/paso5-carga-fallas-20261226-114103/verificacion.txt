@@ -1,0 +1,64 @@
+== 1. Pedidos registrados vs. eventos PedidoCreado publicados desde la outbox
+ pedidos_registrados | pedido_creado_publicados | outbox_pedidos_pendientes | outbox_pedidos_total_publicados 
+---------------------+--------------------------+---------------------------+---------------------------------
+               15000 |                    15000 |                         0 |                           30000
+
+== 2. Outbox de todos los servicios: filas, publicadas, pendientes y reenvíos (at-least-once)
+  servicio   | filas | publicadas | pendientes | publicaciones | reenvios 
+-------------+-------+------------+------------+---------------+----------
+ rastreo     | 15778 |      15778 |          0 |         15960 |      182
+ pedidos     | 30000 |      30000 |          0 |         30287 |      287
+ facturacion | 14498 |      14498 |          0 |         14659 |      161
+ orquestador | 45356 |      45356 |          0 |         45825 |      469
+
+== 3. Cada consumidor: mensajes esperados (publicados hacia él) vs. procesados y duplicados descartados
+   consumidor   | esperados | procesados | diferencia | duplicados_descartados 
+----------------+-----------+------------+------------+------------------------
+ facturacion    |     14578 |      14498 |         80 |                    152
+ notificaciones |     30000 |      30000 |          0 |                    322
+ orquestador    |     60276 |      60276 |          0 |                    684
+ pedidos        |     15000 |      15000 |          0 |                    157
+ rastreo        |     29578 |      29578 |          0 |                    302
+
+== 4. Mensajes que facturación NO procesó (deben ser exactamente los de su DLQ)
+    cliente    | emitir_factura_sin_procesar 
+---------------+-----------------------------
+ RUC-SRI-CAIDO |                          80
+
+== 5. Efectos duplicados (todos deben ser 0)
+ facturas_duplicadas | notificaciones_duplicadas | asignaciones_duplicadas | seguimientos_duplicados | transiciones_repetidas 
+---------------------+---------------------------+-------------------------+-------------------------+------------------------
+                   0 |                         0 |                       0 |                       0 |                      0
+
+== 6. Estado de las SAGA
+   estado   | count 
+------------+-------
+ CANCELADO  |  1200
+ CONFIRMADO | 13800
+
+ sagas_no_finales 
+------------------
+                0
+
+ pedidos_sin_saga 
+------------------
+                0
+
+== 7. Compensaciones ejecutadas, por causa
+             causa             |          compensaciones          | count 
+-------------------------------+----------------------------------+-------
+ FACTURA_RECHAZADA             | {LiberarVehiculo,CancelarPedido} |   698
+ SIN_VEHICULO en GALAPAGOS     | {CancelarPedido}                 |   422
+ TIEMPO_AGOTADO en facturacion | {LiberarVehiculo,CancelarPedido} |    80
+
+== 8. Coherencia entre servicios (todas deben ser 0)
+ saga_y_pedido_distintos | vehiculo_retenido_en_cancelado | factura_vigente_en_cancelado | confirmado_sin_factura | confirmado_sin_seguimiento | contador_flota_incoherente 
+-------------------------+--------------------------------+------------------------------+------------------------+----------------------------+----------------------------
+                       0 |                              0 |                            0 |                      0 |                          0 |                          0
+
+== 9. Duración de las SAGA (s)
+   estado   | count |  p50   |  p95   |  max  
+------------+-------+--------+--------+-------
+ CANCELADO  |  1200 | 196.79 | 385.34 | 448.2
+ CONFIRMADO | 13800 | 173.55 | 184.38 | 286.2
+

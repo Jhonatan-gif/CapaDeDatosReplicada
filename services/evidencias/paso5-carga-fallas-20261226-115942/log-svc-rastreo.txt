@@ -1,0 +1,10 @@
+2026-12-26 17:00:30,880 rastreo consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:00:30,882 rastreo consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:00:30,885 rastreo consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:00:30,885 rastreo relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit2
+2026-12-26 17:00:30,889 rastreo consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:03:42,844 rastreo consumidor-3 ERROR error no previsto en AsignarVehiculo 82738fe2-6b3f-47af-996b-5e35cb4ad5ba; nack con reencolado
+2026-12-26 17:03:43,011 rastreo relevo-1 WARNING relevo interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); las filas no marcadas se reenviar
+2026-12-26 17:03:43,002 rastreo consumidor-3 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 17:03:44,974 rastreo consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:03:45,022 rastreo relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1

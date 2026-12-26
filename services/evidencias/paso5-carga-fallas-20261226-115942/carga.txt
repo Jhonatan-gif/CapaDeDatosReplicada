@@ -1,0 +1,30 @@
+ Container logiandes-servicios-carga-run-55a9e31377c8 Creating 
+ Container logiandes-servicios-carga-run-55a9e31377c8 Created 
+inicio 17:00:43 · 15000 pedidos a 50.0/s
+  t=30s encolados=1500 aceptados=1495
+  t=60s encolados=3000 aceptados=2998
+  t=90s encolados=4500 aceptados=4500
+  t=120s encolados=6000 aceptados=5999
+  t=150s encolados=7500 aceptados=7499
+  t=180s encolados=9000 aceptados=8965
+  t=210s encolados=10500 aceptados=10491
+  t=240s encolados=12000 aceptados=11999
+  t=270s encolados=13500 aceptados=13499
+{
+ "enviados": 15000,
+ "aceptados": 15000,
+ "rechazados": 0,
+ "errores": 0,
+ "codigos": {
+  "201": 15000
+ },
+ "duracion_s": 300.1,
+ "tasa_efectiva": 49.98,
+ "latencia_ms": {
+  "p50": 51.2,
+  "p95": 264.7,
+  "p99": 478.3,
+  "max": 1355.3
+ },
+ "inicio": "2026-12-26T17:00:43"
+}

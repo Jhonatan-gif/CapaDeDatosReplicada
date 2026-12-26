@@ -1,0 +1,4 @@
+2026-12-26 17:19:34,228 notificaciones consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:19:34,232 notificaciones consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:19:34,248 notificaciones consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:19:34,268 notificaciones consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1

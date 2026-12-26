@@ -1,0 +1,10 @@
+2026-12-26 17:00:30,880 notificaciones consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:00:30,885 notificaciones consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:00:30,888 notificaciones consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:00:30,889 notificaciones consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:03:42,859 notificaciones consumidor-4 WARNING consumidor interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); reconectando
+2026-12-26 17:03:42,853 notificaciones consumidor-3 WARNING consumidor interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); reconectando
+2026-12-26 17:03:42,867 notificaciones consumidor-1 WARNING consumidor interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); reconectando
+2026-12-26 17:03:44,801 notificaciones consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:03:44,842 notificaciones consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:03:45,281 notificaciones consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit1

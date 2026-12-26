@@ -1,0 +1,125 @@
+# Evidencia Paso 1 · 2026-12-26 11:21:33 HPS
+
+## Versión y estado del clúster
+4.1.8
+{
+ "nodos_disco": [
+  "rabbit@rabbit1",
+  "rabbit@rabbit2",
+  "rabbit@rabbit3"
+ ],
+ "en_ejecucion": [
+  "rabbit@rabbit2",
+  "rabbit@rabbit3",
+  "rabbit@rabbit1"
+ ],
+ "particiones": {},
+ "alarmas": [],
+ "nombre": "rabbit@rabbit1"
+}
+
+## Colas: tipo, réplicas (members) y líder — todas de quórum con 3 réplicas
+orquestador.entrada	quorum	rabbit@rabbit1	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+notificaciones.reintento.30s	quorum	rabbit@rabbit1	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+notificaciones.reintento.5s	quorum	rabbit@rabbit1	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+facturacion.reintento.5s	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+orquestador.reintento.5s	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+rastreo.entrada	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+orquestador.reintento.2m	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+pedidos.entrada	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+rastreo.reintento.2m	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+notificaciones.entrada	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+rastreo.dlq	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+pedidos.dlq	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+rastreo.reintento.30s	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+facturacion.reintento.30s	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+pedidos.reintento.30s	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+pedidos.reintento.2m	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+facturacion.dlq	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+facturacion.reintento.2m	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+orquestador.dlq	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+notificaciones.reintento.2m	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+orquestador.reintento.30s	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+facturacion.entrada	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+pedidos.reintento.5s	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+notificaciones.dlq	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+rastreo.reintento.5s	quorum	rabbit@rabbit2	[rabbit@rabbit1, rabbit@rabbit2, rabbit@rabbit3]
+Colas que NO son de quórum: 0
+Colas con menos de 3 réplicas: 0
+
+## Políticas aplicadas (delivery-limit, dead-letter at-least-once)
+logiandes	logiandes-quorum	^(pedidos|orquestador|rastreo|facturacion|notificaciones)\.	quorum_queues	{"dead-letter-strategy":"at-least-once","delivery-limit":5,"overflow":"reject-publish"}	10
+
+## Exchanges y número de bindings
+logiandes.dlx	direct
+logiandes.eventos	topic
+logiandes.reintentos	direct
+logiandes.retorno	direct
+logiandes.comandos	direct
+bindings: 62
+
+## Listeners de cada nodo (solo TLS; sin 5672 ni 15672 ni 15692 en claro)
+[rabbit1]
+Interface: [::], port: 15671, protocol: https, purpose: HTTP API over TLS (HTTPS)
+Interface: [::], port: 15691, protocol: https/prometheus, purpose: Prometheus exporter API over TLS (HTTPS)
+Interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+[rabbit2]
+Interface: [::], port: 15671, protocol: https, purpose: HTTP API over TLS (HTTPS)
+Interface: [::], port: 15691, protocol: https/prometheus, purpose: Prometheus exporter API over TLS (HTTPS)
+Interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+[rabbit3]
+Interface: [::], port: 15671, protocol: https, purpose: HTTP API over TLS (HTTPS)
+Interface: [::], port: 15691, protocol: https/prometheus, purpose: Prometheus exporter API over TLS (HTTPS)
+Interface: [::], port: 25672, protocol: clustering, purpose: inter-node and CLI tool communication
+Interface: [::], port: 5671, protocol: amqp/ssl, purpose: AMQP 0-9-1 and AMQP 1.0 over TLS
+
+## AMQPS 5671: negociación TLS y verificación del certificado con la CA propia
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+subject=O=LogiAndes, OU=Mensajeria, CN=rabbit1
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+subject=O=LogiAndes, OU=Mensajeria, CN=rabbit2
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+subject=O=LogiAndes, OU=Mensajeria, CN=rabbit3
+
+## Puertos en claro rechazados (5672 AMQP, 15672 HTTP, 15692 métricas)
+puerto 5672 cerrado (conexión rechazada)
+puerto 15672 cerrado (conexión rechazada)
+puerto 15692 cerrado (conexión rechazada)
+
+## Distribución Erlang (25672) sobre TLS con autenticación mutua
+{ok,[["inet_tls"]]}
+ok
+subject=O=LogiAndes, OU=Mensajeria, CN=rabbit2
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+28CB9F55ED710000:error:0A00045C:SSL routines:ssl3_read_bytes:tlsv13 alert certificate required:ssl/record/rec_layer_s3.c:914:SSL alert number 116
+(sin certificado de cliente el nodo corta el handshake: fail_if_no_peer_cert=true)
+
+## API de gestión por HTTPS (15671) — solo administrador
+HTTPS 15671 sin credenciales -> 401
+
+## Usuarios y permisos (un usuario por servicio; sin guest)
+admin-logiandes	[administrator]
+svc-orquestador	[]
+svc-monitoreo	[monitoring]
+svc-pedidos	[]
+svc-rastreo	[]
+svc-notificaciones	[]
+svc-facturacion	[]
+svc-notificaciones	^$	^logiandes\.reintentos$	^notificaciones\.entrada$
+svc-pedidos	^$	^logiandes\.(eventos|reintentos)$	^pedidos\.entrada$
+svc-rastreo	^$	^logiandes\.(eventos|reintentos)$	^rastreo\.entrada$
+svc-facturacion	^$	^logiandes\.(eventos|reintentos)$	^facturacion\.entrada$
+svc-monitoreo	^$	^$	^$
+admin-logiandes	.*	.*	.*
+svc-orquestador	^$	^logiandes\.(comandos|reintentos)$	^orquestador\.entrada$
+svc-monitoreo	logiandes.eventos	^$	^$
+svc-orquestador	logiandes.eventos	^$	^$
+svc-rastreo	logiandes.eventos	^rastreo\.	^$
+svc-facturacion	logiandes.eventos	^facturacion\.	^$
+svc-notificaciones	logiandes.eventos	^$	^$
+svc-pedidos	logiandes.eventos	^pedidos\.	^$

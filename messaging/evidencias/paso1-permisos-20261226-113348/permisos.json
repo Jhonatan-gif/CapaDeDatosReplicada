@@ -1,0 +1,154 @@
+[
+ {
+  "usuario": "svc-pedidos",
+  "operacion": "publicar evento propio en logiandes.eventos (pedidos.*)",
+  "esperado": "PERMITIDO",
+  "obtenido": "PERMITIDO",
+  "cumple": true,
+  "detalle": ""
+ },
+ {
+  "usuario": "svc-pedidos",
+  "operacion": "consumir su cola pedidos.entrada",
+  "esperado": "PERMITIDO",
+  "obtenido": "PERMITIDO",
+  "cumple": true,
+  "detalle": ""
+ },
+ {
+  "usuario": "svc-pedidos",
+  "operacion": "publicar un comando en logiandes.comandos",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - write access to exchange 'logiandes.comandos' in vhost 'logiandes' refused for user 'svc-pedidos'"
+ },
+ {
+  "usuario": "svc-pedidos",
+  "operacion": "declarar una cola nueva",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - configure access to queue 'cola-no-autorizada' in vhost 'logiandes' refused for user 'svc-pedidos'"
+ },
+ {
+  "usuario": "svc-pedidos",
+  "operacion": "consumir facturacion.entrada",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - read access to queue 'facturacion.entrada' in vhost 'logiandes' refused for user 'svc-pedidos'"
+ },
+ {
+  "usuario": "svc-orquestador",
+  "operacion": "publicar comando en logiandes.comandos",
+  "esperado": "PERMITIDO",
+  "obtenido": "PERMITIDO",
+  "cumple": true,
+  "detalle": ""
+ },
+ {
+  "usuario": "svc-orquestador",
+  "operacion": "publicar en logiandes.eventos",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - write access to exchange 'logiandes.eventos' in vhost 'logiandes' refused for user 'svc-orquestador'"
+ },
+ {
+  "usuario": "svc-orquestador",
+  "operacion": "borrar su propia DLQ",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - configure access to queue 'orquestador.dlq' in vhost 'logiandes' refused for user 'svc-orquestador'"
+ },
+ {
+  "usuario": "svc-rastreo",
+  "operacion": "publicar evento propio (rastreo.*)",
+  "esperado": "PERMITIDO",
+  "obtenido": "PERMITIDO",
+  "cumple": true,
+  "detalle": ""
+ },
+ {
+  "usuario": "svc-rastreo",
+  "operacion": "suplantar un evento de pedidos (pedidos.pedido_creado.v1)",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - write access to topic 'pedidos.pedido_creado.v1' in exchange 'logiandes.eventos' in vhost 'logiandes' refused for user 'svc-rastreo'"
+ },
+ {
+  "usuario": "svc-facturacion",
+  "operacion": "consumir facturacion.entrada",
+  "esperado": "PERMITIDO",
+  "obtenido": "PERMITIDO",
+  "cumple": true,
+  "detalle": ""
+ },
+ {
+  "usuario": "svc-facturacion",
+  "operacion": "consumir rastreo.entrada",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - read access to queue 'rastreo.entrada' in vhost 'logiandes' refused for user 'svc-facturacion'"
+ },
+ {
+  "usuario": "svc-facturacion",
+  "operacion": "purgar facturacion.dlq",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - read access to queue 'facturacion.dlq' in vhost 'logiandes' refused for user 'svc-facturacion'"
+ },
+ {
+  "usuario": "svc-notificaciones",
+  "operacion": "consumir notificaciones.entrada",
+  "esperado": "PERMITIDO",
+  "obtenido": "PERMITIDO",
+  "cumple": true,
+  "detalle": ""
+ },
+ {
+  "usuario": "svc-notificaciones",
+  "operacion": "publicar en logiandes.eventos",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - write access to exchange 'logiandes.eventos' in vhost 'logiandes' refused for user 'svc-notificaciones'"
+ },
+ {
+  "usuario": "svc-notificaciones",
+  "operacion": "leer la DLQ de facturación",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - read access to queue 'facturacion.dlq' in vhost 'logiandes' refused for user 'svc-notificaciones'"
+ },
+ {
+  "usuario": "svc-monitoreo",
+  "operacion": "consumir orquestador.entrada",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "403 ACCESS_REFUSED - read access to queue 'orquestador.entrada' in vhost 'logiandes' refused for user 'svc-monitoreo'"
+ },
+ {
+  "usuario": "svc-pedidos",
+  "operacion": "conectar con contraseña incorrecta",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "ProbableAuthenticationError"
+ },
+ {
+  "usuario": "guest",
+  "operacion": "conectar con guest/guest",
+  "esperado": "DENEGADO",
+  "obtenido": "DENEGADO",
+  "cumple": true,
+  "detalle": "ProbableAuthenticationError"
+ }
+]

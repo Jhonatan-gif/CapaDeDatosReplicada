@@ -1,0 +1,90 @@
+Datos y colas en cero (primario: pg1)
+[11:35:24] 1) Pedidos con fallo transitorio permanente (RUC-SRI-CAIDO) y con defecto de código (ERROR-NO-PREVISTO)
+{"pedido_id": "2692052f-2315-4fd4-ae22-3b9059cd5337", "estado": "PENDIENTE"}
+{"pedido_id": "987ea057-496f-4503-858f-497afacfe41c", "estado": "PENDIENTE"}
+[11:35:25] 2) Mensajes que violan el contrato publicados por un productor defectuoso
+{"no_json": "fc5c5bc7-2f5a-4d94-8876-bc060dda1318", "esquema_invalido": "535fdb5f-2bf4-4353-a30c-4279da1067b6"}
+[11:35:46] 3) Colas con mensajes a los 20 s
+facturacion.reintento.30s	1
+facturacion.dlq	1
+orquestador.dlq	2
+notificaciones.dlq	2
+[11:35:48] 4) Esperando a que se agoten los reintentos (5 s + 30 s + 2 min)…
+[11:38:18] 5) Colas con mensajes a los 174 s
+facturacion.dlq	2
+orquestador.dlq	2
+notificaciones.dlq	2
+[11:38:21] 6) Registro del consumidor de facturación (reintentos y DLQ)
+2026-12-26 16:35:25,068 facturacion consumidor-2 WARNING error transitorio en EmitirFactura 34d8b161-d9f4-44f6-9fe7-a6bb109deb04 (intento 1): el servicio de autorización del SRI no responde (simulado) -> reintento en 5s
+2026-12-26 16:35:25,151 facturacion consumidor-1 ERROR error no previsto en EmitirFactura d8cc9bac-3739-4a4d-abc3-9bddfe866bf5; nack con reencolado
+2026-12-26 16:35:25,167 facturacion consumidor-2 ERROR error no previsto en EmitirFactura d8cc9bac-3739-4a4d-abc3-9bddfe866bf5; nack con reencolado
+2026-12-26 16:35:25,177 facturacion consumidor-1 ERROR error no previsto en EmitirFactura d8cc9bac-3739-4a4d-abc3-9bddfe866bf5; nack con reencolado
+2026-12-26 16:35:25,188 facturacion consumidor-2 ERROR error no previsto en EmitirFactura d8cc9bac-3739-4a4d-abc3-9bddfe866bf5; nack con reencolado
+2026-12-26 16:35:25,199 facturacion consumidor-1 ERROR error no previsto en EmitirFactura d8cc9bac-3739-4a4d-abc3-9bddfe866bf5; nack con reencolado
+2026-12-26 16:35:25,209 facturacion consumidor-2 ERROR error no previsto en EmitirFactura d8cc9bac-3739-4a4d-abc3-9bddfe866bf5; nack con reencolado
+2026-12-26 16:35:30,114 facturacion consumidor-1 WARNING error transitorio en EmitirFactura 34d8b161-d9f4-44f6-9fe7-a6bb109deb04 (intento 2): el servicio de autorización del SRI no responde (simulado) -> reintento en 30s
+2026-12-26 16:36:00,146 facturacion consumidor-2 WARNING error transitorio en EmitirFactura 34d8b161-d9f4-44f6-9fe7-a6bb109deb04 (intento 3): el servicio de autorización del SRI no responde (simulado) -> reintento en 2m
+2026-12-26 16:38:00,242 facturacion consumidor-1 ERROR reintentos agotados para EmitirFactura 34d8b161-d9f4-44f6-9fe7-a6bb109deb04: el servicio de autorización del SRI no responde (simulado) -> DLQ
+[11:38:21] 7) Cabeceras x-death de los mensajes en las DLQ (sin consumirlos)
+--- facturacion.dlq
+--- orquestador.dlq
+--- notificaciones.dlq
+[11:38:22] 8) Métrica y alerta en Prometheus
+logiandes:dlq_mensajes{queue="rastreo.dlq"} = 0
+logiandes:dlq_mensajes{queue="pedidos.dlq"} = 0
+logiandes:dlq_mensajes{queue="facturacion.dlq"} = 1
+logiandes:dlq_mensajes{queue="notificaciones.dlq"} = 2
+logiandes:dlq_mensajes{queue="orquestador.dlq"} = 2
+MensajesEnDLQ facturacion.dlq estado=firing desde=2026-12-26T16:35:40.238464628Z valor=2e+00
+MensajesEnDLQ notificaciones.dlq estado=firing desde=2026-12-26T16:35:40.238464628Z valor=2e+00
+MensajesEnDLQ orquestador.dlq estado=firing desde=2026-12-26T16:35:40.238464628Z valor=2e+00
+[11:39:03] 9) SAGA de los dos pedidos antes del tiempo límite
+      cliente      |   estado   | motivo | compensaciones 
+-------------------+------------+--------+----------------
+ ERROR-NO-PREVISTO | FACTURANDO |        | {}
+ RUC-SRI-CAIDO     | FACTURANDO |        | {}
+(2 rows)
+
+[11:39:04] 10) Esperando el tiempo límite de la SAGA (300 s desde FACTURANDO) y el barrido…
+[11:40:40] 11) SAGA compensadas por tiempo límite (t = 316 s)
+      cliente      |  estado   |            motivo             |          compensaciones          
+-------------------+-----------+-------------------------------+----------------------------------
+ ERROR-NO-PREVISTO | CANCELADO | TIEMPO_AGOTADO en facturacion | {LiberarVehiculo,CancelarPedido}
+ RUC-SRI-CAIDO     | CANCELADO | TIEMPO_AGOTADO en facturacion | {LiberarVehiculo,CancelarPedido}
+(2 rows)
+
+      cliente      |        desde         |        hacia         |      causa       |    en    
+-------------------+----------------------+----------------------+------------------+----------
+ ERROR-NO-PREVISTO |                      | ASIGNANDO_VEHICULO   | PedidoCreado     | 16:35:24
+ ERROR-NO-PREVISTO | ASIGNANDO_VEHICULO   | FACTURANDO           | VehiculoAsignado | 16:35:25
+ ERROR-NO-PREVISTO | FACTURANDO           | COMPENSANDO_VEHICULO | TiempoAgotado    | 16:40:30
+ ERROR-NO-PREVISTO | COMPENSANDO_VEHICULO | CANCELANDO           | VehiculoLiberado | 16:40:31
+ ERROR-NO-PREVISTO | CANCELANDO           | CANCELADO            | PedidoCancelado  | 16:40:31
+ RUC-SRI-CAIDO     |                      | ASIGNANDO_VEHICULO   | PedidoCreado     | 16:35:24
+ RUC-SRI-CAIDO     | ASIGNANDO_VEHICULO   | FACTURANDO           | VehiculoAsignado | 16:35:24
+ RUC-SRI-CAIDO     | FACTURANDO           | COMPENSANDO_VEHICULO | TiempoAgotado    | 16:40:30
+ RUC-SRI-CAIDO     | COMPENSANDO_VEHICULO | CANCELANDO           | VehiculoLiberado | 16:40:31
+ RUC-SRI-CAIDO     | CANCELANDO           | CANCELADO            | PedidoCancelado  | 16:40:31
+(10 rows)
+
+      cliente      |  estado   |            motivo             
+-------------------+-----------+-------------------------------
+ ERROR-NO-PREVISTO | CANCELADO | TIEMPO_AGOTADO en facturacion
+ RUC-SRI-CAIDO     | CANCELADO | TIEMPO_AGOTADO en facturacion
+(2 rows)
+
+[11:40:42] 12) Estado final de las colas
+facturacion.dlq	2
+orquestador.dlq	2
+notificaciones.dlq	2
+
+[anexo] 7) Cabeceras x-death de los mensajes en las DLQ, leídas sin consumirlos (ackmode ack_requeue_true)
+--- facturacion.dlq
+{"message_id":"d8cc9bac-3739-4a4d-abc3-9bddfe866bf5","tipo":"EmitirFactura","x-first-death-reason":"delivery_limit","x-death":["facturacion.entrada:delivery_limitx1"],"cuerpo":"{\"id\": \"d8cc9bac-3739-4a4d-abc3-9bddfe866bf5\", \"tipo\": \"Emit"}
+{"message_id":"34d8b161-d9f4-44f6-9fe7-a6bb109deb04","tipo":"EmitirFactura","x-intento":3,"x-delivery-count":1,"x-ultimo-error":"el servicio de autorización del SRI no responde (simulado)","x-first-death-reason":"expired","x-death":["facturacion.entrada:rejectedx1","facturacion.reintento.2m:expiredx1"],"cuerpo":"{\"id\": \"34d8b161-d9f4-44f6-9fe7-a6bb109deb04\", \"tipo\": \"Emit"}
+--- orquestador.dlq
+{"message_id":"fc5c5bc7-2f5a-4d94-8876-bc060dda1318","tipo":"PedidoCreado","x-delivery-count":1,"x-first-death-reason":"rejected","x-death":["orquestador.entrada:rejectedx1"],"cuerpo":"esto no es JSON {"}
+{"message_id":"535fdb5f-2bf4-4353-a30c-4279da1067b6","tipo":"PedidoCreado","x-delivery-count":1,"x-first-death-reason":"rejected","x-death":["orquestador.entrada:rejectedx1"],"cuerpo":"{\"tipo\": \"PedidoCreado\", \"version\": 1, \"id\": \"535fdb5f-2bf4-"}
+--- notificaciones.dlq
+{"message_id":"fc5c5bc7-2f5a-4d94-8876-bc060dda1318","tipo":"PedidoCreado","x-delivery-count":1,"x-first-death-reason":"rejected","x-death":["notificaciones.entrada:rejectedx1"],"cuerpo":"esto no es JSON {"}
+{"message_id":"535fdb5f-2bf4-4353-a30c-4279da1067b6","tipo":"PedidoCreado","x-delivery-count":1,"x-first-death-reason":"rejected","x-death":["notificaciones.entrada:rejectedx1"],"cuerpo":"{\"tipo\": \"PedidoCreado\", \"version\": 1, \"id\": \"535fdb5f-2bf4-"}

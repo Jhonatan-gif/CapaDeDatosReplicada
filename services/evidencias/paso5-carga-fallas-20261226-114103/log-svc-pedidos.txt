@@ -1,0 +1,14 @@
+2026-12-26 16:41:53,294 pedidos consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 16:41:53,297 pedidos consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 16:41:53,304 pedidos relevo-3 INFO conectado a RabbitMQ (relevo) en rabbit2
+2026-12-26 16:41:53,306 pedidos relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit2
+2026-12-26 16:41:53,308 pedidos relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit2
+2026-12-26 16:45:05,821 pedidos relevo-1 WARNING relevo interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); las filas no marcadas se reenviar
+2026-12-26 16:45:05,818 pedidos consumidor-1 WARNING consumidor interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); reconectando
+2026-12-26 16:45:05,822 pedidos relevo-2 WARNING relevo interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); las filas no marcadas se reenviar
+2026-12-26 16:45:05,824 pedidos relevo-3 WARNING relevo interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); las filas no marcadas se reenviar
+2026-12-26 16:45:07,075 pedidos consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:45:07,077 pedidos relevo-3 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 16:45:07,127 pedidos relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 16:45:10,972 pedidos relevo-1 WARNING relevo interrumpido: gaierror(-2, 'Name or service not known'); las filas no marcadas se reenviarán
+2026-12-26 16:45:12,165 pedidos relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1

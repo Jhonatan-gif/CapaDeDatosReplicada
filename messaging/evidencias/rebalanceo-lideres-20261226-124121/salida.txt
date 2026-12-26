@@ -1,0 +1,27 @@
+## Líderes por nodo tras la corrida 3 del Paso 5 (rabbit2 caído y reincorporado)
+     12 rabbit@rabbit1
+      4 rabbit@rabbit2
+      9 rabbit@rabbit3
+pedidos.entrada	rabbit@rabbit1
+notificaciones.entrada	rabbit@rabbit1
+orquestador.entrada	rabbit@rabbit1
+facturacion.entrada	rabbit@rabbit1
+rastreo.entrada	rabbit@rabbit3
+
+## rabbitmq-queues rebalance quorum
+(0x(B rabbit@rabbit1 (0x(B 9                       (0x(B
+(0tqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B rabbit@rabbit2 (0x(B 7                       (0x(B
+(0tqqqqqqqqqqqqqqqqnqqqqqqqqqqqqqqqqqqqqqqqqqu(B
+(0x(B rabbit@rabbit3 (0x(B 9                       (0x(B
+(0mqqqqqqqqqqqqqqqqvqqqqqqqqqqqqqqqqqqqqqqqqqj(B
+
+## Líderes por nodo después
+      9 rabbit@rabbit1
+      7 rabbit@rabbit2
+      9 rabbit@rabbit3
+pedidos.entrada	rabbit@rabbit1
+orquestador.entrada	rabbit@rabbit1
+facturacion.entrada	rabbit@rabbit1
+rastreo.entrada	rabbit@rabbit3
+notificaciones.entrada	rabbit@rabbit2

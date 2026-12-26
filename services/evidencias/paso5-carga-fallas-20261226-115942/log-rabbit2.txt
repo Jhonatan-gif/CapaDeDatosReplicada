@@ -1,0 +1,38 @@
+2026-12-26 17:05:02.969085+00:00 [info] <0.269.0> ra: starting system coordination[0m
+2026-12-26 17:05:03.362171+00:00 [info] <0.358.0> ra: meta data store initialised for system coordination. 1 record(s) recovered[0m
+2026-12-26 17:05:03.533820+00:00 [info] <0.269.0> ra: starting system quorum_queues[0m
+2026-12-26 17:05:03.668976+00:00 [info] <0.375.0> ra: meta data store initialised for system quorum_queues. 25 record(s) recovered[0m
+2026-12-26 17:05:09.269733+00:00 [info] <0.461.0> ra_system_recover: ra system 'quorum_queues' server recovery strategy rabbit_quorum_queue:system_recover[0m
+2026-12-26 17:05:09.279382+00:00 [info] <0.461.0> [rabbit_quorum_queue:system_recover/1] rabbit not booted, skipping queue recovery[0m
+2026-12-26 17:05:09.299666+00:00 [info] <0.269.0> ra: starting system coordination[0m
+[38;5;87m2026-12-26 17:05:10.250415+00:00 [notice] <0.463.0> RabbitMQ metadata store: candidate -> leader in term: 5 machine version: 1, last applied 5[0m
+2026-12-26 17:05:13.720286+00:00 [info] <0.269.0> Running boot step recovery defined by app rabbit[0m
+2026-12-26 17:05:13.878875+00:00 [info] <0.760.0> Recovering 0 queues of type rabbit_classic_queue took 59ms[0m
+2026-12-26 17:05:14.111999+00:00 [info] <0.790.0> queue 'notificaciones.reintento.30s' in vhost 'logiandes': detected a new leader {'logiandes_notificaciones.reintento.30s',rabbit@rabbit1} in term 5[0m
+2026-12-26 17:05:14.112130+00:00 [info] <0.792.0> queue 'notificaciones.dlq' in vhost 'logiandes': detected a new leader {'logiandes_notificaciones.dlq',rabbit@rabbit3} in term 3[0m
+[38;5;87m2026-12-26 17:05:14.124790+00:00 [notice] <0.786.0> queue 'rastreo.reintento.5s' in vhost 'logiandes': candidate -> leader in term: 5 machine version: 7, last applied 14[0m
+2026-12-26 17:05:14.129892+00:00 [info] <0.794.0> queue 'pedidos.reintento.5s' in vhost 'logiandes': detected a new leader {'logiandes_pedidos.reintento.5s',rabbit@rabbit3} in term 4[0m
+[38;5;87m2026-12-26 17:05:14.169168+00:00 [notice] <0.788.0> queue 'notificaciones.reintento.5s' in vhost 'logiandes': candidate -> leader in term: 3 machine version: 7, last applied 21[0m
+2026-12-26 17:05:14.172202+00:00 [info] <0.845.0> queue 'pedidos.entrada' in vhost 'logiandes': detected a new leader {'logiandes_pedidos.entrada',rabbit@rabbit1} in term 3[0m
+2026-12-26 17:05:14.196595+00:00 [info] <0.808.0> queue 'pedidos.reintento.2m' in vhost 'logiandes': detected a new leader {'logiandes_pedidos.reintento.2m',rabbit@rabbit1} in term 3[0m
+2026-12-26 17:05:14.216863+00:00 [info] <0.760.0> Recovering 25 queues of type rabbit_quorum_queue took 337ms[0m
+2026-12-26 17:05:14.217137+00:00 [info] <0.760.0> Recovering 0 queues of type rabbit_stream_queue took 0ms[0m
+[38;5;87m2026-12-26 17:05:14.291431+00:00 [notice] <0.802.0> queue 'orquestador.dlq' in vhost 'logiandes': candidate -> leader in term: 4 machine version: 7, last applied 21[0m
+2026-12-26 17:05:14.294868+00:00 [info] <0.804.0> queue 'facturacion.reintento.2m' in vhost 'logiandes': detected a new leader {'logiandes_facturacion.reintento.2m',rabbit@rabbit1} in term 3[0m
+2026-12-26 17:05:14.327337+00:00 [info] <0.798.0> queue 'orquestador.reintento.30s' in vhost 'logiandes': detected a new leader {'logiandes_orquestador.reintento.30s',rabbit@rabbit1} in term 4[0m
+2026-12-26 17:05:14.380492+00:00 [info] <0.800.0> queue 'notificaciones.reintento.2m' in vhost 'logiandes': detected a new leader {'logiandes_notificaciones.reintento.2m',rabbit@rabbit1} in term 4[0m
+2026-12-26 17:05:14.461307+00:00 [info] <0.806.0> queue 'facturacion.dlq' in vhost 'logiandes': detected a new leader {'logiandes_facturacion.dlq',rabbit@rabbit1} in term 3[0m
+2026-12-26 17:05:14.491449+00:00 [info] <0.828.0> queue 'rastreo.reintento.2m' in vhost 'logiandes': detected a new leader {'logiandes_rastreo.reintento.2m',rabbit@rabbit1} in term 3[0m
+[38;5;87m2026-12-26 17:05:14.518355+00:00 [notice] <0.816.0> queue 'rastreo.reintento.30s' in vhost 'logiandes': candidate -> leader in term: 4 machine version: 7, last applied 14[0m
+2026-12-26 17:05:14.551834+00:00 [info] <0.814.0> queue 'orquestador.entrada' in vhost 'logiandes': detected a new leader {'logiandes_orquestador.entrada',rabbit@rabbit1} in term 2[0m
+2026-12-26 17:05:14.561125+00:00 [info] <0.810.0> queue 'pedidos.reintento.30s' in vhost 'logiandes': detected a new leader {'logiandes_pedidos.reintento.30s',rabbit@rabbit1} in term 3[0m
+2026-12-26 17:05:14.572455+00:00 [info] <0.865.0> queue 'facturacion.reintento.5s' in vhost 'logiandes': detected a new leader {'logiandes_facturacion.reintento.5s',rabbit@rabbit3} in term 3[0m
+[38;5;87m2026-12-26 17:05:14.596330+00:00 [notice] <0.862.0> queue 'orquestador.reintento.5s' in vhost 'logiandes': candidate -> leader in term: 4 machine version: 7, last applied 14[0m
+2026-12-26 17:05:14.663318+00:00 [info] <0.812.0> queue 'facturacion.reintento.30s' in vhost 'logiandes': detected a new leader {'logiandes_facturacion.reintento.30s',rabbit@rabbit1} in term 3[0m
+[38;5;87m2026-12-26 17:05:14.686489+00:00 [notice] <0.824.0> queue 'rastreo.dlq' in vhost 'logiandes': candidate -> leader in term: 4 machine version: 7, last applied 11[0m
+2026-12-26 17:05:14.692982+00:00 [info] <0.822.0> queue 'pedidos.dlq' in vhost 'logiandes': detected a new leader {'logiandes_pedidos.dlq',rabbit@rabbit3} in term 4[0m
+[38;5;87m2026-12-26 17:05:14.785101+00:00 [notice] <0.852.0> queue 'orquestador.reintento.2m' in vhost 'logiandes': candidate -> leader in term: 5 machine version: 7, last applied 14[0m
+2026-12-26 17:05:14.863056+00:00 [info] <0.856.0> queue 'rastreo.entrada' in vhost 'logiandes': detected a new leader {'logiandes_rastreo.entrada',rabbit@rabbit3} in term 3[0m
+2026-12-26 17:05:16.335449+00:00 [info] <0.936.0> Server startup complete; 4 plugins started.[0m
+2026-12-26 17:05:19.715609+00:00 [info] <0.840.0> queue 'notificaciones.entrada' in vhost 'logiandes': detected a new leader {'logiandes_notificaciones.entrada',rabbit@rabbit1} in term 3[0m
+2026-12-26 17:05:20.297649+00:00 [info] <0.796.0> queue 'facturacion.entrada' in vhost 'logiandes': detected a new leader {'logiandes_facturacion.entrada',rabbit@rabbit1} in term 4[0m

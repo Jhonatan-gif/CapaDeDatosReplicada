@@ -1,0 +1,23 @@
+2026-12-26 17:19:38,061 orquestador consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:19:38,074 orquestador consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:19:38,075 orquestador consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:19:38,097 orquestador relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit3
+2026-12-26 17:19:38,123 orquestador relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 17:19:38,180 orquestador consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:22:47,992 orquestador consumidor-3 ERROR error no previsto en PedidoCreado be0e0ad0-50d4-4d57-b7fe-dd19cae41671; nack con reencolado
+2026-12-26 17:22:48,043 orquestador consumidor-3 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 17:22:49,412 orquestador consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:26:56,397 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:27:57,033 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:28:27,288 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:31:45,362 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:32:15,698 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:32:30,850 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:32:46,048 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:33:01,296 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:35:03,464 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:35:33,809 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:36:04,090 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:36:19,190 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:36:34,263 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:37:04,308 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan

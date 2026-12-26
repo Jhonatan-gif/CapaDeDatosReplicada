@@ -1,0 +1,17 @@
+2026-12-26 17:19:34,268 rastreo consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:19:34,270 rastreo consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:19:34,272 rastreo relevo-3 INFO conectado a RabbitMQ (relevo) en rabbit2
+2026-12-26 17:19:34,280 rastreo relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 17:19:34,301 rastreo relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit2
+2026-12-26 17:19:34,321 rastreo consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:19:34,326 rastreo consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:22:48,304 rastreo relevo-3 WARNING relevo interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); las filas no marcadas se reenviar
+2026-12-26 17:22:48,316 rastreo consumidor-4 ERROR error no previsto en AsignarVehiculo f8ebfc61-7893-4cce-947b-5d18725457fe; nack con reencolado
+2026-12-26 17:22:48,334 rastreo consumidor-3 ERROR error no previsto en AsignarVehiculo f404324b-6b2f-4358-b4c1-2761861f21dd; nack con reencolado
+2026-12-26 17:22:48,336 rastreo consumidor-3 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 17:22:48,341 rastreo relevo-2 WARNING relevo interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); las filas no marcadas se reenviar
+2026-12-26 17:22:48,333 rastreo consumidor-4 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 17:22:49,580 rastreo relevo-3 INFO conectado a RabbitMQ (relevo) en rabbit3
+2026-12-26 17:22:49,595 rastreo relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit3
+2026-12-26 17:22:49,633 rastreo consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:22:49,702 rastreo consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit1

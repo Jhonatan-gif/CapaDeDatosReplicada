@@ -1,0 +1,30 @@
+2026-12-26 16:41:54,376 orquestador consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 16:41:54,378 orquestador relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit3
+2026-12-26 16:41:54,385 orquestador consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:41:54,388 orquestador consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 16:41:54,394 orquestador consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 16:41:54,395 orquestador relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 16:45:05,689 orquestador consumidor-4 ERROR error no previsto en PedidoConfirmado b1bd885e-c13d-4196-bf85-d1a5e27860e5; nack con reencolado
+2026-12-26 16:45:05,690 orquestador consumidor-2 ERROR error no previsto en VehiculoAsignado 03f72358-505f-41dc-8a3a-6735e6129307; nack con reencolado
+2026-12-26 16:45:05,711 orquestador consumidor-2 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 16:45:05,709 orquestador consumidor-4 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 16:45:05,723 orquestador consumidor-1 ERROR error no previsto en PedidoCreado bd307813-e5d4-496f-b06e-0e208dbe1334; nack con reencolado
+2026-12-26 16:45:05,727 orquestador consumidor-1 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 16:45:07,018 orquestador consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 16:45:07,040 orquestador consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:45:10,860 orquestador consumidor-2 WARNING consumidor interrumpido: gaierror(-2, 'Name or service not known'); reconectando
+2026-12-26 16:45:15,718 orquestador consumidor-2 WARNING consumidor interrumpido: gaierror(-2, 'Name or service not known'); reconectando
+2026-12-26 16:45:16,776 orquestador consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:47:10,572 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 16:47:25,714 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 16:47:40,790 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 16:47:56,016 orquestador barrido WARNING barrido: 5 sagas superaron 300s y se compensan
+2026-12-26 16:48:26,226 orquestador barrido WARNING barrido: 5 sagas superaron 300s y se compensan
+2026-12-26 16:49:11,344 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 16:49:41,436 orquestador barrido WARNING barrido: 6 sagas superaron 300s y se compensan
+2026-12-26 16:50:26,484 orquestador barrido WARNING barrido: 3 sagas superaron 300s y se compensan
+2026-12-26 16:50:41,517 orquestador barrido WARNING barrido: 5 sagas superaron 300s y se compensan
+2026-12-26 16:51:26,545 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 16:52:41,627 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 16:53:56,695 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 16:54:26,722 orquestador barrido WARNING barrido: 3 sagas superaron 300s y se compensan

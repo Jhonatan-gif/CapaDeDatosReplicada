@@ -1,0 +1,21 @@
+2026-12-26 16:41:54,756 orquestador consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 16:41:54,756 orquestador relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 16:41:54,757 orquestador relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit2
+2026-12-26 16:41:54,758 orquestador consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:41:54,758 orquestador consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:41:54,770 orquestador consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 16:45:05,917 orquestador relevo-2 WARNING relevo interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); las filas no marcadas se reen
+2026-12-26 16:45:07,178 orquestador relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 16:48:11,114 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 16:48:41,212 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 16:48:56,298 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 16:49:26,387 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 16:49:56,440 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 16:50:11,485 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 16:50:56,516 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 16:51:11,534 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 16:51:41,553 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 16:53:11,619 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 16:53:26,649 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 16:53:41,680 orquestador barrido WARNING barrido: 5 sagas superaron 300s y se compensan
+2026-12-26 16:54:11,711 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan

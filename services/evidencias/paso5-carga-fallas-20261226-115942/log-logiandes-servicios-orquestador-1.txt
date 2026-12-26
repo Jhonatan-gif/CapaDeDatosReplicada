@@ -1,0 +1,38 @@
+2026-12-26 17:00:32,072 orquestador consumidor-4 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:00:32,076 orquestador relevo-1 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 17:00:32,079 orquestador consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:00:32,082 orquestador relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit2
+2026-12-26 17:00:32,086 orquestador consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:00:32,089 orquestador consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit2
+2026-12-26 17:03:43,274 orquestador consumidor-3 ERROR error no previsto en PedidoCreado fb8f323b-8738-4ac2-9888-cc5329dac325; nack con reencolado
+2026-12-26 17:03:43,602 orquestador consumidor-1 ERROR error no previsto en VehiculoAsignado 721cc30d-74c7-4d37-a7f0-6724a4965ac3; nack con reencolado
+2026-12-26 17:03:43,600 orquestador consumidor-3 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 17:03:43,603 orquestador consumidor-1 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 17:03:43,607 orquestador consumidor-2 ERROR error no previsto en PedidoConfirmado 58b7de51-3271-4d26-afeb-510f6eece0f8; nack con reencolado
+2026-12-26 17:03:43,609 orquestador consumidor-2 WARNING consumidor interrumpido: ChannelWrongStateError: ('Channel is closed.',); reconectando
+2026-12-26 17:03:43,613 orquestador relevo-2 WARNING relevo interrumpido: StreamLostError: ("Stream connection lost: SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2581)')",); las filas no marcadas se reen
+2026-12-26 17:03:45,401 orquestador consumidor-3 INFO conectado a RabbitMQ (consumidor) en rabbit3
+2026-12-26 17:03:45,640 orquestador consumidor-2 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:03:45,784 orquestador relevo-2 INFO conectado a RabbitMQ (relevo) en rabbit1
+2026-12-26 17:03:49,970 orquestador consumidor-1 INFO conectado a RabbitMQ (consumidor) en rabbit1
+2026-12-26 17:06:03,356 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 17:06:33,909 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:06:49,164 orquestador barrido WARNING barrido: 5 sagas superaron 300s y se compensan
+2026-12-26 17:07:04,312 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:07:49,876 orquestador barrido WARNING barrido: 4 sagas superaron 300s y se compensan
+2026-12-26 17:08:20,337 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:10:51,770 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:11:07,048 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:11:22,156 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:12:07,341 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:12:22,435 orquestador barrido WARNING barrido: 3 sagas superaron 300s y se compensan
+2026-12-26 17:12:37,544 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:13:07,597 orquestador barrido WARNING barrido: 3 sagas superaron 300s y se compensan
+2026-12-26 17:13:22,625 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:13:37,653 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:14:07,732 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:14:22,778 orquestador barrido WARNING barrido: 2 sagas superaron 300s y se compensan
+2026-12-26 17:14:52,847 orquestador barrido WARNING barrido: 3 sagas superaron 300s y se compensan
+2026-12-26 17:15:37,944 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:15:52,982 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
+2026-12-26 17:16:08,032 orquestador barrido WARNING barrido: 1 sagas superaron 300s y se compensan
