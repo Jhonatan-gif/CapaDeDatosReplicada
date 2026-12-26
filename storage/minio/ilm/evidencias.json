@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "retencion-evidencias-2-anios",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "" },
+      "Expiration": { "Days": 730 },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 30 }
+    }
+  ]
+}

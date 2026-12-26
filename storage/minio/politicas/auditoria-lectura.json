@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InventarioDeBuckets",
+      "Effect": "Allow",
+      "Action": ["s3:ListAllMyBuckets"],
+      "Resource": ["arn:aws:s3:::*"]
+    },
+    {
+      "Sid": "LecturaYConfiguracion",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket", "s3:ListBucketVersions", "s3:GetObject", "s3:GetObjectVersion",
+        "s3:GetBucketVersioning", "s3:GetEncryptionConfiguration", "s3:GetLifecycleConfiguration",
+        "s3:GetBucketLocation", "s3:GetBucketPolicy"
+      ],
+      "Resource": [
+        "arn:aws:s3:::pg-backups", "arn:aws:s3:::pg-backups/*",
+        "arn:aws:s3:::documentos", "arn:aws:s3:::documentos/*",
+        "arn:aws:s3:::evidencias", "arn:aws:s3:::evidencias/*"
+      ]
+    }
+  ]
+}

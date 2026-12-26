@@ -1,0 +1,10 @@
+{
+  "Rules": [
+    {
+      "ID": "versiones-anteriores-90d",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "" },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 90 }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "Rules": [
+    {
+      "ID": "purga-versiones-no-actuales-7d",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "" },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 7 },
+      "Expiration": { "ExpiredObjectDeleteMarker": true }
+    }
+  ]
+}

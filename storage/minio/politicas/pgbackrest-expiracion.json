@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ExpiracionDeRespaldos",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:ListBucket", "s3:DeleteObject"],
+      "Resource": ["arn:aws:s3:::pg-backups", "arn:aws:s3:::pg-backups/*"]
+    },
+    {
+      "Sid": "BorradoSoloLogicoConVersionado",
+      "Effect": "Deny",
+      "Action": [
+        "s3:DeleteObjectVersion", "s3:PutBucketVersioning", "s3:PutLifecycleConfiguration",
+        "s3:PutBucketPolicy", "s3:DeleteBucket", "s3:PutEncryptionConfiguration"
+      ],
+      "Resource": ["arn:aws:s3:::pg-backups", "arn:aws:s3:::pg-backups/*"]
+    }
+  ]
+}
