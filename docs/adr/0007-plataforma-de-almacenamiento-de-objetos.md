@@ -1,4 +1,6 @@
-# ADR 0006 · Plataforma y versiones del almacenamiento de objetos y del KMS
+# ADR 0007 · Plataforma y versiones del almacenamiento de objetos y del KMS
+
+> **Nota de numeración (Tarea 5):** este ADR se registró en la Tarea 4 como 0006 (etiqueta `entregable-4`). Se renumeró a 0007 porque el enunciado de la Tarea 5 reserva el número 0006 para `0006-coordinacion-saga.md`. El contenido no cambió.
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-12-26
