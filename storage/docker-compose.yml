@@ -1,0 +1,184 @@
+# LogiAndes · Tarea 4 · Almacenamiento de objetos seguro y gestión de claves
+#
+#   MinIO distribuido: 4 nodos x 1 unidad, codificación de borrado EC:2, TLS entre nodos y hacia clientes
+#   KES:   servicio de claves de MinIO (mTLS), guarda las claves KMS en Vault
+#   Vault: modo servidor, almacenamiento Raft persistente, sellado Shamir 3 de 5, listener TLS
+#
+# Redes (amplían el direccionamiento de la Tarea 2/3):
+#   red_almacen   10.0.22.0/24  NUEVA, interna: tráfico entre nodos MinIO y MinIO -> KES
+#   red_claves    10.0.23.0/24  NUEVA, interna: KES -> Vault (MinIO no ve a Vault)
+#   red_datos     10.0.21.0/24  existente: pgBackRest (nodos PostgreSQL) -> S3
+#   red_app       10.0.11.0/24  existente: servicios de documentos/evidencias -> S3
+#   red_restauracion 10.0.29.0/24 existente: restauración de prueba -> S3
+# Los clientes usan el nombre s3.logiandes.local, que resuelve a los 4 nodos.
+#
+# Requisito: la capa de datos (data/) debe haberse levantado antes, porque crea red_datos,
+# red_app y red_restauracion. Secretos: storage/.secretos/ (NO versionado), vía Docker secrets.
+# Orden de arranque y desellado: scripts/levantar.sh y docs/runbooks/vault-desellado.md.
+
+name: logiandes-almacen
+
+x-minio: &minio
+  image: bitnamilegacy/minio:2025.4.22
+  user: root
+  entrypoint: ["/opt/bitnami/minio/bin/minio"]
+  command: >
+    server --certs-dir /certs --address :9000 --console-address :9001
+    https://minio{1...4}.almacen.logiandes.local:9000/data
+  restart: "no"            # las pruebas de tolerancia detienen nodos a propósito
+  secrets: [minio_root_user, minio_root_password]
+
+x-minio-env: &minio-env
+  MINIO_ROOT_USER_FILE: /run/secrets/minio_root_user
+  MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_root_password
+  MINIO_STORAGE_CLASS_STANDARD: "EC:2"
+  MINIO_STORAGE_CLASS_RRS: "EC:1"
+  MINIO_KMS_KES_ENDPOINT: https://kes.almacen.logiandes.local:7373
+  MINIO_KMS_KES_CERT_FILE: /certs-kes/cliente.crt
+  MINIO_KMS_KES_KEY_FILE: /certs-kes/cliente.key
+  MINIO_KMS_KES_CAPATH: /certs/CAs/ca.crt
+  MINIO_KMS_KES_KEY_NAME: clave-minio-sistema   # cifra la configuración/IAM de MinIO y SSE-S3
+  MINIO_BROWSER: "off"
+  MINIO_PROMETHEUS_AUTH_TYPE: jwt
+
+services:
+  # ------------------------------------------------------------------ Vault
+  vault:
+    image: hashicorp/vault:1.18
+    container_name: vault
+    hostname: vault
+    command: ["server"]            # el entrypoint de la imagen añade -config=/vault/config
+    environment:
+      SKIP_SETCAP: "true"
+      VAULT_ADDR: https://127.0.0.1:8200
+      VAULT_CACERT: /vault/tls/ca.crt
+    volumes:
+      - ./vault/vault.hcl:/vault/config/vault.hcl:ro
+      - ./tls/generados/vault:/vault/tls:ro
+      - vault-datos:/vault/file
+      - vault-logs:/vault/logs
+    networks:
+      red_claves: { ipv4_address: 10.0.23.30, aliases: [vault.claves.logiandes.local] }
+
+  # ------------------------------------------------------------------ KES
+  kes:
+    build: ./kes
+    image: logiandes/kes:2025-03-12
+    container_name: kes
+    hostname: kes
+    secrets: [kes_vault_role_id, kes_vault_secret_id]
+    volumes:
+      - ./kes/config.yml:/etc/kes/config.yml:ro
+      - ./tls/generados/kes:/certs:ro
+    networks:
+      red_almacen: { ipv4_address: 10.0.22.20, aliases: [kes.almacen.logiandes.local] }
+      red_claves:  { ipv4_address: 10.0.23.20 }
+
+  # ------------------------------------------------------------------ MinIO (4 nodos)
+  minio1:
+    <<: *minio
+    container_name: minio1
+    hostname: minio1.almacen.logiandes.local
+    environment: { <<: *minio-env }
+    volumes:
+      - minio1-unidad:/data
+      - ./tls/generados/minio1:/certs:ro
+      - ./tls/generados/minio-kes:/certs-kes:ro
+    networks:
+      red_almacen:      { ipv4_address: 10.0.22.11, aliases: [minio1.almacen.logiandes.local] }
+      red_datos:        { ipv4_address: 10.0.21.41, aliases: [s3.logiandes.local] }
+      red_app:          { ipv4_address: 10.0.11.41, aliases: [s3.logiandes.local] }
+      red_restauracion: { ipv4_address: 10.0.29.41, aliases: [s3.logiandes.local] }
+  minio2:
+    <<: *minio
+    container_name: minio2
+    hostname: minio2.almacen.logiandes.local
+    environment: { <<: *minio-env }
+    volumes:
+      - minio2-unidad:/data
+      - ./tls/generados/minio2:/certs:ro
+      - ./tls/generados/minio-kes:/certs-kes:ro
+    networks:
+      red_almacen:      { ipv4_address: 10.0.22.12, aliases: [minio2.almacen.logiandes.local] }
+      red_datos:        { ipv4_address: 10.0.21.42, aliases: [s3.logiandes.local] }
+      red_app:          { ipv4_address: 10.0.11.42, aliases: [s3.logiandes.local] }
+      red_restauracion: { ipv4_address: 10.0.29.42, aliases: [s3.logiandes.local] }
+  minio3:
+    <<: *minio
+    container_name: minio3
+    hostname: minio3.almacen.logiandes.local
+    environment: { <<: *minio-env }
+    volumes:
+      - minio3-unidad:/data
+      - ./tls/generados/minio3:/certs:ro
+      - ./tls/generados/minio-kes:/certs-kes:ro
+    networks:
+      red_almacen:      { ipv4_address: 10.0.22.13, aliases: [minio3.almacen.logiandes.local] }
+      red_datos:        { ipv4_address: 10.0.21.43, aliases: [s3.logiandes.local] }
+      red_app:          { ipv4_address: 10.0.11.43, aliases: [s3.logiandes.local] }
+      red_restauracion: { ipv4_address: 10.0.29.43, aliases: [s3.logiandes.local] }
+  minio4:
+    <<: *minio
+    container_name: minio4
+    hostname: minio4.almacen.logiandes.local
+    environment: { <<: *minio-env }
+    volumes:
+      - minio4-unidad:/data
+      - ./tls/generados/minio4:/certs:ro
+      - ./tls/generados/minio-kes:/certs-kes:ro
+    networks:
+      red_almacen:      { ipv4_address: 10.0.22.14, aliases: [minio4.almacen.logiandes.local] }
+      red_datos:        { ipv4_address: 10.0.21.44, aliases: [s3.logiandes.local] }
+      red_app:          { ipv4_address: 10.0.11.44, aliases: [s3.logiandes.local] }
+      red_restauracion: { ipv4_address: 10.0.29.44, aliases: [s3.logiandes.local] }
+
+  # ------------------------------------------------------------------ Estación del operador
+  # Administra Vault, KES y MinIO y ejecuta las pruebas. Ve las redes de claves y de almacén
+  # (operación) y la red de aplicación (para probar las cuentas de servicio como lo haría un servicio).
+  cli:
+    build: ./herramientas
+    image: logiandes/almacen-cli:1.0
+    container_name: almacen-cli
+    hostname: almacen-cli
+    environment:
+      SSL_CERT_FILE: /tls/ca.crt
+      KES_CLIENT_CERT: /operador/kes-admin.crt
+      KES_CLIENT_KEY: /operador/kes-admin.key
+    volumes:
+      - ./tls/generados/ca.crt:/tls/ca.crt:ro
+      - ./tls/generados/ca.crt:/root/.mc/certs/CAs/ca.crt:ro
+      - ./tls/generados/operador:/operador:ro
+      - ./.secretos:/secretos
+      - ./minio:/config-minio:ro
+      - ./vault/politicas:/config-vault:ro
+    networks:
+      red_almacen: { ipv4_address: 10.0.22.50 }
+      red_claves:  { ipv4_address: 10.0.23.50 }
+      red_app:     { ipv4_address: 10.0.11.50 }
+
+secrets:
+  minio_root_user:      { file: ./.secretos/minio_root_user }
+  minio_root_password:  { file: ./.secretos/minio_root_password }
+  kes_vault_role_id:    { file: ./.secretos/kes_vault_role_id }
+  kes_vault_secret_id:  { file: ./.secretos/kes_vault_secret_id }
+
+networks:
+  red_almacen:
+    name: logiandes_red_almacen
+    internal: true
+    ipam: { config: [{ subnet: 10.0.22.0/24 }] }
+  red_claves:
+    name: logiandes_red_claves
+    internal: true
+    ipam: { config: [{ subnet: 10.0.23.0/24 }] }
+  red_datos:        { name: logiandes_red_datos, external: true }
+  red_app:          { name: logiandes_red_app, external: true }
+  red_restauracion: { name: logiandes_red_restauracion, external: true }
+
+volumes:
+  vault-datos: {}
+  vault-logs: {}
+  minio1-unidad: {}
+  minio2-unidad: {}
+  minio3-unidad: {}
+  minio4-unidad: {}

@@ -1,0 +1,60 @@
+# KES · LogiAndes · servicio de gestión de claves entre MinIO y Vault
+# SIN SECRETOS: las identidades (hash de certificados públicos) y las credenciales AppRole
+# se resuelven al arrancar desde variables que prepara entrypoint.sh (Docker secrets).
+version: v1
+address: 0.0.0.0:7373
+
+admin:
+  identity: ${KES_ADMIN_IDENTITY}       # certificado del operador (operador/kes-admin.crt)
+
+tls:
+  key:  /certs/servidor.key
+  cert: /certs/servidor.crt
+  ca:   /certs/ca.crt                   # mTLS: solo clientes firmados por la CA del laboratorio
+  auth: on
+
+policy:
+  # MinIO: crear y usar claves "clave-*", nunca borrarlas.
+  minio:
+    allow:
+      - /v1/key/create/clave-*
+      - /v1/key/generate/clave-*
+      - /v1/key/decrypt/clave-*
+      - /v1/key/encrypt/clave-*
+      - /v1/key/describe/clave-*
+      - /v1/key/list/*
+      - /v1/status
+      - /v1/metrics
+      - /v1/api
+    deny:
+      - /v1/key/delete/*
+    identities:
+      - ${KES_MINIO_IDENTITY}
+
+keystore:
+  vault:
+    endpoint: https://vault.claves.logiandes.local:8200
+    engine:   kv
+    version:  v1
+    prefix:   logiandes
+    transit:                            # cada clave KMS se guarda en KV ya envuelta por Transit
+      engine: transit
+      key:    kes-envoltura
+    approle:
+      engine: approle
+      id:     ${KES_VAULT_ROLE_ID}
+      secret: ${KES_VAULT_SECRET_ID}
+    tls:
+      ca: /certs/ca.crt
+    status:
+      ping: 10s
+
+cache:
+  expiry:
+    any:     5m
+    unused:  30s
+    offline: 0s                         # si Vault se sella, KES deja de servir claves (fallo seguro)
+
+log:
+  error: on
+  audit: on
