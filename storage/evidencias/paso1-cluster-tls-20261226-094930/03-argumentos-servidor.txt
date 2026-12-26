@@ -1,0 +1,3 @@
+$ docker inspect minio1 --format {{join .Config.Cmd " "}}
+server --certs-dir /certs --address :9000 --console-address :9001 https://minio{1...4}.almacen.logiandes.local:9000/data
+[código de salida: 0]

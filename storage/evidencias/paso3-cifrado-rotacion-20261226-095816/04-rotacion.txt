@@ -1,0 +1,43 @@
+$ cli mc admin kms key create logiandes clave-documentos-2
+[código de salida: 0]
+$ cli mc encrypt set sse-kms clave-documentos-2 logiandes/documentos
+Auto encryption configuration has been set successfully for logiandes/documentos
+[código de salida: 0]
+$ cli mc encrypt info logiandes/documentos
+Auto encryption 'sse-kms' is enabled with KeyID: clave-documentos-2
+[código de salida: 0]
+$ cli mc cp -q /tmp/guia-0002.pdf svc-documentos/documentos/2026/12/guia-0002.pdf
+`/tmp/guia-0002.pdf` -> `svc-documentos/documentos/2026/12/guia-0002.pdf`
+┌───────────┬─────────────┬──────────┬──────────────┐
+│ Total     │ Transferred │ Duration │ Speed        │
+│ 40.62 KiB │ 40.62 KiB   │ 00m00s   │ 901.25 KiB/s │
+└───────────┴─────────────┴──────────┴──────────────┘
+[código de salida: 0]
+$ cli mc stat svc-documentos/documentos/2026/12/guia-0002.pdf
+Name      : guia-0002.pdf
+Date      : 2026-12-26 14:58:24 UTC 
+Size      : 41 KiB 
+ETag      : f580c39703ce2d71d21a081f201eab2b 
+VersionID : 9c182a74-f464-4392-ba0a-a910b0003773 
+Type      : file 
+Encryption: SSE-KMS (arn:aws:kms:clave-documentos-2)
+Metadata  :
+  Content-Type: application/pdf 
+
+[código de salida: 0]
+$ cli mc stat svc-documentos/documentos/2026/12/guia-0001.pdf
+Name      : guia-0001.pdf
+Date      : 2026-12-26 14:58:18 UTC 
+Size      : 40 KiB 
+ETag      : 1dcec40603ff40c0c2207ce19a6f66da 
+VersionID : aabf6bdd-2600-43da-9dc8-eaa566096bc4 
+Type      : file 
+Encryption: SSE-KMS (arn:aws:kms:clave-documentos)
+Metadata  :
+  Content-Type: application/pdf 
+
+[código de salida: 0]
+$ clis mc cat svc-documentos/documentos/2026/12/guia-0001.pdf | sha256sum | cut -c1-64; grep guia-0001 /tmp/guias.sha | cut -c1-64
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109
+[código de salida: 0]

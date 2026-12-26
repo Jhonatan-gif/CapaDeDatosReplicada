@@ -1,0 +1,76 @@
+$ docker exec -u postgres pg1 grep -E ^repo2- /etc/pgbackrest/pgbackrest.conf
+repo2-type=s3
+repo2-s3-endpoint=s3.logiandes.local
+repo2-storage-port=9000
+repo2-s3-bucket=pg-backups
+repo2-s3-region=us-east-1
+repo2-s3-uri-style=path
+repo2-storage-ca-file=/etc/ssl/almacen/ca.crt
+repo2-path=/pg-pedidos
+repo2-cipher-type=aes-256-cbc
+repo2-retention-full-type=count
+repo2-retention-full=2
+repo2-retention-diff=7
+[código de salida: 0]
+$ pgb stanza-create
+2026-12-26 15:03:57.315 P00   INFO: stanza-create command begin 2.60.2: --exec-id=266-3b1d48c9 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --pg1-port=5432 --pg1-socket-path=/var/run/postgresql --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --stanza=logiandes
+2026-12-26 15:03:57.333 P00   INFO: stanza-create for stanza 'logiandes' on repo1
+2026-12-26 15:03:57.350 P00   INFO: stanza 'logiandes' already exists on repo1 and is valid
+2026-12-26 15:03:57.350 P00   INFO: stanza-create for stanza 'logiandes' on repo2
+2026-12-26 15:03:57.567 P00   INFO: stanza-create command end: completed successfully (257ms)
+[código de salida: 0]
+$ pgb check
+2026-12-26 15:03:57.930 P00   INFO: check command begin 2.60.2: --exec-id=274-ac25c053 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --pg1-port=5432 --pg1-socket-path=/var/run/postgresql --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --stanza=logiandes
+2026-12-26 15:03:57.942 P00   INFO: check repo1 configuration (primary)
+2026-12-26 15:03:57.952 P00   INFO: check repo2 configuration (primary)
+2026-12-26 15:03:58.028 P00   INFO: check repo1 archive for WAL (primary)
+2026-12-26 15:03:59.963 P00   INFO: WAL segment 000000070000000000000038 successfully archived to '/pg-pedidos/archive/logiandes/16-1/0000000700000000/000000070000000000000038-21dd1395fb6ba6ae51a792a18417e8d033b72883.zst' on repo1
+2026-12-26 15:03:59.963 P00   INFO: check repo2 archive for WAL (primary)
+2026-12-26 15:04:00.010 P00   INFO: WAL segment 000000070000000000000038 successfully archived to '/pg-pedidos/archive/logiandes/16-1/0000000700000000/000000070000000000000038-21dd1395fb6ba6ae51a792a18417e8d033b72883.zst' on repo2
+2026-12-26 15:04:00.010 P00   INFO: check command end: completed successfully (2084ms)
+[código de salida: 0]
+$ pgb --repo=2 --type=full --no-expire-auto backup
+2026-12-26 15:04:00.414 P00   INFO: backup command begin 2.60.2: --compress-level=3 --compress-type=zst --exec-id=295-5aaef1fb --no-expire-auto --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --pg1-port=5432 --pg1-socket-path=/var/run/postgresql --process-max=2 --repo=2 --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-retention-diff=7 --repo2-retention-diff=7 --repo1-retention-full=2 --repo2-retention-full=2 --repo1-retention-full-type=count --repo2-retention-full-type=count --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --stanza=logiandes --start-fast --type=full
+2026-12-26 15:04:00.526 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-12-26 15:04:00.676 P00   INFO: backup start archive = 000000070000000000000039, lsn = 0/39000028
+2026-12-26 15:04:00.676 P00   INFO: check archive for segment 000000070000000000000039
+2026-12-26 15:04:15.548 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-12-26 15:04:15.619 P00   INFO: backup stop archive = 00000007000000000000003A, lsn = 0/3A000088
+2026-12-26 15:04:15.682 P00   INFO: check archive for segment(s) 000000070000000000000039:00000007000000000000003A
+2026-12-26 15:04:16.090 P00   INFO: new backup label = 20261226-150400F
+2026-12-26 15:04:16.273 P00  ERROR: [039]: HTTP request failed with 403 (Forbidden):
+                                    *** Path/Query ***:
+                                    DELETE /pg-backups/pg-pedidos/backup/logiandes/latest
+                                    *** Request Headers ***:
+                                    authorization: <redacted>
+                                    content-length: 0
+                                    host: s3.logiandes.local
+                                    x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+                                    x-amz-date: <redacted>
+                                    *** Response Headers ***:
+                                    accept-ranges: bytes
+                                    content-length: 379
+                                    content-type: application/xml
+                                    date: Sat, 26 Dec 2026 15:04:16 GMT
+                                    server: MinIO
+                                    strict-transport-security: max-age=31536000; includeSubDomains
+                                    vary: Origin, Accept-Encoding
+                                    x-amz-id-2: df472d2bc30c1ba8f3d2cb4bc3392f89af90cfb0f00cd2a4c4cfe8297b6852d2
+                                    x-amz-request-id: 18F4D60238CE707F
+                                    x-content-type-options: nosniff
+                                    x-ratelimit-limit: 962
+                                    x-ratelimit-remaining: 962
+                                    x-xss-protection: 1; mode=block
+                                    *** Response Content ***:
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <Error><Code>AccessDenied</Code><Message>Access Denied.</Message><Key>pg-pedidos/backup/logiandes/latest</Key><BucketName>pg-backups</BucketName><Resource>/pg-backups/pg-pedidos/backup/logiandes/latest</Resource><RequestId>18F4D60238CE707F</RequestId><HostId>df472d2bc30c1ba8f3d2cb4bc3392f89af90cfb0f00cd2a4c4cfe8297b6852d2</HostId></Error>
+2026-12-26 15:04:16.273 P00   INFO: backup command end: aborted with exception [039]
+[código de salida: 39]
+$ pgb --repo=2 info
+stanza: logiandes
+    status: error (no valid backups)
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (16): 000000070000000000000036/00000007000000000000003A
+[código de salida: 0]

@@ -1,0 +1,15 @@
+$ clis echo | openssl s_client -connect kes.almacen.logiandes.local:7373 -CAfile /tls/ca.crt 2>&1 | grep -E 'Protocol|Verify return code|alert|error' | head -4
+Verify return code: 0 (ok)
+285BF35AAD700000:error:0A00045C:SSL routines:ssl3_read_bytes:tlsv13 alert certificate required:ssl/record/rec_layer_s3.c:914:SSL alert number 116
+[código de salida: 0]
+$ clis curl -sS -m 5 https://kes.almacen.logiandes.local:7373/v1/status 2>&1 | head -2; true
+curl: (56) OpenSSL SSL_read: OpenSSL/3.3.7: error:0A00045C:SSL routines::tlsv13 alert certificate required, errno 0
+[código de salida: 0]
+$ clis curl -sS -m 5 --cert /operador/kes-admin.crt --key /operador/kes-admin.key https://kes.almacen.logiandes.local:7373/v1/status | jq -c '{version,uptime}'
+{"version":"2025-03-12T09-35-18Z","uptime":124}
+[código de salida: 0]
+$ cli mc admin kms key status logiandes
+Key: clave-minio-sistema
+   - Encryption ✔
+   - Decryption ✔
+[código de salida: 0]

@@ -1,0 +1,12 @@
+$ docker exec minio1 sh -c printf 'minio1  lab-sin-cifrar: %s apariciones   documentos: %s apariciones\n'     $(cat /data/lab-sin-cifrar/guia-0001.pdf/xl.meta /data/lab-sin-cifrar/guia-0001.pdf/*/part.* 2>/dev/null | grep -a -c 'Ferreteria Ejemplo')     $(cat /data/documentos/2026/12/guia-0001.pdf/xl.meta /data/documentos/2026/12/guia-0001.pdf/*/part.* 2>/dev/null | grep -a -c 'Ferreteria Ejemplo')
+minio1  lab-sin-cifrar: 200 apariciones   documentos: 0 apariciones
+[código de salida: 0]
+$ docker exec minio2 sh -c printf 'minio2  lab-sin-cifrar: %s apariciones   documentos: %s apariciones\n'     $(cat /data/lab-sin-cifrar/guia-0001.pdf/xl.meta /data/lab-sin-cifrar/guia-0001.pdf/*/part.* 2>/dev/null | grep -a -c 'Ferreteria Ejemplo')     $(cat /data/documentos/2026/12/guia-0001.pdf/xl.meta /data/documentos/2026/12/guia-0001.pdf/*/part.* 2>/dev/null | grep -a -c 'Ferreteria Ejemplo')
+minio2  lab-sin-cifrar: 200 apariciones   documentos: 0 apariciones
+[código de salida: 0]
+$ docker exec minio3 sh -c printf 'minio3  lab-sin-cifrar: %s apariciones   documentos: %s apariciones\n'     $(cat /data/lab-sin-cifrar/guia-0001.pdf/xl.meta /data/lab-sin-cifrar/guia-0001.pdf/*/part.* 2>/dev/null | grep -a -c 'Ferreteria Ejemplo')     $(cat /data/documentos/2026/12/guia-0001.pdf/xl.meta /data/documentos/2026/12/guia-0001.pdf/*/part.* 2>/dev/null | grep -a -c 'Ferreteria Ejemplo')
+minio3  lab-sin-cifrar: 200 apariciones   documentos: 0 apariciones
+[código de salida: 0]
+$ docker exec minio4 sh -c printf 'minio4  lab-sin-cifrar: %s apariciones   documentos: %s apariciones\n'     $(cat /data/lab-sin-cifrar/guia-0001.pdf/xl.meta /data/lab-sin-cifrar/guia-0001.pdf/*/part.* 2>/dev/null | grep -a -c 'Ferreteria Ejemplo')     $(cat /data/documentos/2026/12/guia-0001.pdf/xl.meta /data/documentos/2026/12/guia-0001.pdf/*/part.* 2>/dev/null | grep -a -c 'Ferreteria Ejemplo')
+minio4  lab-sin-cifrar: 200 apariciones   documentos: 0 apariciones
+[código de salida: 0]

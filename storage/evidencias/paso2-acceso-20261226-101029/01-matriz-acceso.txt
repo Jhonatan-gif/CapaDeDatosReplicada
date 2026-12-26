@@ -1,0 +1,17 @@
+CUENTA                 BUCKET      LIST   GET    PUT    DELETE ESPERADO  OBTENIDO  RESULTADO
+svc-pgbackrest         pg-backups  permite permite permite DENIEGA SSSN      SSSN      OK
+svc-pgbackrest         documentos  DENIEGA DENIEGA DENIEGA DENIEGA NNNN      NNNN      OK
+svc-pgbackrest         evidencias  DENIEGA DENIEGA DENIEGA DENIEGA NNNN      NNNN      OK
+svc-pgbackrest-expira  pg-backups  permite permite permite permite SSSS      SSSS      OK
+svc-pgbackrest-expira  documentos  DENIEGA DENIEGA DENIEGA DENIEGA NNNN      NNNN      OK
+svc-pgbackrest-expira  evidencias  DENIEGA DENIEGA DENIEGA DENIEGA NNNN      NNNN      OK
+svc-documentos         pg-backups  DENIEGA DENIEGA DENIEGA DENIEGA NNNN      NNNN      OK
+svc-documentos         documentos  permite permite permite DENIEGA SSSN      SSSN      OK
+svc-documentos         evidencias  DENIEGA DENIEGA DENIEGA DENIEGA NNNN      NNNN      OK
+svc-evidencias         pg-backups  DENIEGA DENIEGA DENIEGA DENIEGA NNNN      NNNN      OK
+svc-evidencias         documentos  DENIEGA DENIEGA DENIEGA DENIEGA NNNN      NNNN      OK
+svc-evidencias         evidencias  permite permite permite DENIEGA SSSN      SSSN      OK
+auditoria              pg-backups  permite permite DENIEGA DENIEGA SSNN      SSNN      OK
+auditoria              documentos  permite permite DENIEGA DENIEGA SSNN      SSNN      OK
+auditoria              evidencias  permite permite DENIEGA DENIEGA SSNN      SSNN      OK
+Combinaciones como se esperaba: 15 de 15

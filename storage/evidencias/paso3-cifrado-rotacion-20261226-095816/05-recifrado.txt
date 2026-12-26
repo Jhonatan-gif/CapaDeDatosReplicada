@@ -1,0 +1,17 @@
+$ bash scripts/reencriptar-bucket.sh documentos clave-documentos clave-documentos-2
+re-cifrado: documentos/2026/12/guia-0001.pdf  clave-documentos -> clave-documentos-2
+Objetos re-cifrados: 1
+[código de salida: 0]
+$ cli mc ls --versions logiandes/documentos/2026/12/
+[2026-12-26 14:58:27 UTC]  40KiB STANDARD fb283d54-428d-4eb1-8a8a-885836b5a472 v2 PUT guia-0001.pdf
+[2026-12-26 14:58:18 UTC]  40KiB STANDARD aabf6bdd-2600-43da-9dc8-eaa566096bc4 v1 PUT guia-0001.pdf
+[2026-12-26 14:58:24 UTC]  41KiB STANDARD 9c182a74-f464-4392-ba0a-a910b0003773 v1 PUT guia-0002.pdf
+[código de salida: 0]
+versión no actual de guia-0001: aabf6bdd-2600-43da-9dc8-eaa566096bc4
+guia-0001 (actual):     arn:aws:kms:clave-documentos-2
+guia-0001 (no actual):  arn:aws:kms:clave-documentos
+guia-0002 (actual):     arn:aws:kms:clave-documentos-2
+$ clis mc cat logiandes/documentos/2026/12/guia-0001.pdf | sha256sum | cut -c1-64; grep guia-0001 /tmp/guias.sha | cut -c1-64
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109
+[código de salida: 0]

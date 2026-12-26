@@ -1,0 +1,26 @@
+Inventario de versiones por clave (todos los buckets):
+  documentos/2026/12/guia-0001.pdf [fb283d54-428d-4eb1-8a8a-885836b5a472] -> arn:aws:kms:clave-documentos-2
+  documentos/2026/12/guia-0001.pdf [aabf6bdd-2600-43da-9dc8-eaa566096bc4] -> arn:aws:kms:clave-documentos
+  documentos/2026/12/guia-0002.pdf [9c182a74-f464-4392-ba0a-a910b0003773] -> arn:aws:kms:clave-documentos-2
+$ cli mc rm --version-id aabf6bdd-2600-43da-9dc8-eaa566096bc4 logiandes/documentos/2026/12/guia-0001.pdf
+Removed `logiandes/documentos/2026/12/guia-0001.pdf` (versionId=aabf6bdd-2600-43da-9dc8-eaa566096bc4).
+[código de salida: 0]
+$ cli kes key rm clave-documentos
+[código de salida: 0]
+$ cli kes key ls
+Key
+clave-documentos-2
+clave-evidencias
+clave-minio-sistema
+clave-respaldos
+[código de salida: 0]
+$ cli mc ls --versions logiandes/documentos/2026/12/
+[2026-12-26 14:58:27 UTC]  40KiB STANDARD fb283d54-428d-4eb1-8a8a-885836b5a472 v1 PUT guia-0001.pdf
+[2026-12-26 14:58:24 UTC]  41KiB STANDARD 9c182a74-f464-4392-ba0a-a910b0003773 v1 PUT guia-0002.pdf
+[código de salida: 0]
+$ clis mc cat svc-documentos/documentos/2026/12/guia-0001.pdf | sha256sum | cut -c1-64; mc cat svc-documentos/documentos/2026/12/guia-0002.pdf | sha256sum | cut -c1-64; cat /tmp/guias.sha
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109
+4965c203c16c6f944947bcafa7c6d0b65d216c433292fe0499e943efc8c1626d
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109  /tmp/guia-0001.pdf
+4965c203c16c6f944947bcafa7c6d0b65d216c433292fe0499e943efc8c1626d  /tmp/guia-0002.pdf
+[código de salida: 0]

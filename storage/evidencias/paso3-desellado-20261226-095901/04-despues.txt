@@ -1,0 +1,29 @@
+$ cli mc admin kms key status logiandes clave-evidencias
+Key: clave-evidencias
+   - Encryption ✔
+   - Decryption ✔
+[código de salida: 0]
+$ cli mc cat svc-evidencias/evidencias/2026/12/foto-0001.jpg
+foto de entrega 0001 (sintética)
+[código de salida: 0]
+$ cli mc cp -q /tmp/foto.jpg svc-evidencias/evidencias/2026/12/foto-0002.jpg
+`/tmp/foto.jpg` -> `svc-evidencias/evidencias/2026/12/foto-0002.jpg`
+┌───────┬─────────────┬──────────┬─────────┐
+│ Total │ Transferred │ Duration │ Speed   │
+│ 34 B  │ 34 B        │ 00m00s   │ 787 B/s │
+└───────┴─────────────┴──────────┴─────────┘
+[código de salida: 0]
+$ cli mc stat svc-evidencias/evidencias/2026/12/foto-0002.jpg
+Name      : foto-0002.jpg
+Date      : 2026-12-26 15:00:00 UTC 
+Size      : 34 B   
+ETag      : 085ad9258485d546356f20132d4904ea 
+VersionID : 06f67437-109a-409b-bfe7-a7e2321640c9 
+Type      : file 
+Expiration: 2028-12-26 00:00:00 UTC (lifecycle-rule-id: retencion-evidencias-2-anios) 
+Encryption: SSE-KMS (arn:aws:kms:clave-evidencias)
+Metadata  :
+  Content-Type: image/jpeg 
+
+[código de salida: 0]
+Tiempo desde el reinicio hasta el servicio restablecido: 57 s (incluye la espera deliberada de la prueba)

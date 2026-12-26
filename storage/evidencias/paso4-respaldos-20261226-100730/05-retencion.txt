@@ -1,0 +1,126 @@
+$ pgb --repo=2 info
+stanza: logiandes
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (16): 000000070000000000000045/00000007000000000000004E
+
+        full backup: 20261226-150742F
+            timestamp start/stop: 2026-12-26 15:07:42+00 / 2026-12-26 15:07:55+00
+            wal start/stop: 000000070000000000000049 / 00000007000000000000004A
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+
+        full backup: 20261226-150804F
+            timestamp start/stop: 2026-12-26 15:08:04+00 / 2026-12-26 15:08:17+00
+            wal start/stop: 00000007000000000000004B / 00000007000000000000004C
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+
+        full backup: 20261226-150818F
+            timestamp start/stop: 2026-12-26 15:08:18+00 / 2026-12-26 15:08:31+00
+            wal start/stop: 00000007000000000000004D / 00000007000000000000004E
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+[código de salida: 0]
+$ pgb --repo=2 expire
+2026-12-26 15:08:33.542 P00   INFO: expire command begin 2.60.2: --exec-id=807-9b97b98e --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --repo=2 --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-retention-diff=7 --repo2-retention-diff=7 --repo1-retention-full=2 --repo2-retention-full=2 --repo1-retention-full-type=count --repo2-retention-full-type=count --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --stanza=logiandes
+2026-12-26 15:08:33.611 P00  ERROR: [039]: repo2: HTTP request failed with 403 (Forbidden):
+                                    *** Path/Query ***:
+                                    DELETE /pg-backups/pg-pedidos/backup/logiandes/20261226-150742F/backup.manifest
+                                    *** Request Headers ***:
+                                    authorization: <redacted>
+                                    content-length: 0
+                                    host: s3.logiandes.local
+                                    x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+                                    x-amz-date: <redacted>
+                                    *** Response Headers ***:
+                                    accept-ranges: bytes
+                                    content-length: 431
+                                    content-type: application/xml
+                                    date: Sat, 26 Dec 2026 15:08:33 GMT
+                                    server: MinIO
+                                    strict-transport-security: max-age=31536000; includeSubDomains
+                                    vary: Origin, Accept-Encoding
+                                    x-amz-id-2: 8003f96522ddd45693d72f65a41f359f575063337b5aa62640eea8daaf3be338
+                                    x-amz-request-id: 18F4D63E235399F1
+                                    x-content-type-options: nosniff
+                                    x-ratelimit-limit: 962
+                                    x-ratelimit-remaining: 962
+                                    x-xss-protection: 1; mode=block
+                                    *** Response Content ***:
+                                    <?xml version="1.0" encoding="UTF-8"?>
+                                    <Error><Code>AccessDenied</Code><Message>Access Denied.</Message><Key>pg-pedidos/backup/logiandes/20261226-150742F/backup.manifest</Key><BucketName>pg-backups</BucketName><Resource>/pg-backups/pg-pedidos/backup/logiandes/20261226-150742F/backup.manifest</Resource><RequestId>18F4D63E235399F1</RequestId><HostId>8003f96522ddd45693d72f65a41f359f575063337b5aa62640eea8daaf3be338</HostId></Error>
+2026-12-26 15:08:33.611 P00  ERROR: [104]: expire command encountered 1 error(s), check the log file for details
+2026-12-26 15:08:33.611 P00   INFO: expire command end: aborted with exception [104]
+[código de salida: 104]
+$ pgb --repo=2 info
+stanza: logiandes
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (16): 000000070000000000000045/00000007000000000000004E
+
+        full backup: 20261226-150742F
+            timestamp start/stop: 2026-12-26 15:07:42+00 / 2026-12-26 15:07:55+00
+            wal start/stop: 000000070000000000000049 / 00000007000000000000004A
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+
+        full backup: 20261226-150804F
+            timestamp start/stop: 2026-12-26 15:08:04+00 / 2026-12-26 15:08:17+00
+            wal start/stop: 00000007000000000000004B / 00000007000000000000004C
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+
+        full backup: 20261226-150818F
+            timestamp start/stop: 2026-12-26 15:08:18+00 / 2026-12-26 15:08:31+00
+            wal start/stop: 00000007000000000000004D / 00000007000000000000004E
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+[código de salida: 0]
+$ bash -c cd '/c/Users/JT-DEV/Documents/Proyectos/DIPLOMADO/logiandes/storage/../data' && docker compose --profile expira run --rm pg-expira 2>&1 | grep -vE '^ (Container|Network)' 
+2026-12-26 15:08:36.191 P00   INFO: expire command begin 2.60.2: --exec-id=1-75eeaa22 --log-level-console=info --log-level-file=off --repo=2 --repo2-cipher-pass=<redacted> --repo2-cipher-type=aes-256-cbc --repo2-path=/pg-pedidos --repo2-retention-diff=7 --repo2-retention-full=2 --repo2-retention-full-type=count --repo2-s3-bucket=pg-backups --repo2-s3-endpoint=s3.logiandes.local --repo2-s3-key=<redacted> --repo2-s3-key-secret=<redacted> --repo2-s3-region=us-east-1 --repo2-s3-uri-style=path --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo2-storage-port=9000 --repo2-type=s3 --stanza=logiandes
+2026-12-26 15:08:36.277 P00   INFO: repo2: expire full backup 20261226-150742F
+2026-12-26 15:08:36.309 P00   INFO: repo2: remove expired backup 20261226-150742F
+2026-12-26 15:08:43.446 P00   INFO: repo2: 16-1 remove archive, start = 000000070000000000000045, stop = 00000007000000000000004A
+2026-12-26 15:08:43.455 P00   INFO: expire command end: completed successfully (7271ms)
+[código de salida: 0]
+$ pgb --repo=2 info
+stanza: logiandes
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (16): 00000007000000000000004B/00000007000000000000004E
+
+        full backup: 20261226-150804F
+            timestamp start/stop: 2026-12-26 15:08:04+00 / 2026-12-26 15:08:17+00
+            wal start/stop: 00000007000000000000004B / 00000007000000000000004C
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+
+        full backup: 20261226-150818F
+            timestamp start/stop: 2026-12-26 15:08:18+00 / 2026-12-26 15:08:31+00
+            wal start/stop: 00000007000000000000004D / 00000007000000000000004E
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+[código de salida: 0]
+$ clis mc ls -r --versions auditoria/pg-backups/pg-pedidos/backup/ | awk '{print $NF, $(NF-1)}' | sort | uniq -c | sort -rn | head -5; echo; echo 'marcadores de borrado (DEL):'; mc ls -r --versions auditoria/pg-backups/ | grep -c ' DEL '
+      5 logiandes/backup.info.copy PUT
+      5 logiandes/backup.info PUT
+      3 logiandes/20261226-150818F/backup.manifest.copy PUT
+      3 logiandes/20261226-150804F/backup.manifest.copy PUT
+      3 logiandes/20261226-150742F/backup.manifest.copy PUT
+
+marcadores de borrado (DEL):
+1289
+[código de salida: 0]
+$ cli mc rm --version-id 452935d3-19ec-48ba-b25a-b72166c3c245 svc-pgbackrest-expira/pg-backups/pg-pedidos/backup/logiandes/backup.info
+mc: <ERROR> Failed to remove `svc-pgbackrest-expira/pg-backups/pg-pedidos/backup/logiandes/backup.info`. Access Denied.
+[código de salida: 1]
+$ cli mc rm --version-id 452935d3-19ec-48ba-b25a-b72166c3c245 svc-pgbackrest/pg-backups/pg-pedidos/backup/logiandes/backup.info
+mc: <ERROR> Failed to remove `svc-pgbackrest/pg-backups/pg-pedidos/backup/logiandes/backup.info`. Access Denied.
+[código de salida: 1]

@@ -1,0 +1,94 @@
+$ cli mc version info logiandes/pg-backups
+logiandes/pg-backups versioning is enabled
+[código de salida: 0]
+$ cli mc encrypt info logiandes/pg-backups
+Auto encryption 'sse-kms' is enabled with KeyID: clave-respaldos
+[código de salida: 0]
+$ cli mc quota info logiandes/pg-backups
+Bucket `pg-backups` has hard quota of 100 GiB
+[código de salida: 0]
+$ cli mc ilm rule ls logiandes/pg-backups
+┌─────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Expiration for latest version (Expiration)                                                      │
+├────────────────────────────────┬─────────┬────────┬──────┬────────────────┬─────────────────────┤
+│ ID                             │ STATUS  │ PREFIX │ TAGS │ DAYS TO EXPIRE │ EXPIRE DELETEMARKER │
+├────────────────────────────────┼─────────┼────────┼──────┼────────────────┼─────────────────────┤
+│ purga-versiones-no-actuales-7d │ Enabled │ -      │ -    │              0 │ true                │
+└────────────────────────────────┴─────────┴────────┴──────┴────────────────┴─────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────────────────────┐
+│ Expiration for older versions (NoncurrentVersionExpiration)                               │
+├────────────────────────────────┬─────────┬────────┬──────┬────────────────┬───────────────┤
+│ ID                             │ STATUS  │ PREFIX │ TAGS │ DAYS TO EXPIRE │ KEEP VERSIONS │
+├────────────────────────────────┼─────────┼────────┼──────┼────────────────┼───────────────┤
+│ purga-versiones-no-actuales-7d │ Enabled │ -      │ -    │              7 │             0 │
+└────────────────────────────────┴─────────┴────────┴──────┴────────────────┴───────────────┘
+[código de salida: 0]
+$ cli mc version info logiandes/documentos
+logiandes/documentos versioning is enabled
+[código de salida: 0]
+$ cli mc encrypt info logiandes/documentos
+Auto encryption 'sse-kms' is enabled with KeyID: clave-documentos-2
+[código de salida: 0]
+$ cli mc quota info logiandes/documentos
+Bucket `documentos` has hard quota of 250 GiB
+[código de salida: 0]
+$ cli mc ilm rule ls logiandes/documentos
+┌─────────────────────────────────────────────────────────────────────────────────────┐
+│ Expiration for older versions (NoncurrentVersionExpiration)                         │
+├──────────────────────────┬─────────┬────────┬──────┬────────────────┬───────────────┤
+│ ID                       │ STATUS  │ PREFIX │ TAGS │ DAYS TO EXPIRE │ KEEP VERSIONS │
+├──────────────────────────┼─────────┼────────┼──────┼────────────────┼───────────────┤
+│ versiones-anteriores-90d │ Enabled │ -      │ -    │             90 │             0 │
+└──────────────────────────┴─────────┴────────┴──────┴────────────────┴───────────────┘
+[código de salida: 0]
+$ cli mc version info logiandes/evidencias
+logiandes/evidencias versioning is enabled
+[código de salida: 0]
+$ cli mc encrypt info logiandes/evidencias
+Auto encryption 'sse-kms' is enabled with KeyID: clave-evidencias
+[código de salida: 0]
+$ cli mc quota info logiandes/evidencias
+Bucket `evidencias` has hard quota of 600 GiB
+[código de salida: 0]
+$ cli mc ilm rule ls logiandes/evidencias
+┌───────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Expiration for latest version (Expiration)                                                    │
+├──────────────────────────────┬─────────┬────────┬──────┬────────────────┬─────────────────────┤
+│ ID                           │ STATUS  │ PREFIX │ TAGS │ DAYS TO EXPIRE │ EXPIRE DELETEMARKER │
+├──────────────────────────────┼─────────┼────────┼──────┼────────────────┼─────────────────────┤
+│ retencion-evidencias-2-anios │ Enabled │ -      │ -    │            730 │ false               │
+└──────────────────────────────┴─────────┴────────┴──────┴────────────────┴─────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────────────────┐
+│ Expiration for older versions (NoncurrentVersionExpiration)                             │
+├──────────────────────────────┬─────────┬────────┬──────┬────────────────┬───────────────┤
+│ ID                           │ STATUS  │ PREFIX │ TAGS │ DAYS TO EXPIRE │ KEEP VERSIONS │
+├──────────────────────────────┼─────────┼────────┼──────┼────────────────┼───────────────┤
+│ retencion-evidencias-2-anios │ Enabled │ -      │ -    │             30 │             0 │
+└──────────────────────────────┴─────────┴────────┴──────┴────────────────┴───────────────┘
+[código de salida: 0]
+$ cli mc admin user list logiandes
+enabled    auditoria             auditoria-lectura   
+enabled    svc-documentos        documentos-servicio 
+enabled    svc-evidencias        evidencias-servicio 
+enabled    svc-pgbackrest        pgbackrest-respaldo 
+enabled    svc-pgbackrest-ex...  pgbackrest-expira...
+[código de salida: 0]
+$ cli mc admin policy entities logiandes
+Query time: 2026-12-26T15:11:12Z
+Policy -> Entity Mappings:
+  Policy: auditoria-lectura
+    User Mappings:
+      auditoria
+  Policy: documentos-servicio
+    User Mappings:
+      svc-documentos
+  Policy: evidencias-servicio
+    User Mappings:
+      svc-evidencias
+  Policy: pgbackrest-expiracion
+    User Mappings:
+      svc-pgbackrest-expira
+  Policy: pgbackrest-respaldo
+    User Mappings:
+      svc-pgbackrest
+[código de salida: 0]

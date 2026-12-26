@@ -1,0 +1,9 @@
+$ cli mc admin config get logiandes storage_class
+# MINIO_STORAGE_CLASS_STANDARD=EC:2
+# MINIO_STORAGE_CLASS_RRS=EC:1
+storage_class standard= rrs=EC:1 optimize=availability 
+[código de salida: 0]
+$ docker exec minio1 sh -c env | grep ^MINIO_STORAGE_CLASS
+MINIO_STORAGE_CLASS_STANDARD=EC:2
+MINIO_STORAGE_CLASS_RRS=EC:1
+[código de salida: 0]

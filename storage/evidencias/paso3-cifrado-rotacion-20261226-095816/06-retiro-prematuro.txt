@@ -1,0 +1,36 @@
+total 32
+drwxr-xr-x 1 root root  4096 Dec 26 14:58 .
+drwxrwxrwx 1 root root  4096 Dec 26 14:57 ..
+-rw------- 1 root root 29989 Dec 26 14:58 vault-antes-de-retiro.snap
+Success! Revoked token (if it existed)
+$ cli mc admin kms key list logiandes
+┌───────────────────────────┐
+│ KMS Keys                  │
+├─────┬─────────────────────┤
+│ S N │ NAME                │
+├─────┼─────────────────────┤
+│   1 │ clave-documentos    │
+│   2 │ clave-documentos-2  │
+│   3 │ clave-evidencias    │
+│   4 │ clave-minio-sistema │
+│   5 │ clave-respaldos     │
+└─────┴─────────────────────┘
+[código de salida: 0]
+$ cli kes key rm clave-documentos
+[código de salida: 0]
+$ cli kes key ls
+Key
+clave-documentos-2
+clave-evidencias
+clave-minio-sistema
+clave-respaldos
+[código de salida: 0]
+$ clis mc cat logiandes/documentos/2026/12/guia-0001.pdf | sha256sum | cut -c1-64
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109
+[código de salida: 0]
+$ clis mc cat logiandes/documentos/2026/12/guia-0002.pdf | sha256sum | cut -c1-64
+4965c203c16c6f944947bcafa7c6d0b65d216c433292fe0499e943efc8c1626d
+[código de salida: 0]
+$ cli mc cat --version-id aabf6bdd-2600-43da-9dc8-eaa566096bc4 logiandes/documentos/2026/12/guia-0001.pdf
+mc: <ERROR> Unable to read from `logiandes/documentos/2026/12/guia-0001.pdf`. key with given key ID does not exist.
+[código de salida: 1]

@@ -1,0 +1,6 @@
+$ clis curl -sS -m 5 -o /dev/null -w 'HTTP %{http_code}\n' http://minio1.almacen.logiandes.local:9000/minio/health/live; true
+HTTP 400
+[código de salida: 0]
+$ clis curl -sS -m 5 -o /dev/null -w 'HTTPS %{http_code}\n' https://minio1.almacen.logiandes.local:9000/minio/health/live
+HTTPS 200
+[código de salida: 0]

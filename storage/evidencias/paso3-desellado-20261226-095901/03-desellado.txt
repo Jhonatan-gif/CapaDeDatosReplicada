@@ -1,0 +1,9 @@
+$ bash scripts/vault-desellar.sh 2 4 5
+[1;34m[09:59:53][0m Fragmento del custodio 2
+{"sellado":true,"progreso":1,"umbral":3}
+[1;34m[09:59:55][0m Fragmento del custodio 4
+{"sellado":true,"progreso":2,"umbral":3}
+[1;34m[09:59:56][0m Fragmento del custodio 5
+{"sellado":false,"progreso":0,"umbral":3}
+[1;34m[09:59:57][0m Vault DESELLADO
+[código de salida: 0]

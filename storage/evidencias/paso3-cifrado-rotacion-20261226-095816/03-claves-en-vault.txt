@@ -1,0 +1,53 @@
+$ cli kes key ls
+Key
+clave-documentos
+clave-evidencias
+clave-minio-sistema
+clave-respaldos
+[código de salida: 0]
+$ vault_admin list kv/logiandes
+Keys
+----
+clave-documentos
+clave-evidencias
+clave-minio-sistema
+clave-respaldos
+[código de salida: 0]
+$ clis VAULT_TOKEN="$(cat /secretos/vault/token-raiz)" vault read -format=json kv/logiandes/clave-documentos | jq -r ".data | to_entries[] | \"\(.key) = \(.value|tostring|.[0:40])... (\(.value|tostring|length) caracteres)\""
+clave-documentos = vault:v1:VSBobKKl4NlSpo2Bl2bRGW+JmQ/5qdm... (325 caracteres)
+[código de salida: 0]
+$ vault_admin read -format=json transit/keys/kes-envoltura
+{
+  "request_id": "a866d1c5-3e5d-7756-4781-6de275fcfcd6",
+  "lease_id": "",
+  "lease_duration": 0,
+  "renewable": false,
+  "data": {
+    "allow_plaintext_backup": false,
+    "auto_rotate_period": 0,
+    "deletion_allowed": false,
+    "derived": false,
+    "exportable": false,
+    "imported_key": false,
+    "keys": {
+      "1": 1798296407
+    },
+    "latest_version": 1,
+    "min_available_version": 0,
+    "min_decryption_version": 1,
+    "min_encryption_version": 0,
+    "name": "kes-envoltura",
+    "supports_decryption": true,
+    "supports_derivation": true,
+    "supports_encryption": true,
+    "supports_signing": false,
+    "type": "aes256-gcm96"
+  },
+  "warnings": null,
+  "mount_type": "transit"
+}
+[código de salida: 0]
+$ docker exec vault sh -c grep -c 'kv/logiandes' /vault/logs/auditoria.log; tail -n 1 /vault/logs/auditoria.log | head -c 600; echo
+108
+{"auth":{"accessor":"hmac-sha256:162b49b48e7d12ecd0921e235972464e6d10c24f981be42ce583e839261b58c3","client_token":"hmac-sha256:089eacf30033326f6d8b855f9742862d2d314ba3bcb99349522f4538c5932f9d","display_name":"root","policies":["root"],"policy_results":{"allowed":true,"granting_policies":[{"type":""},{"name":"root","namespace_id":"root","type":"acl"}]},"token_policies":["root"],"token_issue_time":"2026-12-26T14:46:20Z","token_type":"service"},"request":{"client_id":"0DHqvq2D77kL2/JTPSZkTMJbkFVmUu0TzMi0jiXcFy8=","client_token":"hmac-sha256:089eacf30033326f6d8b855f9742862d2d314ba3bcb99349522f4538
+[código de salida: 0]

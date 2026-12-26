@@ -1,0 +1,36 @@
+$ cli vault status
+Key                Value
+---                -----
+Seal Type          shamir
+Initialized        true
+Sealed             true
+Total Shares       5
+Threshold          3
+Unseal Progress    0/3
+Unseal Nonce       n/a
+Version            1.18.5
+Build Date         2025-02-24T09:40:28Z
+Storage Type       raft
+HA Enabled         true
+[código de salida: 2]
+$ docker ps --filter name=^/kes$ --format {{.Names}} {{.Status}}
+[código de salida: 0]
+$ bash -c docker logs --since 30s kes 2>&1 | tail -5
+
+URL: PUT https://vault.claves.logiandes.local:8200/v1/auth/approle/login
+Code: 503. Errors:
+
+* Vault is sealed
+[código de salida: 0]
+$ cli mc admin kms key status logiandes clave-evidencias
+Key: clave-evidencias
+   - Encryption ✗ (failed to generate data key with KMS key: kes: connection error: Post "https://kes.almacen.logiandes.local:7373/v1/key/generate/clave-evidencias": dial tcp: lookup kes.almacen.logiandes.local on 127.0.0.11:53: no such host)
+   - Decryption ?
+[código de salida: 0]
+$ cli timeout 30 mc cp -q /tmp/foto.jpg svc-evidencias/evidencias/2026/12/foto-0002.jpg
+`/tmp/foto.jpg` -> `svc-evidencias/evidencias/2026/12/foto-0002.jpg`
+mc: <ERROR> Failed to copy `/tmp/foto.jpg`. failed to generate data key with KMS key
+[código de salida: 1]
+$ cli timeout 30 mc cat svc-evidencias/evidencias/2026/12/foto-0001.jpg
+mc: <ERROR> Unable to read from `svc-evidencias/evidencias/2026/12/foto-0001.jpg`. failed to decrypt ciphertext with KMS key.
+[código de salida: 1]

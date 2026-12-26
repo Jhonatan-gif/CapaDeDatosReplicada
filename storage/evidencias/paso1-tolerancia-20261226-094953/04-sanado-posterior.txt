@@ -1,0 +1,8 @@
+$ mc admin heal -r logiandes/lab-tolerancia  (30 s después del reinicio)
+{"tipo":"object","objeto":"lab-tolerancia/base.bin","antes":"green","despues":"green","unidades_online":4,"sanados":null}
+{"tipo":"object","objeto":"lab-tolerancia/escrito-con-3-nodos.bin","antes":"green","despues":"green","unidades_online":4,"sanados":null}
+{"tipo":"summary","objeto":null,"antes":null,"despues":null,"unidades_online":null,"sanados":0}
+minio1: base.bin escrito-con-3-nodos.bin 
+minio2: base.bin escrito-con-3-nodos.bin 
+minio3: base.bin escrito-con-3-nodos.bin 
+minio4: base.bin escrito-con-3-nodos.bin 

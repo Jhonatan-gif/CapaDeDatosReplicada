@@ -1,0 +1,29 @@
+$ cli mc rm svc-pgbackrest/pg-backups/lab-acceso/semilla.txt
+mc: <ERROR> Failed to remove `svc-pgbackrest/pg-backups/lab-acceso/semilla.txt`. Access Denied.
+[código de salida: 1]
+$ cli mc cat svc-documentos/evidencias/lab-acceso/semilla.txt
+mc: <ERROR> Unable to read from `svc-documentos/evidencias/lab-acceso/semilla.txt`. Insufficient permissions to access this path `https://s3.logiandes.local:9000/evidencias/lab-acceso/semilla.txt`.
+[código de salida: 1]
+$ cli mc cp -q /tmp/prueba.txt auditoria/documentos/lab-acceso/intruso.txt
+`/tmp/prueba.txt` -> `auditoria/documentos/lab-acceso/intruso.txt`
+mc: <ERROR> Failed to copy `/tmp/prueba.txt`. Insufficient permissions to access this path `https://s3.logiandes.local:9000/documentos/lab-acceso/intruso.txt`
+[código de salida: 1]
+$ cli mc admin info svc-documentos
+mc: <ERROR> Unable to get service info. Access Denied.
+[código de salida: 1]
+$ cli mc admin user list svc-pgbackrest
+mc: <ERROR> Unable to list user. Access Denied.
+[código de salida: 1]
+$ cli mc ls auditoria
+[2026-12-26 14:48:30 UTC]     0B documentos/
+[2026-12-26 14:48:33 UTC]     0B evidencias/
+[2026-12-26 14:56:49 UTC]     0B lab-sin-cifrar/
+[2026-12-26 14:49:54 UTC]     0B lab-tolerancia/
+[2026-12-26 14:48:27 UTC]     0B pg-backups/
+[código de salida: 0]
+$ cli mc version info auditoria/documentos
+auditoria/documentos versioning is enabled
+[código de salida: 0]
+$ cli mc encrypt info auditoria/documentos
+Auto encryption 'sse-kms' is enabled with KeyID: clave-documentos-2
+[código de salida: 0]

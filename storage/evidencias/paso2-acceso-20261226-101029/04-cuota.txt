@@ -1,0 +1,9 @@
+$ cli mc quota info logiandes/lab-cuota
+Bucket `lab-cuota` has hard quota of 1.0 MiB
+[código de salida: 0]
+t+1s archivo-1 (600 KiB): ACEPTADO
+t+16s archivo-2 (600 KiB): ACEPTADO
+t+32s archivo-3 (600 KiB): RECHAZADO -> ERROR> Failed to copy `/tmp/600k.bin`. Bucket quota exceeded
+$ cli mc du logiandes/lab-cuota
+1.2MiB	2 objects	lab-cuota
+[código de salida: 0]

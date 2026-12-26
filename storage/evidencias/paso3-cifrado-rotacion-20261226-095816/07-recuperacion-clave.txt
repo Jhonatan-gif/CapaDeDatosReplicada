@@ -1,0 +1,39 @@
+$ vault_admin operator raft snapshot restore /secretos/respaldos-vault/vault-antes-de-retiro.snap
+[código de salida: 0]
+$ cli vault status -format=json
+{
+  "type": "shamir",
+  "initialized": true,
+  "sealed": false,
+  "t": 3,
+  "n": 5,
+  "progress": 0,
+  "nonce": "",
+  "version": "1.18.5",
+  "build_date": "2025-02-24T09:40:28Z",
+  "migration": false,
+  "cluster_name": "vault-cluster-78536145",
+  "cluster_id": "ac9938de-c7c3-ebca-4592-3d4456a871b5",
+  "recovery_seal": false,
+  "storage_type": "raft",
+  "ha_enabled": true,
+  "is_self": true,
+  "active_time": "2026-12-26T14:46:44.234153381Z",
+  "leader_address": "https://vault.claves.logiandes.local:8200",
+  "leader_cluster_address": "https://vault.claves.logiandes.local:8201",
+  "raft_committed_index": 107,
+  "raft_applied_index": 107
+}
+[código de salida: 0]
+$ cli kes key ls
+Key
+clave-documentos
+clave-documentos-2
+clave-evidencias
+clave-minio-sistema
+clave-respaldos
+[código de salida: 0]
+$ clis mc cat --version-id aabf6bdd-2600-43da-9dc8-eaa566096bc4 logiandes/documentos/2026/12/guia-0001.pdf | sha256sum | cut -c1-64; grep guia-0001 /tmp/guias.sha | cut -c1-64
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109
+24c1a97e39e90e813be9b940e5c0a327e1fd777c91730d86b05018c0d000a109
+[código de salida: 0]

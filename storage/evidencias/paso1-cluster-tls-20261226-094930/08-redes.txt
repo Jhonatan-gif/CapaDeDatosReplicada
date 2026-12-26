@@ -1,0 +1,9 @@
+$ bash -c for c in minio1 minio2 minio3 minio4 kes vault almacen-cli; do printf '%-12s ' $c; docker inspect $c --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}={{$v.IPAddress}} {{end}}'; done
+minio1       logiandes_red_almacen=10.0.22.11 logiandes_red_app=10.0.11.41 logiandes_red_datos=10.0.21.41 logiandes_red_restauracion=10.0.29.41 
+minio2       logiandes_red_almacen=10.0.22.12 logiandes_red_app=10.0.11.42 logiandes_red_datos=10.0.21.42 logiandes_red_restauracion=10.0.29.42 
+minio3       logiandes_red_almacen=10.0.22.13 logiandes_red_app=10.0.11.43 logiandes_red_datos=10.0.21.43 logiandes_red_restauracion=10.0.29.43 
+minio4       logiandes_red_almacen=10.0.22.14 logiandes_red_app=10.0.11.44 logiandes_red_datos=10.0.21.44 logiandes_red_restauracion=10.0.29.44 
+kes          logiandes_red_almacen=10.0.22.20 logiandes_red_claves=10.0.23.20 
+vault        logiandes_red_claves=10.0.23.30 
+almacen-cli  logiandes_red_almacen=10.0.22.50 logiandes_red_app=10.0.11.50 logiandes_red_claves=10.0.23.50 
+[código de salida: 0]

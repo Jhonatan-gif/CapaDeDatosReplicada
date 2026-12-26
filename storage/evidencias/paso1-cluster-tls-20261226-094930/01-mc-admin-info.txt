@@ -1,0 +1,37 @@
+$ cli mc admin info logiandes
+●  minio1.almacen.logiandes.local:9000
+   Uptime: 1 minute 
+   Version: 2025-04-22T22:12:26Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio2.almacen.logiandes.local:9000
+   Uptime: 1 minute 
+   Version: 2025-04-22T22:12:26Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio3.almacen.logiandes.local:9000
+   Uptime: 1 minute 
+   Version: 2025-04-22T22:12:26Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio4.almacen.logiandes.local:9000
+   Uptime: 1 minute 
+   Version: 2025-04-22T22:12:26Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+┌──────┬───────────────────────┬─────────────────────┬──────────────┐
+│ Pool │ Drives Usage          │ Erasure stripe size │ Erasure sets │
+│ 1st  │ 3.1% (total: 1.9 TiB) │ 4                   │ 1            │
+└──────┴───────────────────────┴─────────────────────┴──────────────┘
+
+0 B Used, 3 Buckets, 0 Objects
+4 drives online, 0 drives offline, EC:2
+[código de salida: 0]

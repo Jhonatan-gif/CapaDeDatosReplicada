@@ -1,0 +1,32 @@
+$ clis echo | openssl s_client -connect minio1.almacen.logiandes.local:9000 -servername minio1.almacen.logiandes.local -CAfile /tls/ca.crt 2>/dev/null | grep -E 'subject=|issuer=|Protocol|Cipher is|Verify return code'
+subject=O=LogiAndes, CN=minio1.almacen.logiandes.local
+issuer=O=LogiAndes, OU=Laboratorio, CN=LogiAndes Lab Almacenamiento CA
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Verify return code: 0 (ok)
+    Protocol  : TLSv1.3
+    Verify return code: 0 (ok)
+[código de salida: 0]
+$ clis echo | openssl s_client -connect minio2.almacen.logiandes.local:9000 -servername minio2.almacen.logiandes.local -CAfile /tls/ca.crt 2>/dev/null | grep -E 'subject=|issuer=|Protocol|Cipher is|Verify return code'
+subject=O=LogiAndes, CN=minio2.almacen.logiandes.local
+issuer=O=LogiAndes, OU=Laboratorio, CN=LogiAndes Lab Almacenamiento CA
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Verify return code: 0 (ok)
+    Protocol  : TLSv1.3
+    Verify return code: 0 (ok)
+[código de salida: 0]
+$ clis echo | openssl s_client -connect minio3.almacen.logiandes.local:9000 -servername minio3.almacen.logiandes.local -CAfile /tls/ca.crt 2>/dev/null | grep -E 'subject=|issuer=|Protocol|Cipher is|Verify return code'
+subject=O=LogiAndes, CN=minio3.almacen.logiandes.local
+issuer=O=LogiAndes, OU=Laboratorio, CN=LogiAndes Lab Almacenamiento CA
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Verify return code: 0 (ok)
+    Protocol  : TLSv1.3
+    Verify return code: 0 (ok)
+[código de salida: 0]
+$ clis echo | openssl s_client -connect minio4.almacen.logiandes.local:9000 -servername minio4.almacen.logiandes.local -CAfile /tls/ca.crt 2>/dev/null | grep -E 'subject=|issuer=|Protocol|Cipher is|Verify return code'
+subject=O=LogiAndes, CN=minio4.almacen.logiandes.local
+issuer=O=LogiAndes, OU=Laboratorio, CN=LogiAndes Lab Almacenamiento CA
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Verify return code: 0 (ok)
+    Protocol  : TLSv1.3
+    Verify return code: 0 (ok)
+[código de salida: 0]

@@ -1,0 +1,24 @@
+$ docker exec pg-restore getent hosts s3.logiandes.local
+10.0.29.44      s3.logiandes.local
+10.0.29.42      s3.logiandes.local
+10.0.29.43      s3.logiandes.local
+10.0.29.41      s3.logiandes.local
+[código de salida: 0]
+$ docker exec -u postgres pg-restore pgbackrest --stanza=logiandes --repo=2 --archive-mode=off --log-level-console=info restore
+2026-12-26 15:08:56.531 P00   INFO: restore command begin 2.60.2: --archive-mode=off --exec-id=34-79c5a5d0 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --process-max=2 --repo=2 --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --spool-path=/var/spool/pgbackrest --stanza=logiandes
+2026-12-26 15:08:56.574 P00   INFO: repo2: restore backup set 20261226-150818F, recovery will start at 2026-12-26 15:08:18
+2026-12-26 15:09:02.822 P00   INFO: write updated /var/lib/postgresql/data/pgdata/postgresql.auto.conf
+2026-12-26 15:09:02.844 P00   INFO: restore global/pg_control (performed last to ensure aborted restores cannot be started)
+2026-12-26 15:09:02.848 P00   INFO: restore size = 39.6MB, file total = 1281
+2026-12-26 15:09:02.848 P00   INFO: restore command end: completed successfully (6325ms)
+[código de salida: 0]
+$ docker exec -u postgres pg-restore psql -X -d logiandes -c SELECT estado, count(*), sum(total) FROM pedidos GROUP BY estado ORDER BY estado
+  estado   | count |    sum     
+-----------+-------+------------
+ cancelado | 25000 | 6248582.66
+ entregado | 25000 | 6268117.44
+ enviado   | 25000 | 6236520.23
+ pendiente | 25000 | 6273913.74
+(4 rows)
+
+[código de salida: 0]

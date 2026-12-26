@@ -1,0 +1,20 @@
+$ cli mc cp -q /tmp/foto.jpg svc-evidencias/evidencias/2026/12/foto-0001.jpg
+`/tmp/foto.jpg` -> `svc-evidencias/evidencias/2026/12/foto-0001.jpg`
+┌───────┬─────────────┬──────────┬─────────┐
+│ Total │ Transferred │ Duration │ Speed   │
+│ 34 B  │ 34 B        │ 00m00s   │ 570 B/s │
+└───────┴─────────────┴──────────┴─────────┘
+[código de salida: 0]
+$ cli mc stat svc-evidencias/evidencias/2026/12/foto-0001.jpg
+Name      : foto-0001.jpg
+Date      : 2026-12-26 14:59:02 UTC 
+Size      : 34 B   
+ETag      : 911449d35dd22fbd210c859aa1d767b3 
+VersionID : 391de894-8771-4ec2-bd2d-3948f523af09 
+Type      : file 
+Expiration: 2028-12-26 00:00:00 UTC (lifecycle-rule-id: retencion-evidencias-2-anios) 
+Encryption: SSE-KMS (arn:aws:kms:clave-evidencias)
+Metadata  :
+  Content-Type: image/jpeg 
+
+[código de salida: 0]

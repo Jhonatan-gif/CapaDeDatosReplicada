@@ -1,0 +1,17 @@
+$ bash -c docker exec almacen-cli mc admin info logiandes --json | docker exec -i almacen-cli jq -r '.info.servers[] | "\(.endpoint) \(.state)"'
+minio1.almacen.logiandes.local:9000 online
+minio3.almacen.logiandes.local:9000 online
+minio4.almacen.logiandes.local:9000 offline
+minio2.almacen.logiandes.local:9000 online
+[código de salida: 0]
+$ clis mc cat logiandes/lab-tolerancia/base.bin | sha256sum | cut -c1-64 | diff -q - /tmp/base.sha && echo 'LECTURA OK: sha256 coincide'
+LECTURA OK: sha256 coincide
+[código de salida: 0]
+$ clis head -c 1048576 /dev/urandom > /tmp/escrito-con-3-nodos.bin && timeout 60 mc cp --quiet /tmp/escrito-con-3-nodos.bin logiandes/lab-tolerancia/escrito-con-3-nodos.bin && echo 'ESCRITURA OK' || echo 'ESCRITURA RECHAZADA'
+`/tmp/escrito-con-3-nodos.bin` -> `logiandes/lab-tolerancia/escrito-con-3-nodos.bin`
+┌──────────┬─────────────┬──────────┬──────────────┐
+│ Total    │ Transferred │ Duration │ Speed        │
+│ 1.00 MiB │ 1.00 MiB    │ 00m09s   │ 107.75 KiB/s │
+└──────────┴─────────────┴──────────┴──────────────┘
+ESCRITURA OK
+[código de salida: 0]

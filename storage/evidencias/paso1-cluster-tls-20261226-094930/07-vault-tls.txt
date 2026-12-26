@@ -1,0 +1,27 @@
+$ clis echo | openssl s_client -connect vault.claves.logiandes.local:8200 -CAfile /tls/ca.crt 2>/dev/null | grep -E 'subject=|Protocol|Verify return code'
+subject=O=LogiAndes, CN=vault.claves.logiandes.local
+Verify return code: 0 (ok)
+[código de salida: 0]
+$ docker exec minio1 sh -c curl -sS -m 4 -k https://vault.claves.logiandes.local:8200/v1/sys/health 2>&1 | head -1; true
+curl: (6) Could not resolve host: vault.claves.logiandes.local
+[código de salida: 0]
+$ cli vault status
+Key                     Value
+---                     -----
+Seal Type               shamir
+Initialized             true
+Sealed                  false
+Total Shares            5
+Threshold               3
+Version                 1.18.5
+Build Date              2025-02-24T09:40:28Z
+Storage Type            raft
+Cluster Name            vault-cluster-78536145
+Cluster ID              ac9938de-c7c3-ebca-4592-3d4456a871b5
+HA Enabled              true
+HA Cluster              https://vault.claves.logiandes.local:8201
+HA Mode                 active
+Active Since            2026-12-26T14:46:44.234153381Z
+Raft Committed Index    64
+Raft Applied Index      64
+[código de salida: 0]

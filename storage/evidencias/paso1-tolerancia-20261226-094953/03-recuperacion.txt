@@ -1,0 +1,57 @@
+$ cli mc admin info logiandes
+●  minio1.almacen.logiandes.local:9000
+   Uptime: 4 minutes 
+   Version: 2025-04-22T22:12:26Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio2.almacen.logiandes.local:9000
+   Uptime: 4 minutes 
+   Version: 2025-04-22T22:12:26Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio3.almacen.logiandes.local:9000
+   Uptime: 11 seconds 
+   Version: 2025-04-22T22:12:26Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+●  minio4.almacen.logiandes.local:9000
+   Uptime: 11 seconds 
+   Version: 2025-04-22T22:12:26Z
+   Network: 4/4 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+
+┌──────┬───────────────────────┬─────────────────────┬──────────────┐
+│ Pool │ Drives Usage          │ Erasure stripe size │ Erasure sets │
+│ 1st  │ 3.1% (total: 1.9 TiB) │ 4                   │ 1            │
+└──────┴───────────────────────┴─────────────────────┴──────────────┘
+
+4.0 MiB Used, 4 Buckets, 2 Objects
+4 drives online, 0 drives offline, EC:2
+[código de salida: 0]
+$ cli mc admin heal -r --json logiandes/lab-tolerancia
+{"status":"success","type":"bucket","name":"lab-tolerancia/","before":{"color":"green","offline":0,"online":4,"missing":0,"corrupted":0,"drives":[{"uuid":"","endpoint":"https://minio1.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio2.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio3.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio4.almacen.logiandes.local:9000/data","state":"ok"}]},"after":{"color":"green","offline":0,"online":4,"missing":0,"corrupted":0,"drives":[{"uuid":"","endpoint":"https://minio1.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio2.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio3.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio4.almacen.logiandes.local:9000/data","state":"ok"}]},"size":0}
+{"status":"success","type":"object","name":"lab-tolerancia/base.bin","before":{"color":"yellow","offline":1,"online":3,"missing":0,"corrupted":0,"drives":[{"uuid":"","endpoint":"https://minio1.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio2.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio3.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio4.almacen.logiandes.local:9000/data","state":"offline"}]},"after":{"color":"yellow","offline":1,"online":3,"missing":0,"corrupted":0,"drives":[{"uuid":"","endpoint":"https://minio1.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio2.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio3.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio4.almacen.logiandes.local:9000/data","state":"offline"}]},"size":3145728}
+{"status":"success","type":"object","name":"lab-tolerancia/escrito-con-3-nodos.bin","before":{"color":"yellow","offline":1,"online":3,"missing":0,"corrupted":0,"drives":[{"uuid":"","endpoint":"https://minio1.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio2.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio3.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio4.almacen.logiandes.local:9000/data","state":"offline"}]},"after":{"color":"yellow","offline":1,"online":3,"missing":0,"corrupted":0,"drives":[{"uuid":"","endpoint":"https://minio1.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio2.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio3.almacen.logiandes.local:9000/data","state":"ok"},{"uuid":"","endpoint":"https://minio4.almacen.logiandes.local:9000/data","state":"offline"}]},"size":1048576}
+{"status":"success","type":"summary","objects_scanned":2,"objects_healed":0,"items_scanned":3,"items_healed":0,"size":4194304,"duration":1}
+[código de salida: 0]
+$ cli mc ls --versions logiandes/lab-tolerancia
+[2026-12-26 14:49:55 UTC] 3.0MiB STANDARD null v1 PUT base.bin
+[2026-12-26 14:50:53 UTC] 1.0MiB STANDARD null v1 PUT escrito-con-3-nodos.bin
+[código de salida: 0]
+$ docker exec minio4 ls -la /data/lab-tolerancia/escrito-con-3-nodos.bin/
+total 16
+drwxr-xr-x 3 root root 4096 Dec 26 14:52 .
+drwxr-xr-x 4 root root 4096 Dec 26 14:52 ..
+drwxr-xr-x 2 root root 4096 Dec 26 14:51 f7b4dbac-3c0f-4ce1-9d27-0b630de54ce7
+-rw-r--r-- 1 root root  368 Dec 26 14:52 xl.meta
+[código de salida: 0]
+$ clis mc cat logiandes/lab-tolerancia/base.bin | sha256sum | cut -c1-64 | diff -q - /tmp/base.sha && echo 'LECTURA OK tras recuperar'
+LECTURA OK tras recuperar
+[código de salida: 0]

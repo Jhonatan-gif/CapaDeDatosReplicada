@@ -1,0 +1,11 @@
+$ pgb --repo=2 --verbose verify
+2026-12-26 15:04:17.250 P00   INFO: verify command begin 2.60.2: --exec-id=324-68881da5 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --process-max=2 --repo=2 --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --stanza=logiandes --verbose
+2026-12-26 15:04:17.281 P00   WARN: backup '20261226-150400F' found in the repository but not in backup.info
+2026-12-26 15:04:23.128 P00   INFO: stanza: logiandes
+                                    status: ok
+                                      archiveId: 16-1, total WAL checked: 5, total valid WAL: 5
+                                        missing: 0, checksum invalid: 0, size invalid: 0, other: 0
+                                      backup: 20261226-150400F, status: valid, total files checked: 1280, total valid files: 1280
+                                        missing: 0, checksum invalid: 0, size invalid: 0, other: 0
+2026-12-26 15:04:23.128 P00   INFO: verify command end: completed successfully (5883ms)
+[código de salida: 0]

@@ -1,0 +1,58 @@
+$ docker exec -u postgres pg1 grep -E ^repo2- /etc/pgbackrest/pgbackrest.conf
+repo2-type=s3
+repo2-s3-endpoint=s3.logiandes.local
+repo2-storage-port=9000
+repo2-s3-bucket=pg-backups
+repo2-s3-region=us-east-1
+repo2-s3-uri-style=path
+repo2-storage-ca-file=/etc/ssl/almacen/ca.crt
+repo2-path=/pg-pedidos
+repo2-cipher-type=aes-256-cbc
+repo2-retention-full-type=count
+repo2-retention-full=2
+repo2-retention-diff=7
+[código de salida: 0]
+$ pgb stanza-create
+2026-12-26 15:07:40.737 P00   INFO: stanza-create command begin 2.60.2: --exec-id=691-24198c61 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --pg1-port=5432 --pg1-socket-path=/var/run/postgresql --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --stanza=logiandes
+2026-12-26 15:07:40.748 P00   INFO: stanza-create for stanza 'logiandes' on repo1
+2026-12-26 15:07:40.764 P00   INFO: stanza 'logiandes' already exists on repo1 and is valid
+2026-12-26 15:07:40.764 P00   INFO: stanza-create for stanza 'logiandes' on repo2
+2026-12-26 15:07:40.811 P00   INFO: stanza 'logiandes' already exists on repo2 and is valid
+2026-12-26 15:07:40.811 P00   INFO: stanza-create command end: completed successfully (78ms)
+[código de salida: 0]
+$ pgb check
+2026-12-26 15:07:41.153 P00   INFO: check command begin 2.60.2: --exec-id=698-ea88e8e8 --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --pg1-port=5432 --pg1-socket-path=/var/run/postgresql --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --stanza=logiandes
+2026-12-26 15:07:41.179 P00   INFO: check repo1 configuration (primary)
+2026-12-26 15:07:41.194 P00   INFO: check repo2 configuration (primary)
+2026-12-26 15:07:41.370 P00   INFO: check repo1 archive for WAL (primary)
+2026-12-26 15:07:42.496 P00   INFO: WAL segment 000000070000000000000048 successfully archived to '/pg-pedidos/archive/logiandes/16-1/0000000700000000/000000070000000000000048-1ae99bd4ff6b74db35dcb720256182207390a356.zst' on repo1
+2026-12-26 15:07:42.496 P00   INFO: check repo2 archive for WAL (primary)
+2026-12-26 15:07:42.503 P00   INFO: WAL segment 000000070000000000000048 successfully archived to '/pg-pedidos/archive/logiandes/16-1/0000000700000000/000000070000000000000048-1ae99bd4ff6b74db35dcb720256182207390a356.zst' on repo2
+2026-12-26 15:07:42.503 P00   INFO: check command end: completed successfully (1354ms)
+[código de salida: 0]
+$ pgb --repo=2 --type=full --no-expire-auto backup
+2026-12-26 15:07:42.874 P00   INFO: backup command begin 2.60.2: --compress-level=3 --compress-type=zst --exec-id=717-ee19c43a --no-expire-auto --log-level-console=info --log-level-file=detail --log-path=/var/log/pgbackrest --pg1-path=/var/lib/postgresql/data/pgdata --pg1-port=5432 --pg1-socket-path=/var/run/postgresql --process-max=2 --repo=2 --repo1-cipher-pass=<redacted> --repo2-cipher-pass=<redacted> --repo1-cipher-type=aes-256-cbc --repo2-cipher-type=aes-256-cbc --repo1-path=/pg-pedidos --repo2-path=/pg-pedidos --repo1-retention-diff=7 --repo2-retention-diff=7 --repo1-retention-full=2 --repo2-retention-full=2 --repo1-retention-full-type=count --repo2-retention-full-type=count --repo1-s3-bucket=logiandes-pgbackrest --repo2-s3-bucket=pg-backups --repo1-s3-endpoint=minio --repo2-s3-endpoint=s3.logiandes.local --repo1-s3-key=<redacted> --repo2-s3-key=<redacted> --repo1-s3-key-secret=<redacted> --repo2-s3-key-secret=<redacted> --repo1-s3-region=us-east-1 --repo2-s3-region=us-east-1 --repo1-s3-uri-style=path --repo2-s3-uri-style=path --repo1-storage-ca-file=/etc/ssl/pg/ca.crt --repo2-storage-ca-file=/etc/ssl/almacen/ca.crt --repo1-storage-port=9000 --repo2-storage-port=9000 --repo1-type=s3 --repo2-type=s3 --stanza=logiandes --start-fast --type=full
+2026-12-26 15:07:42.917 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-12-26 15:07:43.155 P00   INFO: backup start archive = 000000070000000000000049, lsn = 0/49000028
+2026-12-26 15:07:43.156 P00   INFO: check archive for segment 000000070000000000000049
+2026-12-26 15:07:55.351 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-12-26 15:07:55.533 P00   INFO: backup stop archive = 00000007000000000000004A, lsn = 0/4A000088
+2026-12-26 15:07:55.552 P00   INFO: check archive for segment(s) 000000070000000000000049:00000007000000000000004A
+2026-12-26 15:07:55.930 P00   INFO: new backup label = 20261226-150742F
+2026-12-26 15:07:56.094 P00   INFO: full backup size = 39.6MB, file total = 1280
+2026-12-26 15:07:56.094 P00   INFO: backup command end: completed successfully (13224ms)
+[código de salida: 0]
+$ pgb --repo=2 info
+stanza: logiandes
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (16): 000000070000000000000045/00000007000000000000004A
+
+        full backup: 20261226-150742F
+            timestamp start/stop: 2026-12-26 15:07:42+00 / 2026-12-26 15:07:55+00
+            wal start/stop: 000000070000000000000049 / 00000007000000000000004A
+            database size: 39.6MB, database backup size: 39.6MB
+            repo2: backup set size: 5.2MB, backup size: 5.2MB
+[código de salida: 0]

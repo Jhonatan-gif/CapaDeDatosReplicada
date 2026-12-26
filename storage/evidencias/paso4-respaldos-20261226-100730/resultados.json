@@ -1,0 +1,8 @@
+{
+  "lider": "pg1",
+  "huella_origen": "100000 | 5ebcb97e430d7900a64c6e3316f2b2cb",
+  "huella_restaurada_desde_repo2": "100000 | 5ebcb97e430d7900a64c6e3316f2b2cb",
+  "datos_coinciden": true,
+  "duracion_respaldo_completo_s": 13.6,
+  "duracion_restauracion_hasta_promocion_s": 10.7
+}
