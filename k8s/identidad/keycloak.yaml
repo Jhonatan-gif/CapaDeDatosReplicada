@@ -1,0 +1,72 @@
+# Keycloak 26.4 (OIDC) con base de datos persistente en el PostgreSQL de la Tarea 3
+# (base «keycloak», rol propio, TLS verify-full a través de HAProxy).
+# - Modo producción («start»), solo HTTPS (certificado de la CA del laboratorio).
+# - Emisor fijo: https://auth.logiandes.local/realms/logiandes (publicado por el borde).
+# - El realm se importa desde realm-logiandes.json; los secretos de clientes y usuarios
+#   llegan como variables (${...}) desde el Secret keycloak-credenciales.
+# - La consola de administración NO se publica en el borde (k8s/borde/nginx.conf).
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: keycloak, namespace: identidad }
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: keycloak, namespace: identidad, labels: { app: keycloak } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata: { labels: { app: keycloak } }
+    spec:
+      serviceAccountName: keycloak
+      automountServiceAccountToken: false
+      hostAliases:
+        - { ip: "10.0.11.10", hostnames: [haproxy] }
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 0, fsGroup: 0, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.4
+          imagePullPolicy: IfNotPresent
+          args: ["start", "--import-realm"]
+          env:
+            - { name: KC_DB, value: postgres }
+            - { name: KC_DB_URL, value: "jdbc:postgresql://haproxy:5432/keycloak?sslmode=verify-full&sslrootcert=/certs/pg-ca.crt" }
+            - { name: KC_HOSTNAME, value: "https://auth.logiandes.local" }
+            - { name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC, value: "true" }
+            - { name: KC_PROXY_HEADERS, value: xforwarded }
+            - { name: KC_HTTP_ENABLED, value: "false" }
+            - { name: KC_HTTPS_PORT, value: "8443" }
+            - { name: KC_HTTPS_CERTIFICATE_FILE, value: /certs/tls/tls.crt }
+            - { name: KC_HTTPS_CERTIFICATE_KEY_FILE, value: /certs/tls/tls.key }
+            - { name: KC_HEALTH_ENABLED, value: "true" }
+            - { name: KC_METRICS_ENABLED, value: "true" }
+            - { name: KC_LOG_LEVEL, value: "info" }
+            - { name: JAVA_OPTS_KC_HEAP, value: "-Xms256m -Xmx512m" }
+          envFrom:
+            - secretRef: { name: keycloak-credenciales }
+          ports:
+            - { name: https, containerPort: 8443 }
+            - { name: gestion, containerPort: 9000 }
+          startupProbe: { httpGet: { path: /health/started, port: 9000, scheme: HTTPS }, periodSeconds: 5, failureThreshold: 60 }
+          readinessProbe: { httpGet: { path: /health/ready, port: 9000, scheme: HTTPS }, periodSeconds: 10, timeoutSeconds: 5, failureThreshold: 3 }
+          livenessProbe: { httpGet: { path: /health/live, port: 9000, scheme: HTTPS }, periodSeconds: 20, timeoutSeconds: 5, failureThreshold: 6 }
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: tls, mountPath: /certs/tls, readOnly: true }
+            - { name: pg-ca, mountPath: /certs/pg-ca.crt, subPath: pg-ca.crt, readOnly: true }
+            - { name: realm, mountPath: /opt/keycloak/data/import, readOnly: true }
+      volumes:
+        - { name: tls, secret: { secretName: keycloak-tls, defaultMode: 0440 } }
+        - { name: pg-ca, configMap: { name: pg-ca } }
+        - { name: realm, configMap: { name: realm-logiandes } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: keycloak, namespace: identidad, labels: { app: keycloak } }
+spec:
+  selector: { app: keycloak }
+  ports: [{ name: https, port: 8443, targetPort: 8443, appProtocol: https }]

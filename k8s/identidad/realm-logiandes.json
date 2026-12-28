@@ -1,0 +1,215 @@
+{
+  "realm": "logiandes",
+  "displayName": "LogiAndes",
+  "enabled": true,
+  "sslRequired": "all",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": false,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(12) and notUsername",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "defaultSignatureAlgorithm": "RS256",
+  "roles": {
+    "realm": [
+      {
+        "name": "cliente-corporativo",
+        "description": "Empresa cliente: crea y consulta sus pedidos"
+      },
+      {
+        "name": "despachador",
+        "description": "Operación de LogiAndes: crea y consulta pedidos de cualquier cliente"
+      },
+      {
+        "name": "auditor",
+        "description": "Solo lectura: consulta pedidos, facturas y seguimiento"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "api-logiandes",
+      "name": "API de LogiAndes (servidor de recursos)",
+      "description": "Solo existe como audiencia de los tokens; no obtiene tokens.",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "portal-logiandes",
+      "name": "Portal web de clientes y despachadores",
+      "description": "Cliente público: flujo de código de autorización con PKCE (S256)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "redirectUris": [
+        "https://portal.logiandes.local/callback"
+      ],
+      "webOrigins": [
+        "https://portal.logiandes.local"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://portal.logiandes.local/"
+      },
+      "protocolMappers": [
+        {
+          "name": "audiencia api-logiandes",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "api-logiandes",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "integracion-farmasur",
+      "name": "Integración corporativa Farmasur (sistema a sistema)",
+      "description": "Cliente confidencial: credenciales de cliente; rol cliente-corporativo",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CLIENTE_FARMASUR_SECRETO}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "attributes": {
+        "access.token.lifespan": "300"
+      },
+      "protocolMappers": [
+        {
+          "name": "audiencia api-logiandes",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "api-logiandes",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "integracion-auditoria",
+      "name": "Auditoría automatizada (solo lectura)",
+      "description": "Cliente confidencial: credenciales de cliente; rol auditor",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CLIENTE_AUDITORIA_SECRETO}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "attributes": {
+        "access.token.lifespan": "300"
+      },
+      "protocolMappers": [
+        {
+          "name": "audiencia api-logiandes",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "api-logiandes",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-integracion-farmasur",
+      "enabled": true,
+      "serviceAccountClientId": "integracion-farmasur",
+      "realmRoles": [
+        "cliente-corporativo"
+      ]
+    },
+    {
+      "username": "service-account-integracion-auditoria",
+      "enabled": true,
+      "serviceAccountClientId": "integracion-auditoria",
+      "realmRoles": [
+        "auditor"
+      ]
+    },
+    {
+      "username": "despachador1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Despachador",
+      "lastName": "Quito",
+      "email": "despachador1@logiandes.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${USUARIO_DESPACHADOR1}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "despachador"
+      ]
+    },
+    {
+      "username": "auditor1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Auditor",
+      "lastName": "Interno",
+      "email": "auditor1@logiandes.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${USUARIO_AUDITOR1}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "auditor"
+      ]
+    },
+    {
+      "username": "cliente1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Cliente",
+      "lastName": "Corporativo",
+      "email": "cliente1@logiandes.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${USUARIO_CLIENTE1}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "cliente-corporativo"
+      ]
+    }
+  ]
+}

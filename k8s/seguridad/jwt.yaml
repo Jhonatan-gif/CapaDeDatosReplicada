@@ -1,0 +1,18 @@
+# Validación del JWT en el sidecar de pedidos (punto de aplicación junto al recurso, ADR-0007b):
+# firma con las claves del JWKS de Keycloak, emisor, audiencia y caducidad (exp/nbf).
+# Un token inválido, alterado o caducado -> 401 del sidecar. El rol se exige en la
+# AuthorizationPolicy (autorizacion.yaml) -> 403 si no alcanza.
+# istiod lee el JWKS por HTTPS con la CA del laboratorio (values.pilot.jwksResolverExtraRootCA).
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata: { name: jwt-keycloak, namespace: logiandes }
+spec:
+  selector: { matchLabels: { app: pedidos } }
+  jwtRules:
+    - issuer: "https://auth.logiandes.local/realms/logiandes"
+      jwksUri: "https://keycloak.identidad.svc:8443/realms/logiandes/protocol/openid-connect/certs"
+      audiences: ["api-logiandes"]
+      forwardOriginalToken: false        # el token no viaja más allá del sidecar
+      outputClaimToHeaders:              # identidad ya validada, para registrar quién creó el pedido
+        - { header: x-jwt-usuario, claim: preferred_username }
+        - { header: x-jwt-cliente, claim: azp }

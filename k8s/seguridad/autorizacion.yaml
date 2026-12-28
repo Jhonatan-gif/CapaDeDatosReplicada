@@ -1,0 +1,56 @@
+# Autorización por identidad de servicio (SPIFFE de la ServiceAccount) según el C4 de contenedores:
+#   borde (gateway) --HTTP--> pedidos --HTTP--> facturación / rastreo
+#   orquestador y notificaciones no reciben llamadas: solo consumen de RabbitMQ.
+# Todo lo que no está permitido explícitamente se deniega (política vacía = denegar todo).
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: denegar-todo, namespace: logiandes }
+spec: {}
+---
+# pedidos: solo desde el borde y con un JWT válido del realm logiandes. Lectura para los tres
+# roles; escritura (POST) solo para cliente-corporativo y despachador (el auditor no escribe).
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: pedidos-desde-borde, namespace: logiandes }
+spec:
+  selector: { matchLabels: { app: pedidos } }
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/borde/sa/gateway"]
+            requestPrincipals: ["https://auth.logiandes.local/realms/logiandes/*"]
+      to:
+        - operation: { methods: ["GET"], paths: ["/pedidos", "/pedidos/*"] }
+      when:
+        - { key: "request.auth.audiences", values: ["api-logiandes"] }
+        - { key: "request.auth.claims[realm_access][roles]", values: ["cliente-corporativo", "despachador", "auditor"] }
+    - from:
+        - source:
+            principals: ["cluster.local/ns/borde/sa/gateway"]
+            requestPrincipals: ["https://auth.logiandes.local/realms/logiandes/*"]
+      to:
+        - operation: { methods: ["POST"], paths: ["/pedidos"] }
+      when:
+        - { key: "request.auth.audiences", values: ["api-logiandes"] }
+        - { key: "request.auth.claims[realm_access][roles]", values: ["cliente-corporativo", "despachador"] }
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: facturacion-desde-pedidos, namespace: logiandes }
+spec:
+  selector: { matchLabels: { app: facturacion } }
+  action: ALLOW
+  rules:
+    - from: [{ source: { principals: ["cluster.local/ns/logiandes/sa/svc-pedidos"] } }]
+      to: [{ operation: { methods: ["GET"], paths: ["/facturas/*"] } }]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: rastreo-desde-pedidos, namespace: logiandes }
+spec:
+  selector: { matchLabels: { app: rastreo } }
+  action: ALLOW
+  rules:
+    - from: [{ source: { principals: ["cluster.local/ns/logiandes/sa/svc-pedidos"] } }]
+      to: [{ operation: { methods: ["GET"], paths: ["/seguimiento/*"] } }]

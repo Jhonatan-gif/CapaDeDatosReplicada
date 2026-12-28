@@ -1,0 +1,17 @@
+# mTLS ESTRICTO: los sidecars solo aceptan conexiones mTLS con un certificado de la malla
+# (SPIFFE emitido por istiod). Un pod sin sidecar no puede hablar con ningún servicio.
+# Se fija en toda la malla y, explícitamente, en los dos namespaces del proyecto.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: { name: default, namespace: istio-system }
+spec: { mtls: { mode: STRICT } }
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: { name: estricto, namespace: logiandes }
+spec: { mtls: { mode: STRICT } }
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: { name: estricto, namespace: borde }
+spec: { mtls: { mode: STRICT } }
