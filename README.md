@@ -23,6 +23,11 @@
 | Informe técnico (PDF) | Tarea 7 | [`docs/informe/Tipan_Jhonatan_Tarea7.pdf`](docs/informe/Tipan_Jhonatan_Tarea7.pdf) |
 | Resultados de la Tarea 7 | Dimensionamiento, HPA, KEDA, pruebas de carga, ajuste y Well-Architected (eficiencia) | [`docs/resultados-tarea7.md`](docs/resultados-tarea7.md) |
 | ADR 0008 | Estrategia de escalado | [`docs/adr/0008-estrategia-de-escalado.md`](docs/adr/0008-estrategia-de-escalado.md) |
+| **Proyecto Final** | Informe integrador | [`docs/informe/Tipan_Jhonatan_ProyectoFinal.pdf`](docs/informe/Tipan_Jhonatan_ProyectoFinal.pdf) |
+| Operación | `make up · test · chaos · load · down` | [`Makefile`](Makefile) |
+| Observabilidad | Tablero, reglas SLO y alertas por tasa de consumo | [`observability/`](observability/README.md) |
+| Resiliencia | Experimentos E1–E3 y prueba de humo | [`chaos/`](chaos/README.md) |
+| Arquitectura (T1) e IaC (T2) | C4, ADR 0001–0003b, revisión Well-Architected; OpenTofu | [`docs/arquitectura.md`](docs/arquitectura.md), [`infra/`](infra/README.md) |
 | Escalado y carga | HPA, ScaledObjects, reglas del adaptador; scripts de k6 | [`scaling/`](scaling/README.md), [`load/`](load/README.md) |
 | ADR 0007 · Malla de servicios | Istio (sidecar, perfil minimal) frente a Linkerd y sin malla | [`docs/adr/0007-malla-de-servicios.md`](docs/adr/0007-malla-de-servicios.md) |
 | ADR 0007b · Ubicación de la validación del JWT | Sidecar de cada servicio + pre-filtro en el borde | [`docs/adr/0007b-ubicacion-validacion-jwt.md`](docs/adr/0007b-ubicacion-validacion-jwt.md) |
@@ -36,6 +41,6 @@
 Objetivos heredados de la Tarea 1: **RTO ≤ 15 min** (BD transaccional, falla de AZ; conmutación ≤ 60 s según ADR-0002), **RPO ≤ 1 min**; restauración desde respaldo RTO ≤ 4 h / RPO ≤ 15 min; **p95 de escritura < 400 ms (API)**.
 Red heredada de la Tarea 2: subred de datos **10.0.21.0/24**, subred de aplicación **10.0.11.0/24**. La Tarea 4 agrega **10.0.22.0/24** (almacenamiento) y **10.0.23.0/24** (claves); la Tarea 5, **10.0.13.0/24** (mensajería). La Tarea 6 conecta el nodo de Kubernetes a las redes de aplicación y mensajería (10.0.11.60 y 10.0.13.60).
 
-Puesta en marcha completa: `cd data && docker compose up -d`; `bash storage/scripts/levantar.sh`; mensajería y servicios según [`messaging/README.md`](messaging/README.md) y [`services/README.md`](services/README.md). Desde la Tarea 6 los servicios corren en Kubernetes: `bash k8s/scripts/levantar.sh` (ver [`k8s/README.md`](k8s/README.md)).
+Puesta en marcha completa con un solo comando: `make up` (ver [`Makefile`](Makefile)). Detalle por componente: `cd data && docker compose up -d`; `bash storage/scripts/levantar.sh`; mensajería y servicios según [`messaging/README.md`](messaging/README.md) y [`services/README.md`](services/README.md). Desde la Tarea 6 los servicios corren en Kubernetes: `bash k8s/scripts/levantar.sh` (ver [`k8s/README.md`](k8s/README.md)).
 
-Etiquetas de entrega: `entregable-3`, `entregable-4`, `entregable-5`, `entregable-6`, `entregable-7`.
+Etiquetas de entrega: `entregable-3`, `entregable-4`, `entregable-5`, `entregable-6`, `entregable-7`, `proyecto-final`.

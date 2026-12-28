@@ -1,0 +1,31 @@
+{
+ "e2_rto_s": "28",
+ "e2": "pg3 (primario) recibió SIGKILL a las 15:37:40; Patroni promovió a pg2 a las 15:38:08 (**28 s**) y aceptó escrituras a las 15:38:09. Hueco sin respuestas 201 visto por el cliente: **43 s** (15:37:42–15:38:25: detección + reconexión vía HAProxy). pg3 volvió como réplica. **0 de 1 648 pedidos confirmados perdidos**; un solo primario en todo momento.",
+ "e2_ok": "**Sí** (RTO 28 s ≤ 60 s; RPO 0)",
+ "e2_rpo": "0 escrituras confirmadas perdidas (de 1 648)",
+ "e3": "Facturación en 0 réplicas de 15:41:35 a 15:44:02 (**147 s**; el bucle de espera alargó los 90 s previstos). Al reanudar, KEDA levantó 4 réplicas (4 Pods en Pending un momento). Al terminar: **1 349 de 1 349 pedidos confirmados con factura emitida**, 0 facturas duplicadas, 0 SAGA en estado no final, notificación para los 1 648 pedidos.",
+ "e3_ok": "**Sí**",
+ "e3_perdidas": "0 (1 349/1 349 facturas, 0 duplicadas)",
+ "tiempo_up": "(medición pendiente)",
+ "tiempo_up_texto": "**No se midió desde cero en esta entrega.** Medirlo exige destruir el laboratorio (`make down`) y volver a levantarlo, lo que no cabía en el plazo junto con los experimentos. `make tiempo-up` lo mide y lo guarda en `docs/tiempo-despliegue.txt`. Como referencia parcial, tras el reinicio de Docker de la Tarea 6 la plataforma volvió a servir pedidos con `levantar.sh` sin pasos manuales.",
+ "humo": "**Resultado: OK.** El pedido `b3d42fe7-…` pasó a CONFIRMADO en **4,0 s**; la factura `001-001-000133302` quedó EMITIDA, se registraron 2 notificaciones y 1 seguimiento del mismo pedido (salida en `chaos/resultados/humo-*.txt`).",
+ "latencia": "**p50 = 2,8 ms, p95 = 26,8 ms, p99 = 36,2 ms** (900 consultas; máximo aislado de 507 ms).",
+ "linea": [
+  "15:34:56 E1 inicio: réplicas pedidos=4",
+  "15:35:09 E1 recuperado: pedidos listos=4/4",
+  "15:37:40 E2 inicio: primario=pg3 -> docker kill -s KILL",
+  "15:38:08 E2 nuevo primario=pg2",
+  "15:38:09 E2 escritura posible en pg2",
+  "15:40:12 E2 pg3 reiniciado (se reincorpora como réplica)",
+  "15:41:35 E3 inicio: facturación pausada en 0",
+  "15:42:12 E3 réplicas facturación=",
+  "15:42:55 E3 réplicas facturación=",
+  "15:43:26 E3 réplicas facturación=",
+  "15:43:58 E3 réplicas facturación=",
+  "15:44:02 E3 facturación reanudada"
+ ],
+ "e1": "Repetición (4 min, 10 pedidos/s) tras reiniciar istiod. A las 15:51:19 se eliminaron 2 de 4 Pods de pedidos y 1 del orquestador. **El servicio siguió respondiendo** con los 2 Pods restantes: 294, 353 y 547 respuestas 201 en los minutos siguientes; hueco máximo sin 201 tras la falla: 6 s. Pero **la reposición tardó 213 s**: el kube-scheduler y el kube-controller-manager perdieron la elección de líder en ese instante (CrashLoopBackOff, hallazgo H5 de la T7) y los Pods nuevos quedaron en Pending sin asignar. **0 de 1 728 pedidos confirmados perdidos**, 0 facturas duplicadas. Las 900 SAGA atrasadas terminaron ≈ 2 min después de la carga: 1 409 confirmadas, todas con factura, y 319 canceladas; 0 en estado no final.",
+ "e1_ok": "**Parcial**: sin pérdida y con servicio, pero errores fuera del presupuesto y reposición lenta",
+ "disponibilidad": "E1: ≈ 77 % de las solicitudes con 201 (1 728 de ~2 234 ejecutadas; el resto 5xx/tiempos agotados y 54 fallos de token) · **fuera del SLO**",
+ "analisis_caos": "**Análisis.** La hipótesis de **integridad** se cumplió en los tres experimentos: ningún pedido confirmado al cliente se perdió (0/1 648 en E2–E3 y 0/1 728 en E1), no hubo facturas duplicadas y la conmutación de la base de datos (28 s) quedó dentro del objetivo de 60 s, dominada por el `ttl` de Patroni como en la T3. La hipótesis de **disponibilidad dentro del presupuesto no se cumplió**: con 10 pedidos/s el nodo único del laboratorio ya opera cerca de su límite, y la falla de capacidad de E1 coincidió con la caída del plano de control, que comparte CPU con la carga y dejó a los Pods nuevos sin asignar durante 213 s. Además, la corrida completa reveló de nuevo el riesgo R-40 de la T6: tras reiniciarse Keycloak, una réplica de istiod mantuvo el JWKS anterior y rechazó tokens válidos hasta reiniciarla; por eso E1 se repitió. Ambas causas son de **plataforma** y no de diseño de la aplicación: plano de control en nodos dedicados y al menos 3 nodos de trabajo (ADR-0003) para E1, y una sonda o un reinicio automático de istiod cuando cambia el JWKS para R-40."
+}
