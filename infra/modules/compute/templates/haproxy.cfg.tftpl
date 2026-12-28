@@ -1,0 +1,43 @@
+# haproxy.cfg — gestionado por OpenTofu. Tiempo de detección teórico:
+#   inter ${hc.interval}s x fall ${hc.unhealthy_threshold} = ${hc.interval * hc.unhealthy_threshold} s
+global
+    log /dev/log local0
+    maxconn 2048
+    user haproxy
+    group haproxy
+    stats socket /run/haproxy.sock mode 600 level admin
+
+defaults
+    mode http
+    log global
+    option httplog
+    option dontlognull
+    option redispatch
+    retries ${retries}
+    timeout connect 1s
+    timeout client 30s
+    timeout server 10s
+    timeout check ${hc.timeout}s
+
+frontend web
+    bind :80
+    bind :443 ssl crt /etc/haproxy/certs/logiandes.pem
+    http-response set-header X-LB haproxy
+    default_backend app
+
+backend app
+    balance roundrobin
+    option httpchk
+    option log-health-checks
+    http-check send meth GET uri ${hc.path}
+    http-check expect status 200
+    default-server inter ${hc.interval}s fall ${hc.unhealthy_threshold} rise ${hc.healthy_threshold}
+%{ for b in backends ~}
+    server ${b.nombre} ${b.ip}:${puerto} check
+%{ endfor ~}
+
+listen stats
+    bind 127.0.0.1:8404
+    stats enable
+    stats uri /stats
+    stats refresh 5s

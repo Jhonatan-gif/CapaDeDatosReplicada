@@ -1,0 +1,44 @@
+@startuml
+!$LEGEND_TITLE_TEXT = "Leyenda"
+!$PERSON_LEGEND_TEXT = "persona"
+!$SYSTEM_LEGEND_TEXT = "sistema de software"
+!$EXTERNAL_SYSTEM_LEGEND_TEXT = "sistema externo"
+!$SYSTEM_BOUNDARY_TYPE = "sistema de software"
+!$SYSTEM_BOUNDARY_LEGEND_TEXT = "límite del sistema"
+!$CONTAINER_LEGEND_TEXT = "contenedor"
+!$LEGEND_DASHED_LINE = "discontinuo"
+!$LEGEND_BOLD_LINE = "grueso"
+!$BOUNDARY_LEGEND_TEXT = "límite"
+!include C4-PlantUML/C4_Container.puml
+skinparam defaultFontName "Liberation Sans"
+AddElementTag("SPOF", $bgColor="#B3261E", $borderColor="#000000", $borderThickness="3", $borderStyle=DashedLine(), $legendText="Punto único de falla (SPOF) que permanece")
+AddElementTag("Redundante", $borderColor="#1B7F3B", $borderThickness="4", $legendText="Redundante (≥ 2 instancias en zonas distintas o servicio multi-AZ)")
+title Diagrama de contexto (C4 nivel 1) — Plataforma logística LogiAndes
+
+LAYOUT_TOP_DOWN()
+Person(cliente, "Cliente corporativo", "Empresa que registra pedidos de envío y consulta su estado y sus comprobantes.")
+Person(conductor, "Conductor", "Reporta ubicación, recolecciones y entregas (prueba de entrega) desde la app móvil.")
+Person(operador, "Operador de despacho", "Planifica y asigna rutas y vehículos; atiende incidencias.")
+System_Ext(sri, "SRI — Facturación electrónica", "Servicios web de recepción y autorización de comprobantes electrónicos.")
+System_Ext(pagos, "Pasarela de pagos", "Procesa cobros con tarjeta y transferencias de clientes de contado.")
+System_Ext(mapas, "Proveedor de mapas y geocodificación", "Geocodifica direcciones y calcula rutas y tiempos estimados.")
+System_Ext(correo, "Servicio de correo (Amazon SES)", "Envía notificaciones y el RIDE de los comprobantes a los clientes.")
+System(logiandes, "Plataforma logística LogiAndes", "Gestiona pedidos, despacho, rastreo en tiempo real y facturación electrónica.")
+
+Rel(cliente, logiandes, "Crea pedidos, consulta estado y descarga comprobantes", "HTTPS")
+Rel(conductor, logiandes, "Reporta ubicación y entregas", "MQTT/TLS, HTTPS")
+Rel(operador, logiandes, "Planifica y asigna rutas", "HTTPS")
+Rel(logiandes, sri, "Transmite comprobantes y consulta autorizaciones", "SOAP/HTTPS")
+Rel(logiandes, pagos, "Registra cobros y recibe confirmaciones", "HTTPS/REST + webhook")
+Rel(logiandes, mapas, "Geocodifica y calcula rutas", "HTTPS/REST")
+Rel(logiandes, correo, "Envía notificaciones y RIDE", "HTTPS (API SES)")
+Rel(pagos, logiandes, "Notifica el resultado del cobro", "Webhook HTTPS (firmado)")
+
+Lay_R(cliente, conductor)
+Lay_R(conductor, operador)
+Lay_R(sri, pagos)
+Lay_R(pagos, mapas)
+Lay_R(mapas, correo)
+
+SHOW_LEGEND()
+@enduml

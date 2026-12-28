@@ -1,0 +1,17 @@
+# /etc/ssh/sshd_config.d/01-logiandes.conf — gestionado por OpenTofu (cloud-init)
+# Nota: OpenSSH aplica el PRIMER valor que encuentra para cada directiva, por eso el
+# archivo se nombra 01-* para que prevalezca sobre 50-cloud-init.conf y otros.
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PubkeyAuthentication yes
+PermitEmptyPasswords no
+AuthenticationMethods publickey
+AllowUsers ${admin_user}
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding ${tcp_forwarding}
+ClientAliveInterval 300
+ClientAliveCountMax 2

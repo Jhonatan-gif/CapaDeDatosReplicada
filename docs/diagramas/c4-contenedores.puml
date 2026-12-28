@@ -1,0 +1,84 @@
+@startuml
+!$LEGEND_TITLE_TEXT = "Leyenda"
+!$PERSON_LEGEND_TEXT = "persona"
+!$SYSTEM_LEGEND_TEXT = "sistema de software"
+!$EXTERNAL_SYSTEM_LEGEND_TEXT = "sistema externo"
+!$SYSTEM_BOUNDARY_TYPE = "sistema de software"
+!$SYSTEM_BOUNDARY_LEGEND_TEXT = "límite del sistema"
+!$CONTAINER_LEGEND_TEXT = "contenedor"
+!$LEGEND_DASHED_LINE = "discontinuo"
+!$LEGEND_BOLD_LINE = "grueso"
+!$BOUNDARY_LEGEND_TEXT = "límite"
+!include C4-PlantUML/C4_Container.puml
+skinparam defaultFontName "Liberation Sans"
+AddElementTag("SPOF", $bgColor="#B3261E", $borderColor="#000000", $borderThickness="3", $borderStyle=DashedLine(), $legendText="Punto único de falla (SPOF) que permanece")
+AddElementTag("Redundante", $borderColor="#1B7F3B", $borderThickness="4", $legendText="Redundante (≥ 2 instancias en zonas distintas o servicio multi-AZ)")
+title Diagrama de contenedores (C4 nivel 2) — LogiAndes, línea base Tarea 1
+
+LAYOUT_TOP_DOWN()
+Person(cliente, "Cliente corporativo", "Empresa que registra pedidos de envío y consulta su estado y sus comprobantes.")
+Person(conductor, "Conductor", "Reporta ubicación, recolecciones y entregas (prueba de entrega) desde la app móvil.")
+Person(operador, "Operador de despacho", "Planifica y asigna rutas y vehículos; atiende incidencias.")
+System_Ext(sri, "SRI — Facturación electrónica", "Servicios web de recepción y autorización de comprobantes electrónicos.")
+System_Ext(pagos, "Pasarela de pagos", "Procesa cobros con tarjeta y transferencias de clientes de contado.")
+System_Ext(mapas, "Proveedor de mapas y geocodificación", "Geocodifica direcciones y calcula rutas y tiempos estimados.")
+System_Ext(correo, "Servicio de correo (Amazon SES)", "Envía notificaciones y el RIDE de los comprobantes a los clientes.")
+System_Boundary(b_logiandes, "Plataforma logística LogiAndes") {
+  Container(portal, "Portal web", "React 18 / TypeScript", "SPA para clientes corporativos y operadores de despacho; servida desde S3 + CloudFront.", $tags="Redundante")
+  Container(app, "App del conductor", "Android / Kotlin + SQLite", "Captura GPS cada 15 s, guarda posiciones sin conexión (store-and-forward) y registra la prueba de entrega.")
+  Container(idp, "Proveedor de identidad", "Amazon Cognito", "Autenticación OIDC, MFA para operadores y emisión de JWT.", $tags="Redundante")
+  Container(alb, "Balanceador de carga", "AWS ALB + AWS WAF", "Termina TLS y reparte tráfico HTTPS entre zonas.", $tags="Redundante")
+  Container(core, "API Core (monolito modular)", "Java 21 / Spring Boot 3 + Spring Modulith · EC2 ASG (2 AZ)", "Módulos Pedidos, Despacho, Clientes y Facturación (dominio). Publica eventos vía outbox.", $tags="Redundante")
+  Container(rastreo, "Servicio de rastreo", "Go 1.22 · EC2 ASG (2 AZ)", "Ingiere posiciones (MQTT y HTTPS de respaldo), calcula la ETA y expone la última posición.", $tags="Redundante")
+  Container(broker, "Broker MQTT", "Eclipse Mosquitto 2 · 1 instancia EC2", "Recibe telemetría de los conductores con QoS 1.", $tags="SPOF")
+  Container(factura, "Worker de facturación electrónica", "Java 21 · 2 consumidores (2 AZ)", "Genera XML, firma XAdES-BES, transmite al SRI con reintentos y produce el RIDE.", $tags="Redundante")
+  ContainerQueue(cola, "Cola de eventos", "Amazon SQS", "Desacopla Core de facturación y notificaciones; incluye cola de mensajes fallidos (DLQ).", $tags="Redundante")
+  ContainerDb(bdtx, "Base de datos transaccional", "PostgreSQL 16 · primario + réplica en espera (Patroni)", "Pedidos, clientes, rutas, estado de comprobantes y outbox.", $tags="Redundante")
+  ContainerDb(bdgps, "Base de datos de rastreo", "PostgreSQL 16 + TimescaleDB · 1 nodo", "Histórico de posiciones particionado por tiempo (retención 90 días).", $tags="SPOF")
+  ContainerDb(cache, "Caché de última posición", "Valkey 7 · 1 nodo", "Posición y ETA vigentes por vehículo; reconstruible.", $tags="SPOF")
+  ContainerDb(objetos, "Almacén de objetos", "Amazon S3 (versionado + CRR a us-east-2)", "XML autorizados y RIDE (7 años, Object Lock), fotos y firmas de entrega, respaldos WAL.", $tags="Redundante")
+}
+
+Rel(cliente, portal, "Usa", "HTTPS")
+Rel(operador, portal, "Usa", "HTTPS")
+Rel(conductor, app, "Usa", "Táctil / GPS")
+Rel(portal, idp, "Inicia sesión (OIDC + PKCE)", "HTTPS")
+Rel(app, idp, "Inicia sesión", "HTTPS")
+Rel(portal, alb, "Invoca la API", "HTTPS/JSON (JWT)")
+Rel(app, alb, "Envía entregas y posiciones de respaldo", "HTTPS/JSON (JWT)")
+Rel(app, broker, "Publica posiciones", "MQTT 3.1.1/TLS :8883")
+Rel(alb, core, "Enruta /api/*", "HTTPS")
+Rel(alb, rastreo, "Enruta /tracking/*", "HTTPS")
+Rel(rastreo, broker, "Se suscribe a vehiculos/+/pos", "MQTT/TLS")
+Rel(core, bdtx, "Lee y escribe", "SQL/TLS :5432")
+Rel(core, cola, "Publica eventos (outbox)", "HTTPS (API SQS)")
+Rel(core, objetos, "Guarda fotos de entrega (URL prefirmada)", "HTTPS (API S3)")
+Rel(core, rastreo, "Consulta posición y ETA", "HTTPS/JSON")
+Rel(core, mapas, "Geocodifica y optimiza rutas (asíncrono, con caché)", "HTTPS/REST")
+Rel(core, pagos, "Crea intención de cobro", "HTTPS/REST")
+Rel(pagos, core, "Notifica el resultado del cobro", "Webhook HTTPS (firmado)")
+Rel(rastreo, cache, "Actualiza última posición", "RESP/TLS :6379")
+Rel(rastreo, bdgps, "Inserta posiciones por lotes", "SQL/TLS :5432")
+Rel(factura, cola, "Consume eventos de entrega", "HTTPS (API SQS)")
+Rel(factura, bdtx, "Actualiza estado del comprobante", "SQL/TLS :5432")
+Rel(factura, objetos, "Guarda XML autorizado y RIDE", "HTTPS (API S3)")
+Rel(factura, sri, "Transmite y consulta autorización", "SOAP/HTTPS")
+Rel(factura, correo, "Envía RIDE y XML al cliente", "HTTPS (API SES)")
+Rel(bdtx, objetos, "Archiva WAL y respaldos base (pgBackRest)", "HTTPS (API S3)")
+Rel(bdgps, objetos, "Archiva WAL y respaldos base (pgBackRest)", "HTTPS (API S3)")
+
+Lay_R(cliente, operador)
+Lay_R(operador, conductor)
+Lay_R(portal, idp)
+Lay_R(idp, app)
+Lay_R(core, rastreo)
+Lay_R(rastreo, broker)
+Lay_R(bdtx, cola)
+Lay_R(cola, factura)
+Lay_R(cache, bdgps)
+Lay_R(mapas, pagos)
+Lay_R(pagos, sri)
+Lay_R(sri, correo)
+
+SHOW_LEGEND()
+@enduml

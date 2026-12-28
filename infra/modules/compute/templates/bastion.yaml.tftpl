@@ -1,0 +1,20 @@
+#cloud-config
+# Bastión LogiAndes: único punto de acceso SSH administrativo (solo desde admin_cidr).
+users:
+  - name: ${admin_user}
+    groups: [wheel]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+disable_root: true
+ssh_pwauth: false
+write_files:
+  - path: /etc/ssh/sshd_config.d/01-logiandes.conf
+    owner: root:root
+    permissions: "0600"
+    content: |
+      ${indent(6, sshd_hardening)}
+runcmd:
+  - [sh, -c, "sshd -t && systemctl restart sshd"]

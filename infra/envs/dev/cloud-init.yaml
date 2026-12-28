@@ -1,0 +1,66 @@
+#cloud-config
+# Plantilla cloud-init de los nodos de aplicación LogiAndes (renderizada con templatefile()).
+# Variables: nodo, zona, puerto, health_path, admin_user, ssh_public_key, sshd_hardening.
+# 1) Usuario único "${admin_user}" con llave SSH; sin contraseña y sin acceso de root.
+# 2) Endurecimiento de sshd (archivo 01-logiandes.conf, ver módulo compute).
+# 3) Servicio HTTP de prueba (Nginx) en :${puerto} que responde ${health_path} e identifica el nodo.
+
+users:
+  - name: ${admin_user}
+    groups: [wheel]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+disable_root: true
+ssh_pwauth: false
+
+packages:
+  - nginx
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/01-logiandes.conf
+    owner: root:root
+    permissions: "0600"
+    content: |
+      ${indent(6, sshd_hardening)}
+
+  # Configuración completa de Nginx; se escribe después de instalar el paquete.
+  - path: /etc/nginx/nginx.conf
+    owner: root:root
+    permissions: "0644"
+    defer: true
+    content: |
+      user nginx;
+      worker_processes auto;
+      error_log /var/log/nginx/error.log notice;
+      pid /run/nginx.pid;
+      events { worker_connections 1024; }
+      http {
+          server_tokens off;
+          log_format logiandes '$remote_addr [$time_local] "$request" $status $request_time';
+          access_log /var/log/nginx/access.log logiandes;
+
+          server {
+              listen ${puerto} default_server;
+              server_name _;
+              add_header X-Nodo "${nodo}" always;
+              add_header X-Zona "${zona}" always;
+
+              location = ${health_path} {
+                  access_log off;
+                  default_type text/plain;
+                  return 200 "ok ${nodo}\n";
+              }
+
+              location / {
+                  default_type text/html;
+                  return 200 "<!doctype html><html><head><title>LogiAndes</title></head><body><h1>LogiAndes dev</h1><p>Atendido por: ${nodo} (zona ${zona})</p></body></html>\n";
+              }
+          }
+      }
+
+runcmd:
+  - [sh, -c, "sshd -t && systemctl restart sshd"]
+  - [sh, -c, "nginx -t && systemctl enable --now nginx"]

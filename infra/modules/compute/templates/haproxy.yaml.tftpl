@@ -1,0 +1,33 @@
+#cloud-config
+# Balanceador HAProxy LogiAndes: 80/443 hacia los nodos de app con health checks.
+users:
+  - name: ${admin_user}
+    groups: [wheel]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+disable_root: true
+ssh_pwauth: false
+packages:
+  - haproxy
+  - openssl
+write_files:
+  - path: /etc/ssh/sshd_config.d/01-logiandes.conf
+    owner: root:root
+    permissions: "0600"
+    content: |
+      ${indent(6, sshd_hardening)}
+  - path: /etc/haproxy/haproxy.cfg
+    owner: root:root
+    permissions: "0644"
+    defer: true # se escribe después de instalar el paquete
+    content: |
+      ${indent(6, haproxy_cfg)}
+runcmd:
+  - [sh, -c, "sshd -t && systemctl restart sshd"]
+  # Certificado autofirmado para el listener 443 (laboratorio; en producción, ACM o Let's Encrypt).
+  - mkdir -p /etc/haproxy/certs
+  - [sh, -c, "openssl req -x509 -newkey rsa:2048 -nodes -days 90 -subj '/CN=logiandes-dev' -keyout /etc/haproxy/certs/key.pem -out /etc/haproxy/certs/crt.pem && cat /etc/haproxy/certs/crt.pem /etc/haproxy/certs/key.pem > /etc/haproxy/certs/logiandes.pem && chmod 600 /etc/haproxy/certs/*.pem"]
+  - [sh, -c, "haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl enable --now haproxy"]

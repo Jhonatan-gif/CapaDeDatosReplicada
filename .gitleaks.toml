@@ -1,0 +1,8 @@
+title = "gitleaks LogiAndes"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores de documentación (IP de ejemplo RFC 5737)"
+regexes = ['''203\.0\.113\.\d+''']

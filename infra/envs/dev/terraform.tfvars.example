@@ -1,0 +1,14 @@
+# Copiar a terraform.tfvars (excluido por .gitignore) y completar.
+# La passphrase del estado NO va aquí: export TF_VAR_state_passphrase='...'
+
+admin_cidr          = "203.0.113.25/32" # tu IP: curl -s https://checkip.amazonaws.com
+ssh_public_key_path = "~/.ssh/logiandes_ed25519.pub"
+
+# Opcionales
+# region         = "us-east-1"
+# zonas          = ["us-east-1a", "us-east-1b"]
+# tipo_instancia = "t3.micro"
+# nodos_por_zona = 1
+# lb_tipo        = "haproxy"   # o "alb" (con costo, elimina el SPOF del balanceador)
+# lb_reintentos  = 1           # 0 para observar las fallas sin el redispatch de HAProxy
+# health_check   = { path = "/healthz", interval = 10, unhealthy_threshold = 2 }
