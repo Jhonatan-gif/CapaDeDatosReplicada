@@ -20,6 +20,10 @@
 | 6 · Borde seguro y comunicación Zero Trust | Servicios de la T5 en Kubernetes (kind) con Istio 1.32 (mTLS STRICT, autorización por identidad), Keycloak 26.4 (OIDC, PKCE, credenciales de cliente) y borde Nginx + ModSecurity + OWASP CRS 4.32 con limitación de tasa | [`k8s/`](k8s/README.md) |
 | Informe técnico (PDF) | Tarea 6 | [`docs/informe/Tipan_Jhonatan_Tarea6.pdf`](docs/informe/Tipan_Jhonatan_Tarea6.pdf) |
 | Resultados de la Tarea 6 | Ajuste del WAF en 3 fases, plan de pruebas de seguridad, hallazgos y Well-Architected | [`docs/resultados-tarea6.md`](docs/resultados-tarea6.md) |
+| Informe técnico (PDF) | Tarea 7 | [`docs/informe/Tipan_Jhonatan_Tarea7.pdf`](docs/informe/Tipan_Jhonatan_Tarea7.pdf) |
+| Resultados de la Tarea 7 | Dimensionamiento, HPA, KEDA, pruebas de carga, ajuste y Well-Architected (eficiencia) | [`docs/resultados-tarea7.md`](docs/resultados-tarea7.md) |
+| ADR 0008 | Estrategia de escalado | [`docs/adr/0008-estrategia-de-escalado.md`](docs/adr/0008-estrategia-de-escalado.md) |
+| Escalado y carga | HPA, ScaledObjects, reglas del adaptador; scripts de k6 | [`scaling/`](scaling/README.md), [`load/`](load/README.md) |
 | ADR 0007 · Malla de servicios | Istio (sidecar, perfil minimal) frente a Linkerd y sin malla | [`docs/adr/0007-malla-de-servicios.md`](docs/adr/0007-malla-de-servicios.md) |
 | ADR 0007b · Ubicación de la validación del JWT | Sidecar de cada servicio + pre-filtro en el borde | [`docs/adr/0007b-ubicacion-validacion-jwt.md`](docs/adr/0007b-ubicacion-validacion-jwt.md) |
 | ADR 0007c · Nivel de paranoia del CRS | PL1 en bloqueo, PL2 en detección, exclusiones por regla + campo + ruta | [`docs/adr/0007c-nivel-de-paranoia-crs.md`](docs/adr/0007c-nivel-de-paranoia-crs.md) |
@@ -34,4 +38,4 @@ Red heredada de la Tarea 2: subred de datos **10.0.21.0/24**, subred de aplicaci
 
 Puesta en marcha completa: `cd data && docker compose up -d`; `bash storage/scripts/levantar.sh`; mensajería y servicios según [`messaging/README.md`](messaging/README.md) y [`services/README.md`](services/README.md). Desde la Tarea 6 los servicios corren en Kubernetes: `bash k8s/scripts/levantar.sh` (ver [`k8s/README.md`](k8s/README.md)).
 
-Etiquetas de entrega: `entregable-3`, `entregable-4`, `entregable-5`, `entregable-6`.
+Etiquetas de entrega: `entregable-3`, `entregable-4`, `entregable-5`, `entregable-6`, `entregable-7`.
