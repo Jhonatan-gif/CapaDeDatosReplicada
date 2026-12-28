@@ -1,0 +1,77 @@
+# Reglas de Prometheus del Proyecto Final: SLI del SLO-1 (API de pedidos, Tarea 1) y alertas por
+# TASA DE CONSUMO del presupuesto de error con ventanas múltiples (SRE Workbook, cap. 5).
+# SLO-1: respuestas no-5xx con latencia < 400 ms / solicitudes válidas >= 99,9 % en 30 días
+#        -> presupuesto de error = 0,1 %. Se aplica como valores de Helm (serverFiles) del chart prometheus.
+serverFiles:
+  recording_rules.yml:
+    groups:
+      - name: slo-api-pedidos
+        interval: 30s
+        rules:
+          # Solicitudes "malas": 5xx o más lentas que 400 ms (bucket le=0.4). Se excluyen las sondas.
+          - record: slo:pedidos_total:rate5m
+            expr: sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics"}[5m]))
+          - record: slo:pedidos_malas:rate5m
+            expr: |
+              sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code=~"5.."}[5m]))
+              + (sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5.."}[5m]))
+                 - sum(rate(http_server_request_duration_seconds_bucket{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5..",le="0.4"}[5m])))
+          - record: slo:pedidos_error_ratio:rate30m
+            expr: |
+              (sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code=~"5.."}[30m]))
+               + sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5.."}[30m]))
+               - sum(rate(http_server_request_duration_seconds_bucket{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5..",le="0.4"}[30m])))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics"}[30m])), 1e-9)
+          - record: slo:pedidos_error_ratio:rate1h
+            expr: |
+              (sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code=~"5.."}[1h]))
+               + sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5.."}[1h]))
+               - sum(rate(http_server_request_duration_seconds_bucket{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5..",le="0.4"}[1h])))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics"}[1h])), 1e-9)
+          - record: slo:pedidos_error_ratio:rate6h
+            expr: |
+              (sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code=~"5.."}[6h]))
+               + sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5.."}[6h]))
+               - sum(rate(http_server_request_duration_seconds_bucket{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5..",le="0.4"}[6h])))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics"}[6h])), 1e-9)
+          - record: slo:pedidos_error_ratio:rate1d
+            expr: |
+              (sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code=~"5.."}[1d]))
+               + sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5.."}[1d]))
+               - sum(rate(http_server_request_duration_seconds_bucket{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5..",le="0.4"}[1d])))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics"}[1d])), 1e-9)
+          - record: slo:pedidos_error_ratio:rate3d
+            expr: |
+              (sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code=~"5.."}[3d]))
+               + sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5.."}[3d]))
+               - sum(rate(http_server_request_duration_seconds_bucket{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics",code!~"5..",le="0.4"}[3d])))
+              / clamp_min(sum(rate(http_server_request_duration_seconds_count{namespace="logiandes",pod=~"pedidos-.*",route!~"/salud|/listo|/metrics"}[3d])), 1e-9)
+          - record: slo:pedidos_error_ratio:rate5m
+            expr: slo:pedidos_malas:rate5m / clamp_min(slo:pedidos_total:rate5m, 1e-9)
+          # Presupuesto restante en 30 días (aprox. con la ventana disponible: retención de 7 d).
+          - record: slo:pedidos_presupuesto_restante
+            expr: 1 - (slo:pedidos_error_ratio:rate3d / 0.001)
+  alerting_rules.yml:
+    groups:
+      - name: slo-api-pedidos-alertas
+        rules:
+          # Página: consumo de 2 % del presupuesto en 1 h (tasa 14,4) confirmado en 5 min.
+          - alert: PresupuestoErrorConsumoRapido
+            expr: slo:pedidos_error_ratio:rate1h > (14.4 * 0.001) and slo:pedidos_error_ratio:rate5m > (14.4 * 0.001)
+            labels: { severidad: pagina, slo: SLO-1 }
+            annotations: { resumen: "API de pedidos consume el presupuesto 14,4x (2 % en 1 h)", runbook: "docs/runbooks/slo-api-pedidos.md#consumo-rapido" }
+          # Página: 5 % del presupuesto en 6 h (tasa 6) confirmado en 30 min.
+          - alert: PresupuestoErrorConsumoMedio
+            expr: slo:pedidos_error_ratio:rate6h > (6 * 0.001) and slo:pedidos_error_ratio:rate30m > (6 * 0.001)
+            labels: { severidad: pagina, slo: SLO-1 }
+            annotations: { resumen: "API de pedidos consume el presupuesto 6x (5 % en 6 h)", runbook: "docs/runbooks/slo-api-pedidos.md#consumo-medio" }
+          # Ticket: 10 % del presupuesto en 3 d (tasa 1) confirmado en 6 h.
+          - alert: PresupuestoErrorConsumoLento
+            expr: slo:pedidos_error_ratio:rate3d > 0.001 and slo:pedidos_error_ratio:rate6h > 0.001
+            labels: { severidad: ticket, slo: SLO-1 }
+            annotations: { resumen: "API de pedidos consume el presupuesto de forma sostenida", runbook: "docs/runbooks/slo-api-pedidos.md#consumo-lento" }
+          - alert: MensajesEnDLQ
+            expr: sum by (queue) (rabbitmq_detailed_queue_messages_ready{queue=~".*dlq.*"}) > 0
+            for: 1m
+            labels: { severidad: ticket }
+            annotations: { resumen: "Hay mensajes en la DLQ {{ $labels.queue }}", runbook: "docs/runbooks/mensajeria-dlq.md" }
