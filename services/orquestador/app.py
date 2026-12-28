@@ -21,7 +21,7 @@ import uuid
 
 from psycopg.types.json import Jsonb
 
-from comun.plataforma import iniciar_relevos, consumir, encolar, hilo, log, pool
+from comun.plataforma import consumir, encolar, hilo, iniciar_metricas, iniciar_relevos, log, pool, servir_consultas
 
 NS_SAGA = uuid.UUID("6f1c3a52-6b0e-4c8e-9a51-1a3d0c2b7e10")
 TIEMPO_LIMITE_S = int(os.environ.get("SAGA_TIEMPO_LIMITE_S", "300"))
@@ -189,6 +189,8 @@ def barrido():
 
 
 if __name__ == "__main__":
+    iniciar_metricas()
+    servir_consultas({})          # solo /salud y /listo para las sondas (Tarea 7)
     iniciar_relevos()
     hilo(barrido, "barrido")
     consumir({

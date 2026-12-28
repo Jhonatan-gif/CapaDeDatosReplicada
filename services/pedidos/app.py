@@ -13,7 +13,8 @@ import urllib.request
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from comun.plataforma import iniciar_relevos, consumir, evento, hilo, log, pool, responder_json
+from comun.plataforma import (MedirHTTP, consumir, evento, hilo, iniciar_metricas, iniciar_relevos, log, pool,
+                              responder_json)
 
 ZONAS = {"QUITO", "GUAYAQUIL", "CUENCA", "GALAPAGOS"}
 # Tarea 6: consultas internas a otros servicios, siempre a través de la malla (mTLS)
@@ -45,7 +46,7 @@ def consultar_interno(url):
         return 503, {"error": "servicio interno no disponible"}
 
 
-class Api(BaseHTTPRequestHandler):
+class Api(MedirHTTP, BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *args):   # sin registro por petición (50/s); el borde y la malla registran
@@ -68,11 +69,16 @@ class Api(BaseHTTPRequestHandler):
                                      "zona": f[3], "total": float(f[4]), "direccion": f[5],
                                      "observaciones": f[6], "creado_por": f[7]})
 
+    # /salud, /listo y la medición de cada solicitud: MedirHTTP (Tarea 7)
     def do_GET(self):
+        self._medir("GET", self._get)
+
+    def do_POST(self):
+        self._medir("POST", self._post)
+
+    def _get(self):
         url = urllib.parse.urlsplit(self.path)
         partes = [x for x in url.path.split("/") if x]
-        if url.path == "/salud":
-            return self._responder(200, {"estado": "ok"})
         if partes == ["pedidos"]:                       # GET /pedidos?id=<uuid>
             ids = urllib.parse.parse_qs(url.query).get("id")
             if not ids:
@@ -90,7 +96,7 @@ class Api(BaseHTTPRequestHandler):
             return self._responder(*consultar_interno(destino))
         self._responder(404, {"error": "ruta"})
 
-    def do_POST(self):
+    def _post(self):
         if self.path != "/pedidos":
             return self._responder(404, {"error": "ruta"})
         try:
@@ -135,6 +141,7 @@ def cancelar(db, sobre):
 
 
 if __name__ == "__main__":
+    iniciar_metricas()
     iniciar_relevos()
     hilo(lambda: consumir({"ConfirmarPedido": confirmar, "CancelarPedido": cancelar}), "consumidor")
     servidor = ThreadingHTTPServer(("0.0.0.0", 8080), Api)

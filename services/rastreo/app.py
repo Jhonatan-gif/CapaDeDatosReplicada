@@ -5,7 +5,7 @@ Evento:   PedidoConfirmado -> abre el seguimiento del despacho.
 """
 import uuid
 
-from comun.plataforma import iniciar_relevos, consumir, evento, log, pool, servir_consultas
+from comun.plataforma import iniciar_metricas, iniciar_relevos, consumir, evento, log, pool, servir_consultas
 
 
 def asignar(db, sobre):
@@ -64,6 +64,7 @@ def consultar_seguimiento(resto):
 
 
 if __name__ == "__main__":
+    iniciar_metricas()
     iniciar_relevos()
     servir_consultas({"/seguimiento/": consultar_seguimiento})
     consumir({"AsignarVehiculo": asignar, "LiberarVehiculo": liberar, "PedidoConfirmado": abrir_seguimiento})

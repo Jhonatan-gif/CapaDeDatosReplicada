@@ -9,6 +9,9 @@
 - Consumidor idempotente: registra el message_id en `mensajes_procesados` en la
   MISMA transacción que el efecto de negocio y confirma (ack) después del commit.
   Errores transitorios -> colas de reintento 5 s / 30 s / 2 min -> DLQ.
+- Tarea 7: métricas Prometheus en :9464 (duración HTTP, mensajes procesados, consumidores
+  conectados), sondas /salud (vida, sin dependencias externas) y /listo (disponibilidad), y
+  latencia del sistema externo simulada (SRI, correo) FUERA de la transacción.
 """
 import datetime as dt
 import json
@@ -27,12 +30,42 @@ import pika.exceptions
 import psycopg
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool, PoolTimeout
+from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
 SERVICIO = os.environ["SERVICIO"]
 COLA = f"{SERVICIO}.entrada"
 PREFETCH = int(os.environ.get("PREFETCH", "20"))
 REINTENTOS = ["5s", "30s", "2m"]          # colas de espera con TTL creciente
 PROB_DUPLICAR = float(os.environ.get("PROB_DUPLICAR", "0"))  # inyección de duplicados en el relevo
+# Tarea 7: tiempo de respuesta del sistema externo que invoca el consumidor (SRI, proveedor de
+# correo, optimizador de rutas). Se simula con una espera ANTES de abrir la transacción, para
+# no retener una conexión de PostgreSQL mientras se espera a un tercero.
+LATENCIA_EXTERNA_S = float(os.environ.get("LATENCIA_EXTERNA_MS", "0")) / 1000
+
+# ------------------------------------------------------------------ métricas (Tarea 7)
+_BUCKETS = (.005, .01, .025, .05, .1, .2, .3, .4, .6, .8, 1, 2, 5)
+HTTP_DURACION = Histogram("http_server_request_duration_seconds",
+                          "Duración de las solicitudes HTTP atendidas por el servicio",
+                          ["method", "route", "code"], buckets=_BUCKETS)
+MENSAJES = Counter("logiandes_mensajes_procesados", "Mensajes procesados por el consumidor",
+                   ["tipo", "resultado"])
+DURACION_MENSAJE = Histogram("logiandes_mensaje_duracion_seconds",
+                             "Tiempo de proceso de un mensaje (incluye la llamada externa)", buckets=_BUCKETS)
+CONSUMIDORES_CONECTADOS = Gauge("logiandes_consumidores_conectados",
+                                "Consumidores AMQP con basic_consume activo en este Pod")
+_estado = {"consume": False, "conectados": 0}
+_estado_lock = threading.Lock()
+
+
+def _conectados(delta):
+    with _estado_lock:
+        _estado["conectados"] += delta
+        CONSUMIDORES_CONECTADOS.set(_estado["conectados"])
+
+
+def iniciar_metricas(puerto=int(os.environ.get("PUERTO_METRICAS", "9464"))):
+    start_http_server(puerto)
+    log.info("métricas Prometheus en :%s/metrics", puerto)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -216,6 +249,7 @@ def consumir(manejadores):
     """Arranca CONSUMIDORES consumidores en competencia sobre <servicio>.entrada
     (cada uno con su conexión, su canal y su prefetch)."""
     n = int(os.environ.get("CONSUMIDORES", "1"))
+    _estado["consume"] = True
     for i in range(1, n):
         threading.Thread(target=_bucle_consumidor, args=(manejadores,), name=f"consumidor-{i + 1}",
                          daemon=True).start()
@@ -226,6 +260,7 @@ def consumir(manejadores):
 def _bucle_consumidor(manejadores):
     while True:
         conexion = None
+        conectado = False
         try:
             conexion = conectar("consumidor")
             canal = conexion.channel()
@@ -238,11 +273,15 @@ def _bucle_consumidor(manejadores):
 
             canal.basic_consume(COLA, al_recibir, auto_ack=False)
             log.info("consumiendo %s (prefetch=%s)", COLA, PREFETCH)
+            _conectados(+1)
+            conectado = True
             canal.start_consuming()
         except Exception as e:                # noqa: BLE001
             log.warning("consumidor interrumpido: %r; reconectando", e)
             time.sleep(1)
         finally:
+            if conectado:
+                _conectados(-1)
             try:
                 if conexion and conexion.is_open:
                     conexion.close()
@@ -267,7 +306,12 @@ def _procesar(ch, canal_pub, entrega, props, cuerpo, manejadores):
         return
 
     mid = uuid.UUID(sobre["id"])
+    inicio = time.perf_counter()
+    resultado = "ok"
     try:
+        # 1b. Llamada al sistema externo (simulada), fuera de la transacción
+        if LATENCIA_EXTERNA_S:
+            time.sleep(LATENCIA_EXTERNA_S * random.uniform(0.7, 1.3))
         # 2. Efecto de negocio + registro del message_id en UNA transacción
         with pool.connection() as db:
             with db.transaction():
@@ -285,9 +329,11 @@ def _procesar(ch, canal_pub, entrega, props, cuerpo, manejadores):
                     (mid, sobre["tipo"], entrega.redelivered),
                 )
                 log.info("duplicado descartado: %s %s", sobre["tipo"], mid)
+                resultado = "duplicado"
         # 3. ack solo después del commit
         ch.basic_ack(tag)
     except (ErrorTransitorio, psycopg.OperationalError, PoolTimeout) as e:
+        resultado = "reintento"
         intento = int((props.headers or {}).get("x-intento", 0))
         if intento < len(REINTENTOS):
             espera = REINTENTOS[intento]
@@ -306,8 +352,12 @@ def _procesar(ch, canal_pub, entrega, props, cuerpo, manejadores):
     except Exception:                                 # noqa: BLE001
         # Error no previsto: se devuelve a la cola; el delivery-limit de la cola
         # de quórum lo manda a la DLQ si se repite (mensaje «veneno»).
+        resultado = "error"
         log.exception("error no previsto en %s %s; nack con reencolado", sobre["tipo"], mid)
         ch.basic_nack(tag, requeue=True)
+    finally:
+        MENSAJES.labels(sobre["tipo"], resultado).inc()
+        DURACION_MENSAJE.observe(time.perf_counter() - inicio)
 
 
 
@@ -337,6 +387,55 @@ def responder_json(manejador, codigo, cuerpo):
     manejador.wfile.write(datos)
 
 
+def listo():
+    """Sonda de disponibilidad: PostgreSQL responde (consulta trivial, 2 s como máximo) y, si el
+    servicio consume, al menos un consumidor tiene basic_consume activo. NO se usa como sonda de
+    vida: si la base de datos cae, reiniciar los Pods no la arregla. Un pool ocupado no cuenta
+    como fallo (ver más abajo)."""
+    if _estado["consume"] and _estado["conectados"] < 1:
+        return 503, {"estado": "sin consumidores conectados a RabbitMQ"}
+    try:
+        with pool.connection(timeout=2) as db:
+            db.execute("SELECT 1")
+    except PoolTimeout:
+        # Pool ocupado = la base responde pero todas las conexiones del Pod están en uso por la
+        # carga. NO es motivo para sacar el Pod del balanceo: hacerlo concentra la carga en los
+        # demás y los satura en cascada (hallazgo de la rampa de la Tarea 7, ADR 0008).
+        return 200, {"estado": "listo (pool ocupado)", "consumidores": _estado["conectados"]}
+    except Exception as e:                            # noqa: BLE001
+        return 503, {"estado": f"base de datos no disponible: {type(e).__name__}"}
+    return 200, {"estado": "listo", "consumidores": _estado["conectados"]}
+
+
+def ruta_metrica(path):
+    """Ruta sin identificadores, para que la etiqueta de la métrica tenga cardinalidad baja."""
+    partes = [p for p in path.split("?")[0].split("/") if p]
+    return "/" + "/".join(p if i == 0 or p in ("factura", "seguimiento") else "{id}" for i, p in enumerate(partes))
+
+
+class MedirHTTP:
+    """Mezcla para BaseHTTPRequestHandler: mide cada solicitud (excepto las sondas) en
+    http_server_request_duration_seconds y responde /salud y /listo."""
+    SONDAS = ("/salud", "/listo")
+
+    def send_response(self, code, message=None):
+        self._codigo = code
+        super().send_response(code, message)
+
+    def _medir(self, metodo, atender):
+        ruta = self.path.split("?")[0]
+        if ruta == "/salud":
+            return responder_json(self, 200, {"estado": "ok"})
+        if ruta == "/listo":
+            return responder_json(self, *listo())
+        inicio = time.perf_counter()
+        self._codigo = 500
+        try:
+            atender()
+        finally:
+            HTTP_DURACION.labels(metodo, ruta_metrica(ruta), str(self._codigo)).observe(time.perf_counter() - inicio)
+
+
 def servir_consultas(rutas, puerto=8080):
     """API interna de solo lectura (GET) dentro de la malla.
 
@@ -346,15 +445,16 @@ def servir_consultas(rutas, puerto=8080):
     """
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-    class Consultas(BaseHTTPRequestHandler):
+    class Consultas(MedirHTTP, BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
         def log_message(self, fmt, *args):
-            log.info("http %s", fmt % args)
+            pass                     # sin registro por petición: lo registra el sidecar
 
         def do_GET(self):
-            if self.path == "/salud":
-                return responder_json(self, 200, {"estado": "ok"})
+            self._medir("GET", self._get)
+
+        def _get(self):
             for prefijo, funcion in rutas.items():
                 if self.path.startswith(prefijo):
                     codigo, cuerpo = funcion(self.path[len(prefijo):])

@@ -12,7 +12,7 @@ import os
 import random
 import uuid
 
-from comun.plataforma import ErrorTransitorio, iniciar_relevos, consumir, evento, pool, servir_consultas
+from comun.plataforma import ErrorTransitorio, consumir, evento, iniciar_metricas, iniciar_relevos, pool, servir_consultas
 
 PROB_FALLO = float(os.environ.get("PROB_FALLO_TRANSITORIO", "0"))
 
@@ -60,6 +60,7 @@ def consultar_factura(resto):
 
 
 if __name__ == "__main__":
+    iniciar_metricas()
     iniciar_relevos()
     servir_consultas({"/facturas/": consultar_factura})
     consumir({"EmitirFactura": emitir, "AnularFactura": anular})
