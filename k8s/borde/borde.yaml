@@ -1,0 +1,88 @@
+# Borde único de LogiAndes: Nginx + ModSecurity + OWASP CRS 4 (imagen owasp/modsecurity-crs:nginx).
+# - En la malla (sidecar) con identidad propia: spiffe://cluster.local/ns/borde/sa/gateway.
+#   Es la ÚNICA identidad autorizada a invocar a pedidos (k8s/seguridad/autorizacion.yaml).
+# - El puerto público 8443 (TLS del borde) NO pasa por el sidecar (excludeInboundPorts): los
+#   clientes externos no tienen certificado de la malla. La salida hacia pedidos sí (mTLS).
+# - Service NodePort 30443 con externalTrafficPolicy Local: Nginx ve la IP real del cliente,
+#   necesaria para la limitación de tasa por IP.
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: gateway, namespace: borde }
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: borde, namespace: borde, labels: { app: borde } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: borde } }
+  template:
+    metadata:
+      labels: { app: borde }
+      annotations:
+        traffic.sidecar.istio.io/excludeInboundPorts: "8443"
+        sidecar.istio.io/proxyCPU: "20m"
+        sidecar.istio.io/proxyMemory: "48Mi"
+    spec:
+      serviceAccountName: gateway
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 101, runAsGroup: 101, fsGroup: 101, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: nginx
+          image: owasp/modsecurity-crs:nginx
+          imagePullPolicy: IfNotPresent
+          env:
+            # Paso 1: primero DetectionOnly con tráfico legítimo, después On (bloqueo)
+            - { name: MODSEC_RULE_ENGINE, valueFrom: { configMapKeyRef: { name: waf-modo, key: MODSEC_RULE_ENGINE } } }
+            - { name: PARANOIA, value: "1" }
+            - { name: BLOCKING_PARANOIA, value: "1" }
+            - { name: DETECTION_PARANOIA, value: "2" }   # PL2 se registra sin bloquear (ADR-0007c)
+            - { name: ANOMALY_INBOUND, value: "5" }
+            - { name: ANOMALY_OUTBOUND, value: "4" }
+            - { name: ALLOWED_METHODS, value: "GET HEAD POST OPTIONS" }
+            - { name: MODSEC_AUDIT_ENGINE, value: "RelevantOnly" }
+            - { name: MODSEC_AUDIT_LOG_FORMAT, value: "JSON" }
+            - { name: MODSEC_AUDIT_LOG, value: "/dev/stdout" }
+            - { name: MODSEC_AUDIT_LOG_PARTS, value: "AHZ" }   # sin B: no registrar Authorization ni cookies
+            - { name: MODSEC_RESP_BODY_ACCESS, value: "off" }
+            - { name: ACCESSLOG, value: "/dev/null" }
+            - { name: METRICSLOG, value: "/dev/null" }
+            - { name: ERRORLOG, value: "/dev/stderr" }
+            - { name: LOGLEVEL, value: "warn" }
+            - { name: NGINX_ALWAYS_TLS_REDIRECT, value: "off" }
+          ports: [{ name: https, containerPort: 8443 }]
+          readinessProbe: { tcpSocket: { port: 8443 }, periodSeconds: 10 }
+          resources:
+            requests: { cpu: 100m, memory: 96Mi }
+            limits: { memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: conf, mountPath: /etc/nginx/templates/conf.d/default.conf.template, subPath: default.conf.template }
+            - { name: conf, mountPath: /etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf, subPath: exclusiones-antes-crs.conf }
+            - { name: conf, mountPath: /etc/modsecurity.d/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf, subPath: exclusiones-despues-crs.conf }
+            - { name: tls, mountPath: /etc/nginx/tls, readOnly: true }
+            - { name: ca, mountPath: /etc/nginx/ca, readOnly: true }
+      volumes:
+        - { name: conf, configMap: { name: borde-conf } }
+        - { name: tls, secret: { secretName: borde-tls, defaultMode: 0440 } }
+        - { name: ca, configMap: { name: ca-laboratorio } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: borde, namespace: borde, labels: { app: borde } }
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector: { app: borde }
+  ports: [{ name: https, port: 443, targetPort: 8443, nodePort: 30443 }]
+---
+# El sidecar del borde solo conoce (y solo puede alcanzar) a pedidos y a Keycloak
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata: { name: borde, namespace: borde }
+spec:
+  egress:
+    - hosts:
+        - "logiandes/pedidos.logiandes.svc.cluster.local"
+        - "identidad/keycloak.identidad.svc.cluster.local"
+        - "istio-system/*"

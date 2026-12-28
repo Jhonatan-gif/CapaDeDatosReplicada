@@ -1,0 +1,201 @@
+# Borde de LogiAndes (Tarea 6): Nginx + ModSecurity v3 + OWASP CRS 4.
+# Reemplaza /etc/nginx/templates/conf.d/default.conf.template de owasp/modsecurity-crs:nginx.
+# ModSecurity está activo en todo el bloque http (conf.d/modsecurity.conf de la imagen);
+# su modo (DetectionOnly / On) y el nivel de paranoia vienen de variables del Deployment.
+
+# ---------------------------------------------------------------- limitación de tasa por IP
+# API: 20 solicitudes/s sostenidas por IP con ráfaga de 40 (≈ 10 veces el pico real de un
+# cliente corporativo; ver ADR-0007b). Identidad (login y token): 5/s con ráfaga de 20,
+# más estricto para frenar fuerza bruta. Exceso -> 429.
+limit_req_zone  $binary_remote_addr zone=api_por_ip:10m      rate=20r/s;
+limit_req_zone  $binary_remote_addr zone=identidad_por_ip:10m rate=5r/s;
+limit_conn_zone $binary_remote_addr zone=conexiones_por_ip:10m;
+limit_req_status  429;
+limit_conn_status 429;
+limit_req_log_level warn;
+
+more_set_headers 'Server: logiandes-borde';
+
+# Las respuestas 401 del sidecar traen WWW-Authenticate con la URL interna del servicio
+# (pedidos.logiandes.svc.cluster.local): se oculta y se reemplaza por una neutra.
+map $upstream_status $autenticar_neutro {
+  401     'Bearer realm="logiandes", error="invalid_token"';
+  default "";
+}
+server_tokens off;
+
+log_format borde_json escape=json '{"ts":"$time_iso8601","id":"$request_id","ip":"$remote_addr",'
+  '"host":"$host","metodo":"$request_method","uri":"$request_uri","estado":$status,'
+  '"bytes":$body_bytes_sent,"t":$request_time,"t_upstream":"$upstream_response_time",'
+  '"limite":"$limit_req_status","tls":"$ssl_protocol","ua":"$http_user_agent"}';
+
+
+# Cualquier nombre distinto de los publicados: se corta el TLS (sin certificado por defecto)
+server {
+  listen 8443 ssl default_server;
+  ssl_reject_handshake on;
+}
+
+# ---------------------------------------------------------------- API
+server {
+  listen 8443 ssl;
+  http2 on;
+  server_name api.logiandes.local;
+
+  ssl_certificate     /etc/nginx/tls/tls.crt;
+  ssl_certificate_key /etc/nginx/tls/tls.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;
+  ssl_session_cache shared:TLS_API:10m;
+  ssl_session_tickets off;
+
+  access_log /dev/stdout borde_json;
+  client_max_body_size 64k;
+
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Cache-Control "no-store" always;
+  add_header X-Request-Id $request_id always;
+
+  limit_req  zone=api_por_ip burst=40 nodelay;
+  limit_conn conexiones_por_ip 50;
+
+  # Las ubicaciones con nombre tienen sus propios add_header, que anulan los del server:
+  # por eso cada una repite HSTS y las cabeceras de seguridad.
+  error_page 401 @e401;
+  error_page 403 @e403;
+  error_page 429 @e429;
+  location @e401 {
+    default_type application/json;
+    add_header WWW-Authenticate 'Bearer realm="logiandes"' always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Cache-Control "no-store" always;
+    add_header X-Request-Id $request_id always;
+    return 401 '{"error":"no autenticado","detalle":"se requiere un token Bearer"}';
+  }
+  location @e403 {
+    default_type application/json;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Cache-Control "no-store" always;
+    add_header X-Request-Id $request_id always;
+    return 403 '{"error":"prohibido"}';
+  }
+  location @e429 {
+    default_type application/json;
+    add_header Retry-After 1 always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Cache-Control "no-store" always;
+    add_header X-Request-Id $request_id always;
+    return 429 '{"error":"demasiadas solicitudes","detalle":"límite por IP superado"}';
+  }
+
+  location = /salud {
+    default_type application/json;
+    return 200 '{"estado":"ok"}';
+  }
+
+  # /api/pedidos... -> servicio pedidos (malla). El JWT se valida en el sidecar de pedidos
+  # (firma JWKS, iss, aud, exp y rol). Aquí solo se corta pronto lo que ni siquiera trae
+  # un token Bearer, para responder 401 (Istio respondería 403 a la falta de token).
+  location /api/ {
+    if ($http_authorization !~* "^Bearer [A-Za-z0-9._~+/=-]+$") { return 401; }
+    rewrite ^/api/(.*)$ /$1 break;
+    proxy_pass http://pedidos.logiandes.svc.cluster.local:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host pedidos.logiandes.svc.cluster.local;
+    proxy_set_header X-Request-Id $request_id;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+    # cabeceras de identidad que SOLO puede poner el sidecar tras validar el JWT
+    proxy_set_header x-jwt-usuario "";
+    proxy_set_header x-jwt-cliente "";
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 10s;
+    # No revelar detalles internos de la malla
+    proxy_hide_header WWW-Authenticate;
+    proxy_hide_header x-envoy-upstream-service-time;
+    add_header WWW-Authenticate $autenticar_neutro always;
+    # (un add_header en la location anula la herencia de los del server: se repiten)
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Cache-Control "no-store" always;
+    add_header X-Request-Id $request_id always;
+    # Las respuestas 401/403 del sidecar (JWT inválido, rol insuficiente) se devuelven tal cual
+  }
+
+  location / {
+    default_type application/json;
+    return 404 '{"error":"ruta"}';
+  }
+}
+
+# ---------------------------------------------------------------- Identidad (Keycloak)
+server {
+  listen 8443 ssl;
+  http2 on;
+  server_name auth.logiandes.local;
+
+  ssl_certificate     /etc/nginx/tls/tls.crt;
+  ssl_certificate_key /etc/nginx/tls/tls.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_session_cache shared:TLS_AUTH:10m;
+  ssl_session_tickets off;
+
+  access_log /dev/stdout borde_json;
+  client_max_body_size 64k;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  add_header X-Request-Id $request_id always;
+
+  limit_req  zone=identidad_por_ip burst=20 nodelay;
+  limit_conn conexiones_por_ip 30;
+
+  error_page 403 @e403;
+  error_page 429 @e429;
+  location @e403 {
+    default_type application/json;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Request-Id $request_id always;
+    return 403 '{"error":"prohibido"}';
+  }
+  location @e429 {
+    default_type application/json;
+    add_header Retry-After 1 always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Request-Id $request_id always;
+    return 429 '{"error":"demasiadas solicitudes","detalle":"límite por IP superado"}';
+  }
+
+  # La consola de administración y el realm maestro NO se publican
+  location /admin/          { return 403; }
+  location /realms/master/  { return 403; }
+
+  location ~ ^/(realms/logiandes/|resources/) {
+    proxy_pass https://keycloak.identidad.svc.cluster.local:8443;
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate /etc/nginx/ca/ca.crt;
+    proxy_ssl_name keycloak.identidad.svc;
+    proxy_ssl_server_name on;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Port 443;
+    proxy_buffer_size 16k;
+    proxy_buffers 8 16k;
+  }
+
+  location / {
+    default_type application/json;
+    return 404 '{"error":"ruta"}';
+  }
+}
