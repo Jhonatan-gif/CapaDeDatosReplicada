@@ -48,7 +48,7 @@ Todas las cifras salen de `storage/evidencias/` y se reproducen con `storage/scr
 
 | ID | Pilar | Hallazgo | Severidad | Acción | Tarea |
 |---|---|---|---|---|---|
-| R-25 | Seguridad | MinIO/KES comunitarios sin parches futuros (ADR-0007; registrado como 0006 en entregable-4) | MRI | Vigilar avisos de seguridad; evaluar S3 + KES o licencia comercial antes de producción | PF |
+| R-25 | Seguridad | MinIO/KES comunitarios sin parches futuros (ADR-0005b; 0006 en entregable-4 y 0007 en entregable-5) | MRI | Vigilar avisos de seguridad; evaluar S3 + KES o licencia comercial antes de producción | PF |
 | R-26 | Fiabilidad | Vault en un solo nodo: su sellado o pérdida deja inaccesibles todos los objetos | HRI | 3 nodos Raft en 3 AZ; instantánea diaria en us-east-2 y en Ecuador; simulacro de desellado trimestral | T5 / PF |
 | R-27 | Excelencia operativa | El token raíz de Vault se conserva en el laboratorio | MRI | Revocarlo tras la configuración y usar `operator generate-root` solo en emergencias | PF |
 | R-28 | Fiabilidad | La cuota se aplica con retraso (sobrepaso de hasta 2,3× en la prueba) | LRI | Alerta al 80 % de la cuota y margen en el dimensionamiento | T6 |

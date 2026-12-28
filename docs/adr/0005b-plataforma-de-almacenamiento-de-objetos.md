@@ -1,6 +1,6 @@
-# ADR 0007 · Plataforma y versiones del almacenamiento de objetos y del KMS
+# ADR 0005b · Plataforma y versiones del almacenamiento de objetos y del KMS
 
-> **Nota de numeración (Tarea 5):** este ADR se registró en la Tarea 4 como 0006 (etiqueta `entregable-4`). Se renumeró a 0007 porque el enunciado de la Tarea 5 reserva el número 0006 para `0006-coordinacion-saga.md`. El contenido no cambió.
+> **Nota de numeración:** este ADR se registró en la Tarea 4 como 0006 (etiqueta `entregable-4`), en la Tarea 5 pasó a 0007 (etiqueta `entregable-5`) y en la Tarea 6 pasa a **0005b**, porque los enunciados reservan 0006 (SAGA) y 0007 (malla de servicios). Desde ahora los números sin sufijo son los que pide el curso y los ADR complementarios llevan letra (0005b complementa al 0005). El contenido no cambió.
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-12-26

@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptado · Tarea 5 (26-12-2026)
 - **Decisores:** equipo de arquitectura de LogiAndes (autor: J. Tipán)
-- **Relacionado con:** ADR-0001 (estilo: servicios con integración por eventos y outbox), ADR-0004 (replicación síncrona por quórum), Tarea 5 (`services/`, `messaging/`), ADR-0007 (plataforma de almacenamiento; el número 0006 se usó en `entregable-4`)
+- **Relacionado con:** ADR-0001 (estilo: servicios con integración por eventos y outbox), ADR-0004 (replicación síncrona por quórum), Tarea 5 (`services/`, `messaging/`), ADR-0005b (plataforma de almacenamiento; el número 0006 se usó en `entregable-4`)
 
 ## Contexto
 
