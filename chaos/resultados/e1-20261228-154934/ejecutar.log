@@ -1,0 +1,39 @@
+flota: CUENCA 0/16000, GUAYAQUIL 0/24000, QUITO 0/24000
+== 15:49:42 k6 caos-e1 (caos-e1) -> load/resultados/caos-e1-20261228-154935
+== 15:53:50 k6 terminó (4 min); observando 60s más
+replicas_listas: 5 series
+replicas_deseadas_hpa: 5 series
+rps_pedidos_por_pod: 4 series
+rps_pedidos_total: 1 series
+p95_servidor_post_s: 1 series
+k6_p95_s: 1 series
+k6_solicitudes_por_s: 1 series
+k6_errores_por_s: 1 series
+k6_por_codigo_por_s: 5 series
+colas_listos: 5 series
+colas_sin_confirmar: 5 series
+keda_valor_metrica: 0 series
+cpu_app_por_pod: 17 series
+cpu_proxy_por_pod: 16 series
+mem_app_por_pod: 20 series
+cpu_borde: 2 series
+mensajes_por_s_servicio: 5 series
+pods_pending: 1 series
+cpu_nodo_fraccion: 1 series
+cpu_solicitada_nodo: 1 series
+== Resultados en load/resultados/caos-e1-20261228-154935
+{
+ "perfil": "caos-e1",
+ "solicitudes_api": null,
+ "tasa_media_por_s": null,
+ "p50_ms": null,
+ "p95_ms": null,
+ "p99_ms": null,
+ "max_ms": null,
+ "tasa_error": null,
+ "errores": null,
+ "tokens_pedidos": null,
+ "vus_max": 142,
+ "iteraciones_descartadas": 166,
+ "umbrales": {}
+}

@@ -1,0 +1,12 @@
+1798491079 15:51:19 E1 inicio: pedidos listos=4/4
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pedidos-5f5f8d89fc-9bwxh" force deleted from logiandes namespace
+pod "pedidos-5f5f8d89fc-n7lxm" force deleted from logiandes namespace
+pod "orquestador-5f4599698-25k5x" force deleted from logiandes namespace
+1798491291 15:54:52 E1 recuperado: Pods de pedidos 2/2 listos=4 de 4 tras ~80 s
+NAME                       READY   STATUS    RESTARTS      AGE     IP             NODE                      NOMINATED NODE   READINESS GATES
+pedidos-5f5f8d89fc-pv6m9   2/2     Running   0             2m34s   10.244.0.21    logiandes-control-plane   <none>           <none>
+pedidos-5f5f8d89fc-qp7ss   2/2     Running   0             2m38s   10.244.0.22    logiandes-control-plane   <none>           <none>
+pedidos-5f5f8d89fc-z62tl   2/2     Running   1 (24m ago)   52m     10.244.0.213   logiandes-control-plane   <none>           <none>
+pedidos-5f5f8d89fc-zmjbp   2/2     Running   0             19m     10.244.0.249   logiandes-control-plane   <none>           <none>
+1798491308 15:55:08 carga terminada

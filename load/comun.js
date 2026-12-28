@@ -10,7 +10,7 @@ import { check } from 'k6';
 const SECRETO = open('/secretos/cliente_farmasur').trim();
 const NODO = __ENV.NODO || '172.19.0.7';
 const KC = 'https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token';
-const API = 'https://api.logiandes.local/api/pedidos';
+export const API = 'https://api.logiandes.local/api/pedidos';
 
 // SLO heredados de la Tarea 1: p95 de escritura < 400 ms; errores < 0,1 %
 export const umbrales = {
@@ -37,7 +37,7 @@ let token = null;
 let tokenHasta = 0;
 const misPedidos = [];
 
-function obtenerToken() {
+export function obtenerToken() {
   if (token && Date.now() < tokenHasta) return token;
   const r = http.post(KC, { grant_type: 'client_credentials', client_id: 'integracion-farmasur', client_secret: SECRETO },
     { tags: { name: 'token', api: 'no' }, timeout: '10s' });
@@ -46,12 +46,12 @@ function obtenerToken() {
     token = j.access_token;
     tokenHasta = Date.now() + (j.expires_in - 60) * 1000;
   } else {
-    token = null;
+    console.log(`TOKEN fallo ${r.status} ${String(r.body).slice(0, 120)}`); token = null;
   }
   return token;
 }
 
-function pedidoAleatorio() {
+export function pedidoAleatorio() {
   // 2 % de clientes morosos: facturación rechaza y la SAGA compensa (libera el vehículo)
   const cliente = Math.random() < 0.02 ? 'MOROSO-' + elegir(CLIENTES) : elegir(CLIENTES);
   const p = { cliente, zona: elegir(ZONAS), total: Math.round((20 + Math.random() * 1980) * 100) / 100,

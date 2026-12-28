@@ -1,0 +1,12 @@
+HUMO POST 201 {"pedido_id": "b3d42fe7-ffe6-43db-98d0-2fdc8db5a132", "estado": "PENDIENTE"}" source=console
+HUMO pedido b3d42fe7-ffe6-43db-98d0-2fdc8db5a132 estado CONFIRMADO en 4004 ms" source=console
+HUMO factura 200 {"pedido_id": "b3d42fe7-ffe6-43db-98d0-2fdc8db5a132", "numero": "001-001-000133302", "estado": "EMITIDA", "total": 1897.82, "emitida_en": "2026-12-28 20:49:14.252440+00:00"}" source=console
+HUMO RESULTADO OK pedido_id=b3d42fe7-ffe6-43db-98d0-2fdc8db5a132" source=console
+     que      |   estado   |        actualizada_en         
+--------------+------------+-------------------------------
+ saga         | CONFIRMADO | 2026-12-28 20:49:14.804856+00
+ factura      | EMITIDA    | 2026-12-28 20:49:14.25244+00
+ notificacion | 2          | 2026-12-28 20:49:15.030976+00
+ seguimiento  | 1          | 2026-12-28 20:49:14.856893+00
+(4 rows)
+

@@ -1,0 +1,21 @@
+Verificación en PostgreSQL de los pedidos confirmados al cliente (201) durante la corrida de caos (E2 y E3)
+confirmados_al_cliente|1648
+perdidos_en_bd|0
+saga_no_final|0
+saga_confirmadas|1349
+saga_canceladas|299
+facturas_emitidas_de_confirmadas|1349
+facturas_duplicadas|0
+notificaciones_pedidos|1648
+
+Huecos sin respuestas 201 (> 3 s) vistos por el cliente:
+UTC 20:37:42 -> 20:38:25 (43 s)
+UTC 20:40:16 -> 20:40:30 (14 s)
+UTC 20:41:24 -> 20:41:33 (9 s)
+UTC 20:42:41 -> 20:42:55 (14 s)
+UTC 20:43:40 -> 20:43:48 (8 s)
+UTC 20:44:23 -> 20:44:31 (8 s)
+UTC 20:44:31 -> 20:44:35 (4 s)
+UTC 20:44:58 -> 20:45:07 (9 s)
+UTC 20:45:17 -> 20:45:36 (19 s)
+UTC 20:45:36 -> 20:46:31 (55 s)

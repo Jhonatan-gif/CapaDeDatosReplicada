@@ -1,0 +1,15 @@
+{
+ "perfil": "caos",
+ "solicitudes_api": null,
+ "tasa_media_por_s": null,
+ "p50_ms": null,
+ "p95_ms": null,
+ "p99_ms": null,
+ "max_ms": null,
+ "tasa_error": null,
+ "errores": null,
+ "tokens_pedidos": null,
+ "vus_max": 150,
+ "iteraciones_descartadas": 307,
+ "umbrales": {}
+}

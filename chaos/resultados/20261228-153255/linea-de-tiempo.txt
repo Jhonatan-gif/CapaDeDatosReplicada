@@ -1,0 +1,22 @@
+1798490096 15:34:56 E1 inicio: réplicas pedidos=4
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "pedidos-5f5f8d89fc-d79f6" force deleted from logiandes namespace
+pod "pedidos-5f5f8d89fc-knb5m" force deleted from logiandes namespace
+pod "orquestador-5f4599698-d69wv" force deleted from logiandes namespace
+1798490108 15:35:09 E1 recuperado: pedidos listos=4/4
+1798490260 15:37:40 E2 inicio: primario=pg3 -> docker kill -s KILL
+pg3
+1798490288 15:38:08 E2 nuevo primario=pg2
+1798490289 15:38:09 E2 escritura posible en pg2
+pg3
+1798490412 15:40:12 E2 pg3 reiniciado (se reincorpora como réplica)
+1798490495 15:41:35 E3 inicio: facturación pausada en 0
+scaledobject.keda.sh/facturacion annotated
+1798490532 15:42:12 E3 réplicas facturación=
+1798490575 15:42:55 E3 réplicas facturación=
+1798490606 15:43:26 E3 réplicas facturación=
+1798490638 15:43:58 E3 réplicas facturación=
+scaledobject.keda.sh/facturacion annotated
+1798490642 15:44:02 E3 facturación reanudada
+1798491066 15:51:06 carga terminada
+Error: Provided config file /etc/patroni.yml not existing or no read rights. Check the -c/--config-file parameter

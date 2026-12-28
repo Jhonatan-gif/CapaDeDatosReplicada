@@ -1,0 +1,9 @@
+Verificación a las 15:56:56 (≈ 2 min después de terminar la carga)
+confirmados_al_cliente|1728
+perdidos_en_bd|0
+saga_no_final|0
+saga_confirmadas|1409
+saga_canceladas|319
+facturas_emitidas_de_confirmadas|1409
+facturas_duplicadas|0
+notificaciones_pedidos|1728
