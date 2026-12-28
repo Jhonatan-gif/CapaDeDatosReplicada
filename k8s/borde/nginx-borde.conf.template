@@ -7,9 +7,22 @@
 # API: 20 solicitudes/s sostenidas por IP con ráfaga de 40 (≈ 10 veces el pico real de un
 # cliente corporativo; ver ADR-0007b). Identidad (login y token): 5/s con ráfaga de 20,
 # más estricto para frenar fuerza bruta. Exceso -> 429.
-limit_req_zone  $binary_remote_addr zone=api_por_ip:10m      rate=20r/s;
-limit_req_zone  $binary_remote_addr zone=identidad_por_ip:10m rate=5r/s;
-limit_conn_zone $binary_remote_addr zone=conexiones_por_ip:10m;
+# Tarea 7: el generador de carga k6 del laboratorio (IP fija 172.19.0.250 en la red «kind»)
+# queda fuera de la limitación por IP; si no, el borde lo cortaría a 20 r/s y no se podría
+# medir el escalado. El WAF, el TLS y el JWT se le siguen aplicando. Una clave vacía hace que
+# limit_req/limit_conn no cuenten la solicitud. En producción no hay excepciones por IP: las
+# pruebas de carga se lanzan desde varios orígenes o contra un entorno de pruebas.
+geo $limitar_por_ip {
+  default        1;
+  172.19.0.250/32 0;
+}
+map $limitar_por_ip $clave_limite {
+  0 "";
+  1 $binary_remote_addr;
+}
+limit_req_zone  $clave_limite zone=api_por_ip:10m      rate=20r/s;
+limit_req_zone  $clave_limite zone=identidad_por_ip:10m rate=5r/s;
+limit_conn_zone $clave_limite zone=conexiones_por_ip:10m;
 limit_req_status  429;
 limit_conn_status 429;
 limit_req_log_level warn;

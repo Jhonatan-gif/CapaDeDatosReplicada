@@ -20,10 +20,10 @@ docker network connect --ip 10.0.11.60 logiandes_red_app logiandes-control-plane
 docker network connect --ip 10.0.13.60 logiandes_red_mensajeria logiandes-control-plane 2>/dev/null || true
 
 # 4. Imágenes (docker save de una sola plataforma: kind load falla con imágenes multiplataforma)
-(cd services && docker build -q -t logiandes/servicios:1.1 .)
+(cd services && docker build -q -t logiandes/servicios:1.3 .)
 (cd k8s/pruebas && docker build -q -t logiandes/pruebas-seguridad:1.0 .)
 TMP=$(mktemp -d)
-for i in logiandes/servicios:1.1 owasp/modsecurity-crs:nginx quay.io/keycloak/keycloak:26.4 curlimages/curl:latest; do
+for i in logiandes/servicios:1.3 owasp/modsecurity-crs:nginx quay.io/keycloak/keycloak:26.4 curlimages/curl:latest; do
   docker save --platform linux/amd64 -o "$TMP/img.tar" "$i" && kind load image-archive "$TMP/img.tar" --name logiandes
 done
 

@@ -38,6 +38,13 @@
       "read": "^$",
       "topic_write": "^$",
       "etiquetas": "monitoring"
+    },
+    "svc-keda": {
+      "configure": "^$",
+      "write": "^$",
+      "read": "^$",
+      "topic_write": "^$",
+      "etiquetas": "monitoring"
     }
   }
 }

@@ -1,0 +1,86 @@
+{
+  "_nota": "Requests, limits y parámetros por servicio (Tarea 7). Recursos dimensionados con la carga moderada (15 sol/s, 6 min) de scaling/evidencias/paso1-dimensionamiento-20261228/: request de CPU ≈ p95 observado por Pod redondeado hacia arriba (pedidos con margen para que el HPA al 60 % no escale con la carga media); memoria 64Mi ≈ 1,3 × máx. observado (34–48 MiB); límite de CPU 1 núcleo (techo de un proceso Python por el GIL). Regenerar con: node k8s/base/generar-servicios.js",
+  "imagen": "logiandes/servicios:1.3",
+  "servicios": {
+    "pedidos": {
+      "autoescala": "hpa",
+      "service": true,
+      "cpu": "150m",
+      "mem": "64Mi",
+      "memLim": "256Mi",
+      "cpuLim": "1",
+      "proxyCpu": "75m",
+      "proxyMem": "64Mi",
+      "env": {
+        "CONSUMIDORES": "2",
+        "RELEVOS": "2",
+        "PG_POOL_MAX": "5"
+      }
+    },
+    "orquestador": {
+      "autoescala": "keda",
+      "service": false,
+      "cpu": "150m",
+      "mem": "64Mi",
+      "memLim": "256Mi",
+      "cpuLim": "1",
+      "proxyCpu": "100m",
+      "proxyMem": "64Mi",
+      "env": {
+        "CONSUMIDORES": "4",
+        "RELEVOS": "2",
+        "PG_POOL_MAX": "6",
+        "SAGA_TIEMPO_LIMITE_S": "300"
+      }
+    },
+    "rastreo": {
+      "autoescala": "keda",
+      "service": true,
+      "cpu": "125m",
+      "mem": "64Mi",
+      "memLim": "256Mi",
+      "cpuLim": "1",
+      "proxyCpu": "80m",
+      "proxyMem": "64Mi",
+      "env": {
+        "CONSUMIDORES": "2",
+        "PREFETCH": "10",
+        "PG_POOL_MAX": "4",
+        "LATENCIA_EXTERNA_MS": "50"
+      }
+    },
+    "facturacion": {
+      "autoescala": "keda",
+      "service": true,
+      "cpu": "75m",
+      "mem": "64Mi",
+      "memLim": "256Mi",
+      "cpuLim": "1",
+      "proxyCpu": "50m",
+      "proxyMem": "64Mi",
+      "env": {
+        "CONSUMIDORES": "2",
+        "PREFETCH": "10",
+        "PG_POOL_MAX": "4",
+        "LATENCIA_EXTERNA_MS": "200",
+        "PROB_FALLO_TRANSITORIO": "0.03"
+      }
+    },
+    "notificaciones": {
+      "autoescala": "keda",
+      "service": false,
+      "cpu": "50m",
+      "mem": "64Mi",
+      "memLim": "256Mi",
+      "cpuLim": "1",
+      "proxyCpu": "50m",
+      "proxyMem": "64Mi",
+      "env": {
+        "CONSUMIDORES": "2",
+        "PREFETCH": "10",
+        "PG_POOL_MAX": "3",
+        "LATENCIA_EXTERNA_MS": "100"
+      }
+    }
+  }
+}
