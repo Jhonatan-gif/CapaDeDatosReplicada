@@ -325,3 +325,43 @@ def hilo(objetivo, nombre):
     t = threading.Thread(target=bucle, name=nombre, daemon=True)
     t.start()
     return t
+
+
+# ------------------------------------------------------------------ HTTP (Tarea 6)
+def responder_json(manejador, codigo, cuerpo):
+    datos = json.dumps(cuerpo, default=str).encode()
+    manejador.send_response(codigo)
+    manejador.send_header("Content-Type", "application/json")
+    manejador.send_header("Content-Length", str(len(datos)))
+    manejador.end_headers()
+    manejador.wfile.write(datos)
+
+
+def servir_consultas(rutas, puerto=8080):
+    """API interna de solo lectura (GET) dentro de la malla.
+
+    `rutas` = {prefijo: funcion(resto_de_la_ruta) -> (codigo, cuerpo)}. La autenticación
+    y la autorización NO están aquí: las aplica el sidecar de Istio (mTLS estricto y
+    AuthorizationPolicy por identidad, k8s/seguridad/autorizacion.yaml).
+    """
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class Consultas(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt, *args):
+            log.info("http %s", fmt % args)
+
+        def do_GET(self):
+            if self.path == "/salud":
+                return responder_json(self, 200, {"estado": "ok"})
+            for prefijo, funcion in rutas.items():
+                if self.path.startswith(prefijo):
+                    codigo, cuerpo = funcion(self.path[len(prefijo):])
+                    return responder_json(self, codigo, cuerpo)
+            responder_json(self, 404, {"error": "ruta"})
+
+    servidor = ThreadingHTTPServer(("0.0.0.0", puerto), Consultas)
+    servidor.daemon_threads = True
+    hilo(servidor.serve_forever, "http")
+    log.info("API interna de consultas en :%s (%s)", puerto, ", ".join(rutas))

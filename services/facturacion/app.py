@@ -10,8 +10,9 @@ Fallos simulados para la prueba:
 """
 import os
 import random
+import uuid
 
-from comun.plataforma import ErrorTransitorio, iniciar_relevos, consumir, evento
+from comun.plataforma import ErrorTransitorio, iniciar_relevos, consumir, evento, pool, servir_consultas
 
 PROB_FALLO = float(os.environ.get("PROB_FALLO_TRANSITORIO", "0"))
 
@@ -44,6 +45,21 @@ def anular(db, sobre):
            {"pedido_id": pid, "numero": f[0] if f else None}, sobre["saga_id"])
 
 
+def consultar_factura(resto):
+    """GET /facturas/<pedido_id> (Tarea 6): solo la invoca el servicio de pedidos."""
+    try:
+        pid = uuid.UUID(resto.strip("/"))
+    except ValueError:
+        return 400, {"error": "id inválido"}
+    with pool.connection() as db:
+        f = db.execute("SELECT numero, estado, total, emitida_en FROM facturas WHERE pedido_id = %s"
+                       " ORDER BY emitida_en DESC LIMIT 1", (pid,)).fetchone()
+    if not f:
+        return 404, {"error": "sin factura"}
+    return 200, {"pedido_id": str(pid), "numero": f[0], "estado": f[1], "total": float(f[2]), "emitida_en": f[3]}
+
+
 if __name__ == "__main__":
     iniciar_relevos()
+    servir_consultas({"/facturas/": consultar_factura})
     consumir({"EmitirFactura": emitir, "AnularFactura": anular})

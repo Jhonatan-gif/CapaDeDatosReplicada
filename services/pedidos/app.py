@@ -6,52 +6,88 @@
 - Consumidor de comandos de la SAGA: ConfirmarPedido y CancelarPedido.
 """
 import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from comun.plataforma import iniciar_relevos, consumir, evento, hilo, log, pool
+from comun.plataforma import iniciar_relevos, consumir, evento, hilo, log, pool, responder_json
 
 ZONAS = {"QUITO", "GUAYAQUIL", "CUENCA", "GALAPAGOS"}
+# Tarea 6: consultas internas a otros servicios, siempre a través de la malla (mTLS)
+FACTURACION_URL = os.environ.get("FACTURACION_URL", "http://facturacion:8080")
+RASTREO_URL = os.environ.get("RASTREO_URL", "http://rastreo:8080")
 
 
-def crear_pedido(cliente, zona, total):
+def crear_pedido(cliente, zona, total, direccion=None, observaciones=None, creado_por=None):
     pedido_id = uuid.uuid4()
     with pool.connection() as db, db.transaction():
         db.execute(
-            "INSERT INTO pedidos (id, cliente, zona, total, estado) VALUES (%s, %s, %s, %s, 'PENDIENTE')",
-            (pedido_id, cliente, zona, total))
+            "INSERT INTO pedidos (id, cliente, zona, total, estado, direccion, observaciones, creado_por)"
+            " VALUES (%s, %s, %s, %s, 'PENDIENTE', %s, %s, %s)",
+            (pedido_id, cliente, zona, total, direccion, observaciones, creado_por))
         evento(db, "pedido_creado", "PedidoCreado", pedido_id,
                {"pedido_id": str(pedido_id), "cliente": cliente, "zona": zona, "total": total})
     return pedido_id
 
 
+def consultar_interno(url):
+    """GET a otro servicio de la malla; devuelve (código, cuerpo)."""
+    try:
+        with urllib.request.urlopen(url, timeout=3) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:   # 403 de la política de Istio, 404, etc.
+        return e.code, {"error": f"el servicio interno respondió {e.code}"}
+    except (urllib.error.URLError, OSError) as e:
+        log.warning("consulta interna fallida %s: %r", url, e)
+        return 503, {"error": "servicio interno no disponible"}
+
+
 class Api(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
-    def log_message(self, *args):   # sin registro por petición (50/s)
+    def log_message(self, *args):   # sin registro por petición (50/s); el borde y la malla registran
         pass
 
     def _responder(self, codigo, cuerpo):
-        datos = json.dumps(cuerpo).encode()
-        self.send_response(codigo)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(datos)))
-        self.end_headers()
-        self.wfile.write(datos)
+        responder_json(self, codigo, cuerpo)
+
+    def _pedido(self, pid_texto):
+        try:
+            pid = uuid.UUID(pid_texto)
+        except ValueError:
+            return self._responder(400, {"error": "id inválido"})
+        with pool.connection() as db:
+            f = db.execute("SELECT estado, motivo, cliente, zona, total, direccion, observaciones, creado_por"
+                           " FROM pedidos WHERE id = %s", (pid,)).fetchone()
+        if not f:
+            return self._responder(404, {"error": "no existe"})
+        return self._responder(200, {"pedido_id": str(pid), "estado": f[0], "motivo": f[1], "cliente": f[2],
+                                     "zona": f[3], "total": float(f[4]), "direccion": f[5],
+                                     "observaciones": f[6], "creado_por": f[7]})
 
     def do_GET(self):
-        if self.path == "/salud":
+        url = urllib.parse.urlsplit(self.path)
+        partes = [x for x in url.path.split("/") if x]
+        if url.path == "/salud":
             return self._responder(200, {"estado": "ok"})
-        if self.path.startswith("/pedidos/"):
+        if partes == ["pedidos"]:                       # GET /pedidos?id=<uuid>
+            ids = urllib.parse.parse_qs(url.query).get("id")
+            if not ids:
+                return self._responder(400, {"error": "falta el parámetro id"})
+            return self._pedido(ids[0])
+        if len(partes) == 2 and partes[0] == "pedidos":  # GET /pedidos/<uuid>
+            return self._pedido(partes[1])
+        if len(partes) == 3 and partes[0] == "pedidos" and partes[2] in ("factura", "seguimiento"):
             try:
-                pid = uuid.UUID(self.path.rsplit("/", 1)[1])
+                pid = uuid.UUID(partes[1])
             except ValueError:
                 return self._responder(400, {"error": "id inválido"})
-            with pool.connection() as db:
-                f = db.execute("SELECT estado, motivo FROM pedidos WHERE id = %s", (pid,)).fetchone()
-            if not f:
-                return self._responder(404, {"error": "no existe"})
-            return self._responder(200, {"pedido_id": str(pid), "estado": f[0], "motivo": f[1]})
+            destino = (f"{FACTURACION_URL}/facturas/{pid}" if partes[2] == "factura"
+                       else f"{RASTREO_URL}/seguimiento/{pid}")
+            return self._responder(*consultar_interno(destino))
         self._responder(404, {"error": "ruta"})
 
     def do_POST(self):
@@ -61,12 +97,17 @@ class Api(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length", "0"))
             p = json.loads(self.rfile.read(n))
             cliente, zona, total = str(p["cliente"])[:200], str(p["zona"]), round(float(p["total"]), 2)
+            direccion = str(p["direccion"])[:300] if p.get("direccion") else None
+            observaciones = str(p["observaciones"])[:500] if p.get("observaciones") else None
             if zona not in ZONAS or total <= 0 or not cliente:
                 raise ValueError
         except (ValueError, KeyError, TypeError):
             return self._responder(400, {"error": "pedido inválido"})
+        # Identidad del llamador: cabecera que pone el sidecar de Istio DESPUÉS de validar el JWT
+        # (RequestAuthentication.outputClaimToHeaders); el borde borra cualquier x-jwt-* entrante.
+        creado_por = self.headers.get("x-jwt-usuario") or self.headers.get("x-jwt-cliente")
         try:
-            pid = crear_pedido(cliente, zona, total)
+            pid = crear_pedido(cliente, zona, total, direccion, observaciones, creado_por)
         except Exception as e:      # noqa: BLE001 — base de datos no disponible
             log.warning("no se pudo registrar el pedido: %r", e)
             return self._responder(503, {"error": "no disponible"})

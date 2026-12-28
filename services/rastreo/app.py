@@ -3,7 +3,9 @@
 Comandos: AsignarVehiculo (paso de la SAGA) y LiberarVehiculo (su compensación).
 Evento:   PedidoConfirmado -> abre el seguimiento del despacho.
 """
-from comun.plataforma import iniciar_relevos, consumir, evento, log
+import uuid
+
+from comun.plataforma import iniciar_relevos, consumir, evento, log, pool, servir_consultas
 
 
 def asignar(db, sobre):
@@ -45,6 +47,23 @@ def abrir_seguimiento(db, sobre):
                (sobre["datos"]["pedido_id"],))
 
 
+def consultar_seguimiento(resto):
+    """GET /seguimiento/<pedido_id> (Tarea 6): solo la invoca el servicio de pedidos."""
+    try:
+        pid = uuid.UUID(resto.strip("/"))
+    except ValueError:
+        return 400, {"error": "id inválido"}
+    with pool.connection() as db:
+        a = db.execute("SELECT vehiculo_id, estado FROM asignaciones WHERE pedido_id = %s"
+                       " ORDER BY asignada_en DESC LIMIT 1", (pid,)).fetchone()
+        s = db.execute("SELECT estado FROM seguimientos WHERE pedido_id = %s", (pid,)).fetchone()
+    if not a and not s:
+        return 404, {"error": "sin seguimiento"}
+    return 200, {"pedido_id": str(pid), "vehiculo_id": a[0] if a else None,
+                 "asignacion": a[1] if a else None, "seguimiento": s[0] if s else None}
+
+
 if __name__ == "__main__":
     iniciar_relevos()
+    servir_consultas({"/seguimiento/": consultar_seguimiento})
     consumir({"AsignarVehiculo": asignar, "LiberarVehiculo": liberar, "PedidoConfirmado": abrir_seguimiento})

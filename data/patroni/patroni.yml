@@ -103,6 +103,8 @@ postgresql:
     # servicios de la Tarea 5 (miembros del rol de grupo «servicios»): vía HAProxy o desde la subred de aplicación
     - hostssl logiandes    +servicios      10.0.21.10/32     scram-sha-256
     - hostssl logiandes    +servicios      10.0.11.0/24      scram-sha-256
+    # Keycloak de la Tarea 6 (base y rol propios), solo a través de HAProxy
+    - hostssl keycloak     keycloak        10.0.21.10/32     scram-sha-256
     # cualquier otra conexión (incluida cualquier conexión sin TLS) se rechaza
     - host    all          all             0.0.0.0/0         reject
     - host    all          all             ::/0              reject
