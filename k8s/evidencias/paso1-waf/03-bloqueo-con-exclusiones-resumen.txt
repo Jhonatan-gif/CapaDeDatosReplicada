@@ -1,0 +1,2 @@
+Transacciones con alertas: 0   superaron el umbral (949110): 0
+  regla PL veces  mensaje / ruta / variable

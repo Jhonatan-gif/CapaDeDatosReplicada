@@ -1,0 +1,24 @@
+## 7a. notificaciones (spiffe://cluster.local/ns/logiandes/sa/svc-notificaciones) invoca a facturación
+$ kubectl -n logiandes exec deploy/notificaciones -- python -c 'urlopen("http://facturacion:8080/facturas/<id>")'
+403 RBAC: access denied
+### registro del sidecar de facturación
+{"autoridad":"facturacion:8080","banderas":"-","cluster":"inbound|8080||;","codigo":403,"destino":null,"detalle":"rbac_access_denied_matched_policy[none]","duracion_ms":7,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"ae17785d-4efa-4e1d-909a-cabe2cd1ab8c","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-facturacion","identidad_origen":"spiffe://cluster.local/ns/logiandes/sa/svc-notificaciones","metodo":"GET","origen":"10.244.0.16:59270","ruta":"/facturas/45899880-1199-4b88-990b-03d3fdd44b0d","sni":"outbound_.8080_._.facturacion.logiandes.svc.cluster.local","ts":"2026-12-26T20:00:27.712Z"}
+
+## 7b. notificaciones invoca a pedidos directamente (solo el borde puede)
+403 RBAC: access denied
+### registro del sidecar de pedidos
+{"autoridad":"pedidos:8080","banderas":"-","cluster":"inbound|8080||;","codigo":403,"destino":null,"detalle":"rbac_access_denied_matched_policy[none]","duracion_ms":4,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"fa23f56f-f750-44eb-9376-4747c21d1336","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/logiandes/sa/svc-notificaciones","metodo":"GET","origen":"10.244.0.16:57378","ruta":"/pedidos/45899880-1199-4b88-990b-03d3fdd44b0d","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-26T20:00:28.790Z"}
+
+## 7c. Control: pedidos (svc-pedidos) sí puede consultar a facturación
+HTTP/2 200 
+{"pedido_id": "45899880-1199-4b88-990b-03d3fdd44b0d", "numero": "001-001-000014005", "estado": "EMITIDA", "total": 88.5, "emitida_en": "2026-12-26 19:59:00.215230+00:00"}
+### registro del sidecar de facturación
+{"autoridad":"facturacion:8080","banderas":"-","cluster":"inbound|8080||;","codigo":200,"destino":"10.244.0.15:8080","detalle":"via_upstream","duracion_ms":150,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"0ce885e1-72e8-480d-ad6a-364f9417b73e","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-facturacion","identidad_origen":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","metodo":"GET","origen":"10.244.0.12:36194","ruta":"/facturas/45899880-1199-4b88-990b-03d3fdd44b0d","sni":"outbound_.8080_._.facturacion.logiandes.svc.cluster.local","ts":"2026-12-26T20:00:31.452Z"}
+
+### Contador rbac.denied del sidecar de facturación: antes / después
+http.InboundPassthroughCluster;.rbac.denied: 0
+http.inbound_0.0.0.0_8080;.rbac.denied: 1
+tcp.rbac.denied: 0
+http.InboundPassthroughCluster;.rbac.denied: 0
+http.inbound_0.0.0.0_8080;.rbac.denied: 2
+tcp.rbac.denied: 0

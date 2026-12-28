@@ -1,0 +1,33 @@
+## 9. Ráfaga: k6, 200 solicitudes/s durante 30 s desde UNA IP (contenedor atacante-t6)
+{
+ "solicitudes": 5882,
+ "tasa_real_por_s": 195.9,
+ "respuestas_200": 613,
+ "respuestas_429": 5269,
+ "respuestas_otras": 0,
+ "fallos_de_red": 0,
+ "p95_total_ms": 372.2,
+ "p95_200_ms": 2063.6,
+ "p95_429_ms": 211.2,
+ "max_ms": 3068.3
+}
+
+## Cliente legítimo desde OTRA IP durante la ráfaga (2 solicitudes/s)
+{"solicitudes": 61, "codigos": {"200": 61}, "p50_ms": 69.4, "p95_ms": 485.5, "max_ms": 2898.2}
+
+## Reinicios de contenedores antes / después
+facturacion-7c67688984-x49hb=0 notificaciones-59c998d847-zk9lq=0 orquestador-757c99cf8f-599tn=0 orquestador-757c99cf8f-lpz58=0 pedidos-75d5c9b68d-hz6x6=0 rastreo-77fdb546cc-8h5p5=0 borde-fdf59f8b5-zmhdz=0 
+facturacion-7c67688984-x49hb=0 notificaciones-59c998d847-zk9lq=0 orquestador-757c99cf8f-599tn=0 orquestador-757c99cf8f-lpz58=0 pedidos-75d5c9b68d-hz6x6=0 rastreo-77fdb546cc-8h5p5=0 borde-fdf59f8b5-zmhdz=0 
+
+## Registro del borde: códigos por IP de origen durante la ráfaga
+     63 172.19.0.8 200
+      1 172.19.0.8 201
+      3 172.19.0.8 401
+      4 172.19.0.8 403
+    613 172.19.0.9 200
+   5269 172.19.0.9 429
+## Mensajes de limit_req del borde (muestra)
+2026/12/26 20:00:51 [warn] 651#651: *1679 limiting requests, excess: 40.780 by zone "api_por_ip", client: 172.19.0.9, server: api.logiandes.local, request: "GET /api/pedidos/45899880-1199-4b88-990b-03d3fdd44b0d HTTP/2.0", host: "a
+2026/12/26 20:00:51 [warn] 646#646: *1645 limiting requests, excess: 40.780 by zone "api_por_ip", client: 172.19.0.9, server: api.logiandes.local, request: "GET /api/pedidos/45899880-1199-4b88-990b-03d3fdd44b0d HTTP/2.0", host: "a
+## Salud después de la ráfaga
+HTTP/2 200 

@@ -1,0 +1,23 @@
+## 4d. JWT caducado: tolerancia de reloj de Envoy (60 s)
+### exp + ~15 s
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "integracion-auditoria", "usuario": "service-account-integracion-auditoria", "roles": ["auditor"], "exp_en_s": -26}
+HTTP/2 200 
+### exp + ~75 s
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "integracion-auditoria", "usuario": "service-account-integracion-auditoria", "roles": ["auditor"], "exp_en_s": -95}
+HTTP/2 401 
+date: Sat, 26 Dec 2026 20:05:11 GMT
+content-type: text/plain
+content-length: 14
+www-authenticate: Bearer realm="https://pedidos.logiandes.svc.cluster.local/pedidos/45899880-1199-4b88-990b-03d3fdd44b0d", error="invalid_token"
+x-envoy-upstream-service-time: 96
+server: logiandes-borde
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 3ae5a88be3a3b196298f2db656bfc5dc
+
+Jwt is expired
+### registro del sidecar de pedidos
+{"autoridad":"pedidos.logiandes.svc.cluster.local","banderas":"-","cluster":"inbound|8080||;","codigo":200,"destino":"10.244.0.12:8080","detalle":"via_upstream","duracion_ms":279,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"413564906d462c4782623f959a5f1df7","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/borde/sa/gateway","metodo":"GET","origen":"172.19.0.8:0","ruta":"/pedidos/45899880-1199-4b88-990b-03d3fdd44b0d","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-26T20:04:00.176Z"}
+{"autoridad":"pedidos.logiandes.svc.cluster.local","banderas":"-","cluster":"inbound|8080||;","codigo":401,"destino":null,"detalle":"jwt_authn_access_denied{Jwt_is_expired}","duracion_ms":49,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"3ae5a88be3a3b196298f2db656bfc5dc","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/borde/sa/gateway","metodo":"GET","origen":"172.19.0.8:0","ruta":"/pedidos/45899880-1199-4b88-990b-03d3fdd44b0d","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-26T20:05:11.412Z"}

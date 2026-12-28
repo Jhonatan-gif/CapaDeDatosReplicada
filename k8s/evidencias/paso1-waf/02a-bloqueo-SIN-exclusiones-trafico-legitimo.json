@@ -1,0 +1,7 @@
+{
+ "GET pedidos 200": 150,
+ "POST pedidos 201": 55,
+ "POST pedidos 403": 5,
+ "login PKCE ok": 9,
+ "token cliente ok": 5
+}

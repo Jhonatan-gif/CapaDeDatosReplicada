@@ -1,0 +1,16 @@
+## 1. TLS en el borde
+### TLS 1.3 con la CA del laboratorio
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / RSASSA-PSS
+*  subject: O=LogiAndes; OU=Borde; CN=api.logiandes.local
+*  issuer: O=LogiAndes; OU=Laboratorio; CN=LogiAndes CA Borde e Identidad
+*  SSL certificate verify ok.
+### TLS 1.1 forzado (debe rechazarse)
+000
+salida curl: 35
+### Nombre no publicado (SNI desconocido): ssl_reject_handshake
+000
+salida curl: 35
+### HTTP en claro al puerto TLS
+<html>
+<head><title>400 The plain HTTP request was sent to HTTPS port</title></head>
+<body>

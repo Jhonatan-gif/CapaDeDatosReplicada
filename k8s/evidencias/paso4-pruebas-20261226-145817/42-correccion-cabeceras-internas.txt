@@ -1,0 +1,17 @@
+HTTP/2 401 
+date: Mon, 28 Dec 2026 02:47:13 GMT
+content-type: application/json
+content-length: 66
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes"
+x-request-id: ea36782b51ed36d8d06f90f02b4ef719
+
+{"error":"no autenticado","detalle":"se requiere un token Bearer"}
+---
+HTTP/2 401 
+content-type: application/json
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes"
+x-request-id: fbb6ba30897d44248bd35c1af84d4d7b
+
+{"error":"no autenticado","detalle":"se requiere un token Bearer"}

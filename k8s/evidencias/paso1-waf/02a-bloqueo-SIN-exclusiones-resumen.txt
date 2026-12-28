@@ -1,0 +1,33 @@
+Transacciones con alertas: 60   superaron el umbral (949110): 5
+  regla PL veces  mensaje / ruta / variable
+ 942440  2    23  SQL Comment Sequence Detected
+                 ruta: POST /api/pedidos (20)
+                 ruta: POST /realms/logiandes/login-actions/authenticate (3)
+                 variable: MATCHED_VARS:ARGS:json.observaciones (10)
+                 variable: MATCHED_VARS:ARGS:json.direccion (10)
+                 variable: MATCHED_VARS:REQUEST_COOKIES:KC_RESTART (3)
+ 931130  2    18  Possible Remote File Inclusion (RFI) Attack: Off-Domain Reference/Link
+                 ruta: GET /realms/logiandes/protocol/openid-connect/auth (9)
+                 ruta: POST /realms/logiandes/protocol/openid-connect/token (9)
+                 variable: TX:rfi_parameter_ARGS:redirect_uri (18)
+ 942430  2     9  Restricted SQL Character Anomaly Detection (args): # of special characters exceeded (12)
+                 ruta: POST /realms/logiandes/protocol/openid-connect/token (9)
+                 variable: ARGS:code (9)
+ 942200  2     7  Detects MySQL comment-/space-obfuscated injections and backtick termination
+                 ruta: POST /api/pedidos (7)
+                 variable: MATCHED_VARS:ARGS:json.direccion (7)
+ 932200  2     5  RCE Bypass Technique
+                 ruta: POST /api/pedidos (5)
+                 variable: MATCHED_VARS:MATCHED_VARS:ARGS:json.observaciones (5)
+ 942131  1     5  
+                 ruta: POST /api/pedidos (5)
+                 variable: ARGS:json.observaciones (5)
+ 942134  2     5  SQL Injection Attack: SQL Boolean-based attack detected
+                 ruta: POST /api/pedidos (5)
+                 variable: TX:942131_lhs (5)
+ 942350  1     5  Detects MySQL UDF injection and other data/structure manipulation attempts
+                 ruta: POST /api/pedidos (5)
+                 variable: ARGS:json.observaciones (5)
+ 942520  2     5  Detects basic SQL authentication bypass attempts 4.0/4
+                 ruta: POST /api/pedidos (5)
+                 variable: ARGS:json.observaciones (5)

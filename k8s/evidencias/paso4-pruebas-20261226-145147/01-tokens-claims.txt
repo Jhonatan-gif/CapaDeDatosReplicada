@@ -1,0 +1,5 @@
+Tokens usados (solo claims; los tokens no se guardan):
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "integracion-farmasur", "usuario": "service-account-integracion-farmasur", "roles": ["cliente-corporativo"], "exp_en_s": 292}
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "portal-logiandes", "usuario": "auditor1", "roles": ["auditor"], "exp_en_s": 292}
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "portal-logiandes", "usuario": "despachador1", "roles": ["despachador"], "exp_en_s": 293}
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "integracion-auditoria", "usuario": "service-account-integracion-auditoria", "roles": ["auditor"], "exp_en_s": 293}

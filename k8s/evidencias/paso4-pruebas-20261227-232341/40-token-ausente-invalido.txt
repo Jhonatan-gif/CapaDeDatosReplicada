@@ -1,0 +1,50 @@
+## 4a. Sin cabecera Authorization (lo corta el borde)
+HTTP/2 401 
+date: Mon, 28 Dec 2026 04:24:16 GMT
+content-type: application/json
+content-length: 66
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes"
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 0f69d3989a4848d7df8f4565d8a4f951
+
+{"error":"no autenticado","detalle":"se requiere un token Bearer"}
+### registro del borde
+{"ts":"2026-12-28T04:24:16+00:00","id":"0f69d3989a4848d7df8f4565d8a4f951","ip":"172.19.0.8","host":"api.logiandes.local","metodo":"GET","uri":"/api/pedidos/1eb633b9-e23f-46aa-af06-6b08390790cb","estado":401,"bytes":66,"t":0.000,"t_upstream":"","limite":"","tls":"TLSv1.3","ua":"curl/8.14.1"}
+
+## 4b. JWT con la firma alterada (lo rechaza el sidecar de pedidos)
+HTTP/2 401 
+date: Mon, 28 Dec 2026 04:24:18 GMT
+content-type: text/plain
+content-length: 22
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes", error="invalid_token"
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 5a94f5809666d08cf53eaeb01b8de9c6
+
+Jwt verification fails
+### registro del sidecar de pedidos
+{"autoridad":"pedidos.logiandes.svc.cluster.local","banderas":"-","cluster":"inbound|8080||;","codigo":401,"destino":null,"detalle":"jwt_authn_access_denied{Jwt_verification_fails}","duracion_ms":1,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"5a94f5809666d08cf53eaeb01b8de9c6","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/borde/sa/gateway","metodo":"GET","origen":"172.19.0.8:0","ruta":"/pedidos/1eb633b9-e23f-46aa-af06-6b08390790cb","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-28T04:24:18.689Z"}
+
+## 4c. JWT forjado con alg=none y rol despachador
+HTTP/2 401 
+date: Mon, 28 Dec 2026 04:24:20 GMT
+content-type: text/plain
+content-length: 79
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes", error="invalid_token"
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 84574e1ebed594d13ecb5319aad7b858
+
+Jwt is not in the form of Header.Payload.Signature with two dots and 3 sections
+### registro del sidecar de pedidos
+{"autoridad":"pedidos.logiandes.svc.cluster.local","banderas":"-","cluster":"inbound|8080||;","codigo":401,"destino":null,"detalle":"jwt_authn_access_denied{Jwt_is_not_in_the_form_of_Header.Payload.Signature_with_two_dots_and_3_sections}","duracion_ms":0,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"84574e1ebed594d13ecb5319aad7b858","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/borde/sa/gateway","metodo":"GET","origen":"172.19.0.8:0","ruta":"/pedidos/1eb633b9-e23f-46aa-af06-6b08390790cb","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-28T04:24:20.604Z"}

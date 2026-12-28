@@ -1,0 +1,17 @@
+## 4d. JWT caducado (exp vencido)
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "integracion-auditoria", "usuario": "service-account-integracion-auditoria", "roles": ["auditor"], "exp_en_s": -24}
+HTTP/2 200 
+date: Sat, 26 Dec 2026 19:57:12 GMT
+content-type: application/json
+content-length: 266
+x-envoy-upstream-service-time: 128
+server: logiandes-borde
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 2dd4371fe3d33434e3ca806cd154f9d7
+
+{"pedido_id": "8217a3e1-d309-4f43-a53e-f2045907aa98", "estado": "CONFIRMADO", "motivo": null, "cliente": "FARMASUR S.A.", "zona": "QUITO", "total": 88.5, "direccion": "Av. Amazonas N24-03", "observaciones": null, "creado_por": "service-account-integracion-farmasur"}
+### registro del sidecar de pedidos
+{"autoridad":"pedidos.logiandes.svc.cluster.local","banderas":"-","cluster":"inbound|8080||;","codigo":200,"destino":"10.244.0.12:8080","detalle":"via_upstream","duracion_ms":102,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"2dd4371fe3d33434e3ca806cd154f9d7","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/borde/sa/gateway","metodo":"GET","origen":"172.19.0.8:0","ruta":"/pedidos/8217a3e1-d309-4f43-a53e-f2045907aa98","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-26T19:57:11.935Z"}

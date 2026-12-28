@@ -1,0 +1,9 @@
+## 3b. XSS en observaciones
+HTTP/2 403 
+date: Sat, 26 Dec 2026 19:59:36 GMT
+content-type: application/json
+content-length: 21
+server: logiandes-borde
+x-request-id: 304b41bd918026d93caf3a8e49019049
+
+{"error":"prohibido"}

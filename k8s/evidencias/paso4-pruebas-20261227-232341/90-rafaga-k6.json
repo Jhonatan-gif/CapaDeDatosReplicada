@@ -1,0 +1,12 @@
+{
+ "solicitudes": 6000,
+ "tasa_real_por_s": 200,
+ "respuestas_200": 640,
+ "respuestas_429": 5360,
+ "respuestas_otras": 0,
+ "fallos_de_red": 0,
+ "p95_total_ms": 8,
+ "p95_200_ms": 51.6,
+ "p95_429_ms": 1.4,
+ "max_ms": 95.2
+}

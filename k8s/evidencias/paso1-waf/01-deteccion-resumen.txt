@@ -1,0 +1,97 @@
+Transacciones con alertas: 62   superaron el umbral (949110): 5
+  regla PL veces  mensaje / ruta / variable
+ 942440  2    23  SQL Comment Sequence Detected
+                 ruta: POST /api/pedidos (20)
+                 ruta: POST /realms/logiandes/login-actions/authenticate (3)
+                 variable: MATCHED_VARS:ARGS:json.observaciones (10)
+                 variable: MATCHED_VARS:ARGS:json.direccion (10)
+                 variable: MATCHED_VARS:REQUEST_COOKIES:KC_RESTART (3)
+ 931130  2    20  Possible Remote File Inclusion (RFI) Attack: Off-Domain Reference/Link
+                 ruta: GET /realms/logiandes/protocol/openid-connect/auth (10)
+                 ruta: POST /realms/logiandes/protocol/openid-connect/token (10)
+                 variable: TX:rfi_parameter_ARGS:redirect_uri (20)
+ 942430  2    10  Restricted SQL Character Anomaly Detection (args): # of special characters exceeded (12)
+                 ruta: POST /realms/logiandes/protocol/openid-connect/token (10)
+                 variable: ARGS:code (10)
+ 942200  2     7  Detects MySQL comment-/space-obfuscated injections and backtick termination
+                 ruta: POST /api/pedidos (7)
+                 variable: MATCHED_VARS:ARGS:json.direccion (7)
+ 942520  2     6  Detects basic SQL authentication bypass attempts 4.0/4
+                 ruta: POST /api/pedidos (5)
+                 ruta: POST /realms/logiandes/login-actions/authenticate (1)
+                 variable: ARGS:json.observaciones (5)
+                 variable: REQUEST_COOKIES:KC_AUTH_SESSION_HASH (1)
+ 932200  2     5  RCE Bypass Technique
+                 ruta: POST /api/pedidos (5)
+                 variable: MATCHED_VARS:MATCHED_VARS:ARGS:json.observaciones (5)
+ 942131  1     5  
+                 ruta: POST /api/pedidos (5)
+                 variable: ARGS:json.observaciones (5)
+ 942134  2     5  SQL Injection Attack: SQL Boolean-based attack detected
+                 ruta: POST /api/pedidos (5)
+                 variable: TX:942131_lhs (5)
+ 942350  1     5  Detects MySQL UDF injection and other data/structure manipulation attempts
+                 ruta: POST /api/pedidos (5)
+                 variable: ARGS:json.observaciones (5)
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+302 POST /realms/logiandes/login-actions/authenticate reglas=942440,942520
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+302 POST /realms/logiandes/login-actions/authenticate reglas=942440
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+302 POST /realms/logiandes/login-actions/authenticate reglas=942440
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+200 GET /realms/logiandes/protocol/openid-connect/auth reglas=931130
+200 POST /realms/logiandes/protocol/openid-connect/token reglas=931130,942430
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=932200,942520
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942131,942134,942200
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942350
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942200
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=932200,942520
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942131,942134
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942350
+201 POST /api/pedidos reglas=942200
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=932200,942520
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942131,942134,942200
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942350
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942200
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=932200,942520
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942131,942134
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942350
+201 POST /api/pedidos reglas=942200
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=932200,942520
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942131,942134,942200
+201 POST /api/pedidos reglas=942440
+201 POST /api/pedidos reglas=942350
+201 POST /api/pedidos reglas=942440

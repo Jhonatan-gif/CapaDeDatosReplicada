@@ -1,0 +1,29 @@
+## 9. Ráfaga: k6, 200 solicitudes/s durante 30 s desde UNA IP (contenedor atacante-t6)
+{
+ "solicitudes": 5829,
+ "tasa_real_por_s": 194.3,
+ "respuestas_200": 0,
+ "respuestas_429": 5189,
+ "respuestas_otras": 640,
+ "fallos_de_red": 640,
+ "p95_total_ms": 67.1,
+ "p95_200_ms": 0,
+ "p95_429_ms": 43.8,
+ "max_ms": 1819.2
+}
+
+## Cliente legítimo desde OTRA IP durante la ráfaga (2 solicitudes/s)
+
+## Reinicios de contenedores antes / después
+facturacion-576c9cf48c-9n8db=0 notificaciones-59c998d847-zk9lq=1 orquestador-757c99cf8f-599tn=1 orquestador-757c99cf8f-lpz58=1 pedidos-7fcd6fb95f-ll55s=0 rastreo-585459b778-sg8h7=0 borde-6c985dfb9f-tf49x=0 
+facturacion-576c9cf48c-9n8db=0 notificaciones-59c998d847-zk9lq=1 orquestador-757c99cf8f-599tn=1 orquestador-757c99cf8f-lpz58=1 pedidos-7fcd6fb95f-ll55s=0 rastreo-585459b778-sg8h7=0 borde-6c985dfb9f-tf49x=0 
+
+## Registro del borde: códigos por IP de origen durante la ráfaga
+    645 172.19.0.8 401
+      2 172.19.0.8 403
+   5189 172.19.0.8 429
+## Mensajes de limit_req del borde (muestra)
+2026/12/28 04:18:11 [warn] 648#648: *146 limiting requests, excess: 40.680 by zone "api_por_ip", client: 172.19.0.8, server: api.logiandes.local, request: "GET /api/pedidos/Jwt%20verification%20fails HTTP/2.0", host: "api.logiande
+2026/12/28 04:18:11 [warn] 648#648: *147 limiting requests, excess: 40.580 by zone "api_por_ip", client: 172.19.0.8, server: api.logiandes.local, request: "GET /api/pedidos/Jwt%20verification%20fails HTTP/2.0", host: "api.logiande
+## Salud después de la ráfaga
+HTTP/2 200 

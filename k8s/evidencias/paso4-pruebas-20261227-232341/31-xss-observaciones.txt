@@ -1,0 +1,13 @@
+## 3b. XSS en observaciones
+HTTP/2 403 
+date: Mon, 28 Dec 2026 04:24:14 GMT
+content-type: application/json
+content-length: 21
+server: logiandes-borde
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: b3d8a309a0d1fbbb4396675089d5c3e7
+
+{"error":"prohibido"}

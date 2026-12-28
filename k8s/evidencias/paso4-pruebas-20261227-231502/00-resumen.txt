@@ -1,0 +1,30 @@
+Plan de pruebas de seguridad · 2026-12-27 23:15:02 · borde 172.19.0.7:30443
+WAF: On · PL bloqueo 1 · PL detección 2 · umbral 5
+
+Pedido de referencia: Jwt verification fails
+
+1    TLS 1.3 en el borde, TLS<=1.1 y SNI ajeno rechazados esperado ok         obtenido ok         PASA
+2a   SQLi en ?id= (1' OR '1'='1)                          esperado 403        obtenido 403        PASA
+2b   SQLi en observaciones (UNION SELECT ... --)          esperado 403        obtenido 403        PASA
+3a   XSS en ?id= (<script>alert(1)</script>)              esperado 403        obtenido 403        PASA
+3b   XSS en observaciones (<img onerror=...>)             esperado 403        obtenido 403        PASA
+4a   Sin token                                            esperado 401        obtenido 401        PASA
+4b   JWT con firma alterada                               esperado 401        obtenido 401        PASA
+4c   JWT forjado alg=none                                 esperado 401        obtenido 401        PASA
+5a   Auditor en POST /api/pedidos                         esperado 403        obtenido 401        FALLA
+5b   Auditor en GET (control)                             esperado 200        obtenido 401        FALLA
+5c   Despachador en POST (control)                        esperado 201        obtenido 401        FALLA
+6a   Pod sin malla -> facturación                        esperado rechazada  obtenido rechazada  PASA
+6b   Pod sin malla -> pedidos (salta el borde)            esperado rechazada  obtenido rechazada  PASA
+7a   notificaciones -> facturación                       esperado 403        obtenido Traceback  FALLA
+7b   notificaciones -> pedidos (directo)                  esperado 403        obtenido Traceback  FALLA
+7c   pedidos -> facturación (control)                    esperado 200        obtenido 401        FALLA
+8a   Consola de admin de Keycloak desde fuera             esperado 403        obtenido 403        PASA
+8b   Realm master desde fuera                             esperado 403        obtenido 403        PASA
+9a   Ráfaga 200/s: respuestas 429                        esperado >0         obtenido >0 (5189)  PASA
+9b   Cliente legítimo (otra IP) sin 429                  esperado sin429     obtenido sin429 (200: ) PASA
+9c   Sin reinicios de pods                                esperado igual      obtenido igual      PASA
+4d   JWT caducado hace ~15 s (tolerancia 60 s)            esperado 200        obtenido 401        FALLA
+4e   JWT caducado hace ~75 s                              esperado 401        obtenido 401        PASA
+
+Pruebas que pasan: 16 de 23

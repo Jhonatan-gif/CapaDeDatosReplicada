@@ -1,0 +1,53 @@
+## A. JWT con firma alterada: el 401 lo emite el sidecar de pedidos y pasa por el borde
+$ curl -i -H 'Authorization: Bearer <token alterado>' https://api.logiandes.local/api/pedidos
+HTTP/2 401 
+content-type: text/plain
+content-length: 22
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes", error="invalid_token"
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 6c3a8929f304d60f9f6b50afd01c72e7
+
+Jwt verification fails
+
+## B. Sin token: el 401 lo emite el pre-filtro del borde
+$ curl -i https://api.logiandes.local/api/pedidos
+HTTP/2 401 
+content-type: application/json
+content-length: 66
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes"
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 5d31e5567289b105033ab29d4f1ad08e
+
+{"error":"no autenticado","detalle":"se requiere un token Bearer"}
+
+## C. Token válido (control)
+$ curl -i -H 'Authorization: Bearer <token válido>' https://api.logiandes.local/api/pedidos?id=<inexistente>
+HTTP/2 404 
+content-type: application/json
+content-length: 22
+server: logiandes-borde
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 68bcf23a771c2032471cd6e8b2a60e36
+
+{"error": "no existe"}
+
+## Comprobaciones
+PASA  A: código 401
+PASA  A: sin la URL interna (svc.cluster.local)
+PASA  A: sin x-envoy-upstream-service-time
+PASA  A: WWW-Authenticate neutro
+PASA  A: con HSTS
+PASA  B: código 401 con HSTS
+PASA  C: control sin cabeceras de Envoy y con HSTS
+Comprobaciones que pasan: 7 de 7

@@ -1,0 +1,11 @@
+## SQLi con token válido y una cookie marcada (cookie-de-prueba-30647)
+Partes de auditoría: AHZ
+Respuesta: 403
+### Transacción de auditoría (resumen)
+uri: /api/pedidos?id=1'%20OR%20'1'='1
+cabeceras registradas: []
+reglas: 932240,942100,942133,942180,942330,942370,942390,942520,942521,949110
+### Comprobaciones
+PASA  el token NO aparece en la auditoría
+PASA  la cookie NO aparece en la auditoría
+PASA  la regla 942100 sigue registrada

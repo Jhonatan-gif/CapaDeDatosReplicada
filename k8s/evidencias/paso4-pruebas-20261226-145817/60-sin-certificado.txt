@@ -1,0 +1,28 @@
+## 6. Pod SIN malla (namespace pruebas, sin sidecar ni certificado) llamando directo a facturación
+$ kubectl -n pruebas exec sin-malla -- curl -v http://facturacion.logiandes.svc.cluster.local:8080/facturas/<id>
+* Host facturacion.logiandes.svc.cluster.local:8080 was resolved.
+* IPv6: (none)
+* IPv4: 10.96.33.42
+*   Trying 10.96.33.42:8080...
+* Established connection to facturacion.logiandes.svc.cluster.local (10.96.33.42 port 8080) from 10.244.0.20 port 38838 
+> GET /facturas/45899880-1199-4b88-990b-03d3fdd44b0d HTTP/1.1
+> Host: facturacion.logiandes.svc.cluster.local:8080
+> User-Agent: curl/8.24.0
+> Accept: */*
+> 
+* Request completely sent off
+* Recv failure: Connection reset by peer
+* closing connection #0
+curl: (56) Recv failure: Connection reset by peer
+command terminated with exit code 56
+salida de curl: 56
+
+## 6b. El mismo pod llamando directo a pedidos (saltándose el borde)
+curl: (56) Recv failure: Connection reset by peer
+command terminated with exit code 56
+salida de curl: 56
+
+### Registro del sidecar de facturación (conexiones sin TLS de malla)
+{"autoridad":null,"banderas":"NR","cluster":null,"codigo":0,"destino":null,"detalle":"filter_chain_not_found","duracion_ms":57,"fallo_conexion":null,"fallo_tls_upstream":null,"id":null,"identidad_local":null,"identidad_origen":null,"metodo":null,"origen":"10.244.0.20:38838","ruta":null,"sni":null,"ts":"2026-12-26T20:00:18.298Z"}
+### Mismo efecto en el sidecar de pedidos
+{"autoridad":null,"banderas":"NR","cluster":null,"codigo":0,"destino":null,"detalle":"filter_chain_not_found","duracion_ms":2,"fallo_conexion":null,"fallo_tls_upstream":null,"id":null,"identidad_local":null,"identidad_origen":null,"metodo":null,"origen":"10.244.0.20:33082","ruta":null,"sni":null,"ts":"2026-12-26T20:00:19.414Z"}

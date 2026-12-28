@@ -1,0 +1,22 @@
+## 5a. Token de auditor1 (rol auditor) en una operación de escritura (POST)
+HTTP/2 401 
+date: Mon, 28 Dec 2026 04:17:00 GMT
+content-type: application/json
+content-length: 66
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes"
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 888a3e3652743203cc7db61ec77a1c39
+
+{"error":"no autenticado","detalle":"se requiere un token Bearer"}
+### registro del sidecar de pedidos
+
+## 5b. Control: el mismo token de auditor en una lectura (GET)
+HTTP/2 401 
+
+## 5c. Control: despachador1 (rol despachador) sí puede escribir
+HTTP/2 401 
+Jwt verification fails

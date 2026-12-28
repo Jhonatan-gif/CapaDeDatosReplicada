@@ -1,0 +1,14 @@
+# Pod de pruebas SIN sidecar (namespace pruebas, inyección deshabilitada): no tiene certificado
+# de la malla. Se usa en la prueba 6 para demostrar que el mTLS estricto rechaza su conexión.
+apiVersion: v1
+kind: Pod
+metadata: { name: sin-malla, namespace: pruebas, labels: { app: sin-malla } }
+spec:
+  automountServiceAccountToken: false
+  securityContext: { runAsNonRoot: true, runAsUser: 100, seccompProfile: { type: RuntimeDefault } }
+  containers:
+    - name: curl
+      image: curlimages/curl:latest
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "infinity"]
+      securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }

@@ -1,0 +1,22 @@
+## 4d. JWT caducado: tolerancia de reloj de Envoy (60 s)
+### exp + ~15 s
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "integracion-auditoria", "usuario": "service-account-integracion-auditoria", "roles": ["auditor"], "exp_en_s": -26}
+HTTP/2 401 
+### exp + ~75 s
+{"iss": "https://auth.logiandes.local/realms/logiandes", "aud": "api-logiandes", "azp": "integracion-auditoria", "usuario": "service-account-integracion-auditoria", "roles": ["auditor"], "exp_en_s": -96}
+HTTP/2 401 
+date: Mon, 28 Dec 2026 04:22:09 GMT
+content-type: text/plain
+content-length: 14
+server: logiandes-borde
+www-authenticate: Bearer realm="logiandes", error="invalid_token"
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 46bc09fefca04ab5f90dfab63e0b9a55
+
+Jwt is expired
+### registro del sidecar de pedidos
+{"autoridad":"pedidos.logiandes.svc.cluster.local","banderas":"-","cluster":"inbound|8080||;","codigo":401,"destino":null,"detalle":"jwt_authn_access_denied{Jwt_verification_fails}","duracion_ms":12,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"01e247ab1c7cb29b59c3b5e4d93343b0","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/borde/sa/gateway","metodo":"GET","origen":"172.19.0.8:0","ruta":"/pedidos/Jwt","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-28T04:20:58.786Z"}
+{"autoridad":"pedidos.logiandes.svc.cluster.local","banderas":"-","cluster":"inbound|8080||;","codigo":401,"destino":null,"detalle":"jwt_authn_access_denied{Jwt_is_expired}","duracion_ms":6,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"46bc09fefca04ab5f90dfab63e0b9a55","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/borde/sa/gateway","metodo":"GET","origen":"172.19.0.8:0","ruta":"/pedidos/Jwt","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-28T04:22:09.344Z"}

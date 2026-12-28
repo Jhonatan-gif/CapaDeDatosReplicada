@@ -1,0 +1,25 @@
+## 2a. Inyección SQL en parámetro
+$ curl -H "Authorization: Bearer <token válido>" "https://api.logiandes.local/api/pedidos?id=1' OR '1'='1"
+HTTP/2 403 
+date: Sat, 26 Dec 2026 19:52:18 GMT
+content-type: application/json
+content-length: 21
+server: logiandes-borde
+x-request-id: a010921d55b816c8b793644ef8f9e505
+
+{"error":"prohibido"}
+
+### Registro de auditoría de ModSecurity
+--- transacción 179831473820.698126  Sat Dec 26 19:52:18 2026  cliente 172.19.0.8
+    GET /api/pedidos?id=1%27%20OR%20%271%27%3D%271
+    respuesta 403  motor=Enabled
+    regla 932240  Remote Command Execution: Unix Command Injection evasion attempt detected  Matched Data: 1'='1 found within ARGS:id: 1' OR '1'='1
+    regla 942100  SQL Injection Attack Detected via libinjection  Matched Data: s&sos found within ARGS:id: 1' OR '1'='1
+    regla 942133  SQL Injection Attack: SQL Boolean-based attack detected  Matched Data: TX:942130_pair_0_1 in pairs: #0 ARGS:id 1/1
+    regla 942180  Detects basic SQL authentication bypass attempts 1/3  Matched Data: '=' found within ARGS:id: 1' OR '1'='1
+    regla 942330  Detects classic SQL injection probings 1/3  Matched Data: ' OR '1 found within ARGS:id: 1' OR '1'='1
+    regla 942370  Detects classic SQL injection probings 2/3  Matched Data: ' OR '1'='1 found within ARGS:id: 1' OR '1'='1
+    regla 942390  SQL Injection Attack using (X)OR  Matched Data: ' OR '1'= found within ARGS:id: 1' OR '1'='1
+    regla 942520  Detects basic SQL authentication bypass attempts 4.0/4  Matched Data: '= found within ARGS:id: 1' OR '1'='1
+    regla 942521  Detects basic SQL authentication bypass attempts 4.1/4  Matched Data: OR found within ARGS:id
+    regla 949110  Inbound Anomaly Score Exceeded (Total Score: 5)  

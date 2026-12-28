@@ -1,0 +1,22 @@
+## 3a. XSS en parámetro
+$ curl ... "https://api.logiandes.local/api/pedidos?id=<script>alert(1)</script>"
+HTTP/2 403 
+date: Sat, 26 Dec 2026 19:52:28 GMT
+content-type: application/json
+content-length: 21
+server: logiandes-borde
+x-request-id: 9ef3cd538f70b522763bf349510da014
+
+{"error":"prohibido"}
+
+--- transacción 179831474854.749584  Sat Dec 26 19:52:28 2026  cliente 172.19.0.8
+    GET /api/pedidos?id=%3Cscript%3Ealert(1)%3C%2Fscript%3E
+    respuesta 403  motor=Enabled
+    regla 941100  XSS Attack Detected via libinjection  Matched Data: XSS data found within ARGS:id: <script>alert(1)</script>
+    regla 941110  XSS Filter - Category 1: Script Tag Vector  Matched Data: <script> found within ARGS:id: <script>alert(1)</script>
+    regla 941160  NoScript XSS InjectionChecker: HTML Injection  Matched Data: <script found within ARGS:id: <script>alert(1)</script>
+    regla 941390  Javascript method detected  Matched Data: alert( found within ARGS:id: <script>alert(1)</script>
+    regla 941320  Possible XSS Attack Detected - HTML Tag Handler  Matched Data: <script> found within ARGS:id: <script>alert(1)</script>
+    regla 942131    
+    regla 942134  SQL Injection Attack: SQL Boolean-based attack detected  Matched Data: pairs: ARGS:id script/alert
+    regla 949110  Inbound Anomaly Score Exceeded (Total Score: 20)  

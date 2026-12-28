@@ -1,0 +1,14 @@
+Corrida 3 (después de reiniciar Docker Desktop por el bloqueo del nodo): 16 de 23.
+Causa: al arrancar, istiod intentó leer el JWKS de Keycloak cuando Keycloak todavía no respondía.
+Istio usa entonces un JWKS sin claves válidas ("public-only JWKS with discarded private key") y
+rechaza TODOS los JWT (falla segura) hasta el siguiente refresco del JWKS.
+Además, el primer inicio de sesión con PKCE superó el tiempo límite de 15 s del cliente (Keycloak en frío).
+
+Registro de istiod (2026-12-28, UTC):
+2026-12-28T04:11:03.579834Z	warn	model	JWKS fetch failed for issuer https://auth.logiandes.local/realms/logiandes (https://keycloak.identidad.svc:8443/realms/logiandes/protocol/openid-connect/certs), using public-only JWKS with discarded private key - JWT requests will be rejected
+2026-12-28T04:11:11.295568Z	error	model	Failed to refresh JWT public key from "https://keycloak.identidad.svc:8443/realms/logiandes/protocol/openid-connect/certs": Get "https://keycloak.identidad.svc:8443/realms/logiandes/protocol/openid-connect/certs": context deadline exceeded
+
+Corrección aplicada: reinicio de istiod (kubectl -n istio-system rollout restart deploy/istiod) una vez
+Keycloak está listo; después de eso, 0 avisos "JWKS fetch failed". La corrida 4 se hizo a continuación.
+Acción preventiva: levantar.sh ya esperaba a Keycloak; ahora además revisa el registro de istiod al final y
+lo reinicia si hubo "JWKS fetch failed" (paso 6). Procedimiento manual en docs/runbooks/borde-y-malla.md.

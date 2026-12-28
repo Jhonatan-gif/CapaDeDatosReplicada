@@ -1,0 +1,19 @@
+## 2b. Inyección SQL en el campo con exclusiones (observaciones): las exclusiones no abren la puerta
+HTTP/2 403 
+date: Sat, 26 Dec 2026 19:52:23 GMT
+content-type: application/json
+content-length: 21
+server: logiandes-borde
+x-request-id: 5d73918d9a6cb6e4957cb77b6711763c
+
+{"error":"prohibido"}
+
+--- transacción 179831474371.674696  Sat Dec 26 19:52:23 2026  cliente 172.19.0.8
+    POST /api/pedidos
+    respuesta 403  motor=Enabled
+    regla 942100  SQL Injection Attack Detected via libinjection  Matched Data: sUEnk found within ARGS:json.observaciones: x' UNION SELECT usuario, clave F
+    regla 942190  Detects SQL code execution and information gathering attempts  Matched Data: ' UNION SELECT u found within ARGS:json.observaciones: x' UNION SELECT usuar
+    regla 942270  Looking for basic sql injection. Common attack string for mysql, oracle and othe  Matched Data: UNION SELECT usuario, clave FROM found within ARGS:json.observaciones: x' UN
+    regla 942260  Detects basic SQL authentication bypass attempts 2/3  Matched Data: SELECT usuario, clave FROM  found within ARGS:json.observaciones: x' UNION S
+    regla 942480  SQL Injection Attack  Matched Data: UNION SELECT found within ARGS:json.observaciones: x' UNION SELECT usuario, 
+    regla 949110  Inbound Anomaly Score Exceeded (Total Score: 15)  

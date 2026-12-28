@@ -1,0 +1,22 @@
+## 5a. Token de auditor1 (rol auditor) en una operación de escritura (POST)
+HTTP/2 403 
+date: Mon, 28 Dec 2026 04:24:25 GMT
+content-type: text/plain
+content-length: 19
+server: logiandes-borde
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+cache-control: no-store
+x-request-id: 985edc1d7aba514eb8df2cf5d5325033
+
+RBAC: access denied
+### registro del sidecar de pedidos
+{"autoridad":"pedidos.logiandes.svc.cluster.local","banderas":"-","cluster":"inbound|8080||;","codigo":403,"destino":null,"detalle":"rbac_access_denied_matched_policy[none]","duracion_ms":0,"fallo_conexion":null,"fallo_tls_upstream":null,"id":"985edc1d7aba514eb8df2cf5d5325033","identidad_local":"spiffe://cluster.local/ns/logiandes/sa/svc-pedidos","identidad_origen":"spiffe://cluster.local/ns/borde/sa/gateway","metodo":"POST","origen":"172.19.0.8:0","ruta":"/pedidos","sni":"outbound_.8080_._.pedidos.logiandes.svc.cluster.local","ts":"2026-12-28T04:24:25.664Z"}
+
+## 5b. Control: el mismo token de auditor en una lectura (GET)
+HTTP/2 200 
+
+## 5c. Control: despachador1 (rol despachador) sí puede escribir
+HTTP/2 201 
+{"pedido_id": "0891cbe1-bf98-4556-942b-7da63f1a13f9", "estado": "PENDIENTE"}

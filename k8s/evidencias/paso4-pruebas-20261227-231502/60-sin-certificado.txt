@@ -1,0 +1,33 @@
+## 6. Pod SIN malla (namespace pruebas, sin sidecar ni certificado) llamando directo a facturación
+$ kubectl -n pruebas exec sin-malla -- curl -v http://facturacion.logiandes.svc.cluster.local:8080/facturas/<id>
+*   Trying 10.96.33.42:8080...
+* Established connection to facturacion.logiandes.svc.cluster.local (10.96.33.42 port 8080) from 10.244.0.18 port 53168 
+> GET /facturas/Jwt HTTP/1.1
+> Host: facturacion.logiandes.svc.cluster.local:8080
+> User-Agent: curl/8.24.0
+> Accept: */*
+> 
+* Request completely sent off
+* Recv failure: Connection reset by peer
+* closing connection #0
+curl: (56) Recv failure: Connection reset by peer
+* Resolving timed out after 5001 milliseconds
+* closing connection #1
+curl: (28) Resolving timed out after 5001 milliseconds
+* Resolving timed out after 5535 milliseconds
+* closing connection #2
+curl: (28) Resolving timed out after 5535 milliseconds
+command terminated with exit code 28
+salida de curl: 28
+
+## 6b. El mismo pod llamando directo a pedidos (saltándose el borde)
+curl: (56) Recv failure: Connection reset by peer
+curl: (28) Resolving timed out after 5040 milliseconds
+curl: (28) Resolving timed out after 5001 milliseconds
+command terminated with exit code 28
+salida de curl: 28
+
+### Registro del sidecar de facturación (conexiones sin TLS de malla)
+{"autoridad":null,"banderas":"NR","cluster":null,"codigo":0,"destino":null,"detalle":"filter_chain_not_found","duracion_ms":2,"fallo_conexion":null,"fallo_tls_upstream":null,"id":null,"identidad_local":null,"identidad_origen":null,"metodo":null,"origen":"10.244.0.18:53168","ruta":null,"sni":null,"ts":"2026-12-28T04:17:19.003Z"}
+### Mismo efecto en el sidecar de pedidos
+{"autoridad":null,"banderas":"NR","cluster":null,"codigo":0,"destino":null,"detalle":"filter_chain_not_found","duracion_ms":9,"fallo_conexion":null,"fallo_tls_upstream":null,"id":null,"identidad_local":null,"identidad_origen":null,"metodo":null,"origen":"10.244.0.18:37128","ruta":null,"sni":null,"ts":"2026-12-28T04:17:33.287Z"}
