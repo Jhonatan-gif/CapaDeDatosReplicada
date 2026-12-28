@@ -1,0 +1,27 @@
+# logiandes: servicios de la Tarea 5 dentro de la malla (sidecar de Istio en cada pod)
+# borde:     Nginx + ModSecurity + CRS, también en la malla (identidad propia hacia pedidos)
+# identidad: Keycloak (fuera de la malla: istiod debe leer su JWKS; TLS propio con la CA del laboratorio)
+# pruebas:   pods SIN malla para demostrar que el mTLS estricto los rechaza
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: logiandes
+  labels: { istio-injection: enabled, proyecto: logiandes }
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: borde
+  labels: { istio-injection: enabled, proyecto: logiandes }
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: identidad
+  labels: { istio-injection: disabled, proyecto: logiandes }
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pruebas
+  labels: { istio-injection: disabled, proyecto: logiandes }

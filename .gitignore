@@ -23,3 +23,7 @@ storage/tls/generados/
 messaging/.secretos/
 messaging/tls/generados/
 services/.secretos/
+
+# Tarea 6 · borde, identidad y malla: secretos y certificados generados
+k8s/.secretos/
+k8s/tls/generados/

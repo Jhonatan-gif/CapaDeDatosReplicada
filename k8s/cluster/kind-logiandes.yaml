@@ -1,0 +1,15 @@
+# Clúster de laboratorio de la Tarea 6: un nodo kind (Kubernetes 1.37).
+# El borde (NodePort 30443) se publica SOLO en 127.0.0.1:443 del equipo anfitrión.
+# PostgreSQL (T3) y RabbitMQ (T5) siguen fuera del clúster: el nodo se conecta a sus
+# redes Docker (crear-cluster.sh), equivalente a las subredes privadas de la VPC.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: logiandes
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    extraPortMappings:
+      - containerPort: 30443
+        hostPort: 443
+        listenAddress: "127.0.0.1"
+        protocol: TCP

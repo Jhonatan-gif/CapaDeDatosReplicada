@@ -1,0 +1,25 @@
+# Con outboundTrafficPolicy REGISTRY_ONLY, los sidecars solo dejan salir hacia destinos
+# registrados. Estos son los únicos destinos externos a la malla de los servicios:
+# RabbitMQ (Tarea 5) y PostgreSQL vía HAProxy (Tarea 3). El tráfico ya va cifrado por la
+# aplicación (AMQPS y TLS verify-full), así que el sidecar lo deja pasar como TCP.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata: { name: rabbitmq-t5, namespace: logiandes }
+spec:
+  hosts: [rabbitmq.mensajeria.logiandes.local]
+  addresses: [10.0.13.11/32, 10.0.13.12/32, 10.0.13.13/32]
+  ports: [{ number: 5671, name: tcp-amqps, protocol: TCP }]
+  location: MESH_EXTERNAL
+  resolution: NONE
+  exportTo: ["."]
+---
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata: { name: postgresql-t3, namespace: logiandes }
+spec:
+  hosts: [haproxy.datos.logiandes.local]
+  addresses: [10.0.11.10/32]
+  ports: [{ number: 5432, name: tcp-postgres, protocol: TCP }]
+  location: MESH_EXTERNAL
+  resolution: NONE
+  exportTo: ["."]

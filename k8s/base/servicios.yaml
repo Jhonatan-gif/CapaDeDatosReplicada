@@ -1,0 +1,303 @@
+# Servicios de LogiAndes (Tarea 5) en Kubernetes (Tarea 6).
+# - Una ServiceAccount por servicio: es la identidad SPIFFE que usa la malla
+#   (spiffe://cluster.local/ns/logiandes/sa/svc-<servicio>) en las AuthorizationPolicy.
+# - automountServiceAccountToken: false (no usan la API de Kubernetes).
+# - Secretos: Secret svc-<servicio> (contraseñas de RabbitMQ y PostgreSQL), creado por
+#   k8s/scripts/crear-secretos-k8s.sh desde messaging/.secretos y services/.secretos.
+# - RabbitMQ y HAProxy quedan fuera del clúster: hostAliases con sus IP fijas.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: svc-pedidos, namespace: logiandes, labels: { app: pedidos } }
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: pedidos, namespace: logiandes, labels: { app: pedidos } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: pedidos } }
+  template:
+    metadata:
+      labels: { app: pedidos, version: "1.1" }
+      annotations:
+        sidecar.istio.io/proxyCPU: "20m"
+        sidecar.istio.io/proxyMemory: "48Mi"
+    spec:
+      serviceAccountName: svc-pedidos
+      automountServiceAccountToken: false
+      hostAliases:
+        - { ip: "10.0.13.11", hostnames: [rabbit1] }
+        - { ip: "10.0.13.12", hostnames: [rabbit2] }
+        - { ip: "10.0.13.13", hostnames: [rabbit3] }
+        - { ip: "10.0.11.10", hostnames: [haproxy] }
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: pedidos
+          image: logiandes/servicios:1.1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "pedidos.app"]
+          env:
+            - { name: SERVICIO, value: "pedidos" }
+            - { name: RABBIT_PASSWORD_FILE, value: "/run/secrets/logiandes/rabbit" }
+            - { name: PG_PASSWORD_FILE, value: "/run/secrets/logiandes/bd" }
+            - { name: RABBIT_CA, value: "/certs/rabbit-ca.crt" }
+            - { name: PG_CA, value: "/certs/pg-ca.crt" }
+            - { name: CATALOGO, value: "/catalogo" }
+            - { name: CONSUMIDORES, value: "2" }
+            - { name: RELEVOS, value: "2" }
+            - { name: PG_POOL_MAX, value: "8" }
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /salud, port: 8080 }, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /salud, port: 8080 }, periodSeconds: 20, timeoutSeconds: 5, failureThreshold: 6 }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: secretos, mountPath: /run/secrets/logiandes, readOnly: true }
+            - { name: cas, mountPath: /certs, readOnly: true }
+            - { name: catalogo, mountPath: /catalogo, readOnly: true }
+      volumes:
+        - { name: secretos, secret: { secretName: svc-pedidos, defaultMode: 0440 } }
+        - { name: cas, configMap: { name: cas-externas } }
+        - { name: catalogo, configMap: { name: catalogo-esquemas } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: pedidos, namespace: logiandes, labels: { app: pedidos } }
+spec:
+  selector: { app: pedidos }
+  ports: [{ name: http, port: 8080, targetPort: 8080, appProtocol: http }]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: svc-orquestador, namespace: logiandes, labels: { app: orquestador } }
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: orquestador, namespace: logiandes, labels: { app: orquestador } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: orquestador } }
+  template:
+    metadata:
+      labels: { app: orquestador, version: "1.1" }
+      annotations:
+        sidecar.istio.io/proxyCPU: "20m"
+        sidecar.istio.io/proxyMemory: "48Mi"
+    spec:
+      serviceAccountName: svc-orquestador
+      automountServiceAccountToken: false
+      hostAliases:
+        - { ip: "10.0.13.11", hostnames: [rabbit1] }
+        - { ip: "10.0.13.12", hostnames: [rabbit2] }
+        - { ip: "10.0.13.13", hostnames: [rabbit3] }
+        - { ip: "10.0.11.10", hostnames: [haproxy] }
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: orquestador
+          image: logiandes/servicios:1.1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "orquestador.app"]
+          env:
+            - { name: SERVICIO, value: "orquestador" }
+            - { name: RABBIT_PASSWORD_FILE, value: "/run/secrets/logiandes/rabbit" }
+            - { name: PG_PASSWORD_FILE, value: "/run/secrets/logiandes/bd" }
+            - { name: RABBIT_CA, value: "/certs/rabbit-ca.crt" }
+            - { name: PG_CA, value: "/certs/pg-ca.crt" }
+            - { name: CATALOGO, value: "/catalogo" }
+            - { name: CONSUMIDORES, value: "4" }
+            - { name: RELEVOS, value: "2" }
+            - { name: PG_POOL_MAX, value: "8" }
+            - { name: SAGA_TIEMPO_LIMITE_S, value: "300" }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: secretos, mountPath: /run/secrets/logiandes, readOnly: true }
+            - { name: cas, mountPath: /certs, readOnly: true }
+            - { name: catalogo, mountPath: /catalogo, readOnly: true }
+      volumes:
+        - { name: secretos, secret: { secretName: svc-orquestador, defaultMode: 0440 } }
+        - { name: cas, configMap: { name: cas-externas } }
+        - { name: catalogo, configMap: { name: catalogo-esquemas } }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: svc-rastreo, namespace: logiandes, labels: { app: rastreo } }
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: rastreo, namespace: logiandes, labels: { app: rastreo } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: rastreo } }
+  template:
+    metadata:
+      labels: { app: rastreo, version: "1.1" }
+      annotations:
+        sidecar.istio.io/proxyCPU: "20m"
+        sidecar.istio.io/proxyMemory: "48Mi"
+    spec:
+      serviceAccountName: svc-rastreo
+      automountServiceAccountToken: false
+      hostAliases:
+        - { ip: "10.0.13.11", hostnames: [rabbit1] }
+        - { ip: "10.0.13.12", hostnames: [rabbit2] }
+        - { ip: "10.0.13.13", hostnames: [rabbit3] }
+        - { ip: "10.0.11.10", hostnames: [haproxy] }
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: rastreo
+          image: logiandes/servicios:1.1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "rastreo.app"]
+          env:
+            - { name: SERVICIO, value: "rastreo" }
+            - { name: RABBIT_PASSWORD_FILE, value: "/run/secrets/logiandes/rabbit" }
+            - { name: PG_PASSWORD_FILE, value: "/run/secrets/logiandes/bd" }
+            - { name: RABBIT_CA, value: "/certs/rabbit-ca.crt" }
+            - { name: PG_CA, value: "/certs/pg-ca.crt" }
+            - { name: CATALOGO, value: "/catalogo" }
+            - { name: CONSUMIDORES, value: "4" }
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /salud, port: 8080 }, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /salud, port: 8080 }, periodSeconds: 20, timeoutSeconds: 5, failureThreshold: 6 }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: secretos, mountPath: /run/secrets/logiandes, readOnly: true }
+            - { name: cas, mountPath: /certs, readOnly: true }
+            - { name: catalogo, mountPath: /catalogo, readOnly: true }
+      volumes:
+        - { name: secretos, secret: { secretName: svc-rastreo, defaultMode: 0440 } }
+        - { name: cas, configMap: { name: cas-externas } }
+        - { name: catalogo, configMap: { name: catalogo-esquemas } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: rastreo, namespace: logiandes, labels: { app: rastreo } }
+spec:
+  selector: { app: rastreo }
+  ports: [{ name: http, port: 8080, targetPort: 8080, appProtocol: http }]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: svc-facturacion, namespace: logiandes, labels: { app: facturacion } }
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: facturacion, namespace: logiandes, labels: { app: facturacion } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: facturacion } }
+  template:
+    metadata:
+      labels: { app: facturacion, version: "1.1" }
+      annotations:
+        sidecar.istio.io/proxyCPU: "20m"
+        sidecar.istio.io/proxyMemory: "48Mi"
+    spec:
+      serviceAccountName: svc-facturacion
+      automountServiceAccountToken: false
+      hostAliases:
+        - { ip: "10.0.13.11", hostnames: [rabbit1] }
+        - { ip: "10.0.13.12", hostnames: [rabbit2] }
+        - { ip: "10.0.13.13", hostnames: [rabbit3] }
+        - { ip: "10.0.11.10", hostnames: [haproxy] }
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: facturacion
+          image: logiandes/servicios:1.1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "facturacion.app"]
+          env:
+            - { name: SERVICIO, value: "facturacion" }
+            - { name: RABBIT_PASSWORD_FILE, value: "/run/secrets/logiandes/rabbit" }
+            - { name: PG_PASSWORD_FILE, value: "/run/secrets/logiandes/bd" }
+            - { name: RABBIT_CA, value: "/certs/rabbit-ca.crt" }
+            - { name: PG_CA, value: "/certs/pg-ca.crt" }
+            - { name: CATALOGO, value: "/catalogo" }
+            - { name: CONSUMIDORES, value: "3" }
+            - { name: PROB_FALLO_TRANSITORIO, value: "0.03" }
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /salud, port: 8080 }, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /salud, port: 8080 }, periodSeconds: 20, timeoutSeconds: 5, failureThreshold: 6 }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: secretos, mountPath: /run/secrets/logiandes, readOnly: true }
+            - { name: cas, mountPath: /certs, readOnly: true }
+            - { name: catalogo, mountPath: /catalogo, readOnly: true }
+      volumes:
+        - { name: secretos, secret: { secretName: svc-facturacion, defaultMode: 0440 } }
+        - { name: cas, configMap: { name: cas-externas } }
+        - { name: catalogo, configMap: { name: catalogo-esquemas } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: facturacion, namespace: logiandes, labels: { app: facturacion } }
+spec:
+  selector: { app: facturacion }
+  ports: [{ name: http, port: 8080, targetPort: 8080, appProtocol: http }]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: svc-notificaciones, namespace: logiandes, labels: { app: notificaciones } }
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: notificaciones, namespace: logiandes, labels: { app: notificaciones } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: notificaciones } }
+  template:
+    metadata:
+      labels: { app: notificaciones, version: "1.1" }
+      annotations:
+        sidecar.istio.io/proxyCPU: "20m"
+        sidecar.istio.io/proxyMemory: "48Mi"
+    spec:
+      serviceAccountName: svc-notificaciones
+      automountServiceAccountToken: false
+      hostAliases:
+        - { ip: "10.0.13.11", hostnames: [rabbit1] }
+        - { ip: "10.0.13.12", hostnames: [rabbit2] }
+        - { ip: "10.0.13.13", hostnames: [rabbit3] }
+        - { ip: "10.0.11.10", hostnames: [haproxy] }
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: notificaciones
+          image: logiandes/servicios:1.1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "notificaciones.app"]
+          env:
+            - { name: SERVICIO, value: "notificaciones" }
+            - { name: RABBIT_PASSWORD_FILE, value: "/run/secrets/logiandes/rabbit" }
+            - { name: PG_PASSWORD_FILE, value: "/run/secrets/logiandes/bd" }
+            - { name: RABBIT_CA, value: "/certs/rabbit-ca.crt" }
+            - { name: PG_CA, value: "/certs/pg-ca.crt" }
+            - { name: CATALOGO, value: "/catalogo" }
+            - { name: CONSUMIDORES, value: "4" }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: secretos, mountPath: /run/secrets/logiandes, readOnly: true }
+            - { name: cas, mountPath: /certs, readOnly: true }
+            - { name: catalogo, mountPath: /catalogo, readOnly: true }
+      volumes:
+        - { name: secretos, secret: { secretName: svc-notificaciones, defaultMode: 0440 } }
+        - { name: cas, configMap: { name: cas-externas } }
+        - { name: catalogo, configMap: { name: catalogo-esquemas } }

@@ -1,0 +1,27 @@
+# Instalación de Istio 1.32 (istioctl install -f ...). Perfil minimal: solo istiod;
+# el borde es Nginx + ModSecurity (k8s/borde), no el ingress gateway de Istio.
+# La CA del laboratorio para leer el JWKS de Keycloak por HTTPS se añade al instalar
+# (values.pilot.jwksResolverExtraRootCA, generado por k8s/scripts/instalar-istio.sh).
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  profile: minimal
+  meshConfig:
+    accessLogFile: /dev/stdout
+    accessLogEncoding: JSON
+    # Formato propio: añade la identidad SPIFFE del que llama (peer) y del que recibe
+    accessLogFormat: |
+      {"ts":"%START_TIME%","metodo":"%REQ(:METHOD)%","ruta":"%REQ(X-ENVOY-ORIGINAL-PATH?:PATH)%","autoridad":"%REQ(:AUTHORITY)%","codigo":"%RESPONSE_CODE%","detalle":"%RESPONSE_CODE_DETAILS%","banderas":"%RESPONSE_FLAGS%","fallo_conexion":"%CONNECTION_TERMINATION_DETAILS%","fallo_tls_upstream":"%UPSTREAM_TRANSPORT_FAILURE_REASON%","origen":"%DOWNSTREAM_REMOTE_ADDRESS%","identidad_origen":"%DOWNSTREAM_PEER_URI_SAN%","identidad_local":"%DOWNSTREAM_LOCAL_URI_SAN%","destino":"%UPSTREAM_HOST%","cluster":"%UPSTREAM_CLUSTER%","sni":"%REQUESTED_SERVER_NAME%","duracion_ms":"%DURATION%","id":"%REQ(X-REQUEST-ID)%"}
+    # Zero Trust también hacia fuera: solo destinos registrados (Services o ServiceEntry)
+    outboundTrafficPolicy:
+      mode: REGISTRY_ONLY
+    defaultConfig:
+      holdApplicationUntilProxyStarts: true
+  components:
+    pilot:
+      k8s:
+        resources:
+          requests: { cpu: 100m, memory: 256Mi }
+        env:
+          # istiod no leerá un JWKS desde el servicio de metadatos de la nube ni desde enlaces locales (SSRF)
+          - { name: BLOCKED_CIDRS_IN_JWKS_URIS, value: "169.254.0.0/16,127.0.0.0/8" }
