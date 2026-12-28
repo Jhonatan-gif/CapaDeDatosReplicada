@@ -1,0 +1,71 @@
+time="2026-12-28T17:48:17Z" level=warning msg="experimental-prometheus-rw output has been deprecated and is planned for removal in k6 v3. We recommend using opentelemetry for all your metrics output."
+time="2026-12-28T17:58:25Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:25Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:25Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:25Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:25Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:25Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:29Z" level=warning msg="Insufficient VUs, reached 500 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=pico
+time="2026-12-28T17:58:30Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:30Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:32Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:32Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:32Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:32Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:33Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T17:58:33Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+{
+ "perfil": "pico",
+ "solicitudes_api": 24712,
+ "tasa_media_por_s": 20.42484619676835,
+ "p50_ms": 147.69910950000002,
+ "p95_ms": 10068.336641949998,
+ "p99_ms": 10751.16131741,
+ "max_ms": 14670.339829,
+ "tasa_error": 0.0916558756879249,
+ "errores": 2265,
+ "tokens_pedidos": 1706,
+ "vus_max": 500,
+ "iteraciones_descartadas": 487,
+ "umbrales": {
+  "http_req_failed{api:si}": {
+   "rate<0.001": false
+  },
+  "http_req_duration{api:si}": {
+   "p(95)<400": false
+  }
+ }
+}
+time="2026-12-28T18:08:27Z" level=error msg="thresholds on metrics 'http_req_duration{api:si}, http_req_failed{api:si}' have been crossed"

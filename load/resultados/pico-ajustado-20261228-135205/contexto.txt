@@ -1,0 +1,20 @@
+perfil=pico etiqueta=pico-ajustado nodo=172.19.0.7
+NAME                                                          REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/keda-hpa-facturacion      Deployment/facturacion      <unknown>/20 (avg)   1         4         0          13h
+horizontalpodautoscaler.autoscaling/keda-hpa-notificaciones   Deployment/notificaciones   <unknown>/20 (avg)   1         4         0          13h
+horizontalpodautoscaler.autoscaling/keda-hpa-orquestador      Deployment/orquestador      0/20 (avg)           2         3         2          4m16s
+horizontalpodautoscaler.autoscaling/keda-hpa-rastreo          Deployment/rastreo          0/20 (avg)           1         3         1          13h
+horizontalpodautoscaler.autoscaling/pedidos                   Deployment/pedidos          cpu: 18%/60%, 0/8    2         5         2          13h
+
+NAME                                  SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+scaledobject.keda.sh/facturacion      apps/v1.Deployment   facturacion       0     4     True    False    False      False    rabbitmq   keda-rabbitmq     13h
+scaledobject.keda.sh/notificaciones   apps/v1.Deployment   notificaciones    0     4     True    False    False      False    rabbitmq   keda-rabbitmq     13h
+scaledobject.keda.sh/orquestador      apps/v1.Deployment   orquestador       2     3     True    False    False      False    rabbitmq   keda-rabbitmq     4m16s
+scaledobject.keda.sh/rastreo          apps/v1.Deployment   rastreo           1     3     True    False    False      False    rabbitmq   keda-rabbitmq     13h
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+facturacion      0/0     0            0           2d
+notificaciones   0/0     0            0           2d
+orquestador      2/2     2            2           2d
+pedidos          2/2     2            2           2d
+rastreo          1/1     1            1           2d
+flota: CUENCA 0/16000, GUAYAQUIL 0/24000, QUITO 0/24000

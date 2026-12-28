@@ -1,0 +1,17 @@
+perfil=rampa etiqueta=rampa nodo=172.19.0.7
+NAME                                                          REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/keda-hpa-facturacion      Deployment/facturacion      <unknown>/20 (avg)   1         5         0          22m
+horizontalpodautoscaler.autoscaling/keda-hpa-notificaciones   Deployment/notificaciones   <unknown>/20 (avg)   1         4         0          22m
+horizontalpodautoscaler.autoscaling/keda-hpa-rastreo          Deployment/rastreo          0/20 (avg)           1         3         1          22m
+horizontalpodautoscaler.autoscaling/pedidos                   Deployment/pedidos          cpu: 22%/60%, 0/10   2         5         2          22m
+
+NAME                                  SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+scaledobject.keda.sh/facturacion      apps/v1.Deployment   facturacion       0     5     True    False    False      False    rabbitmq   keda-rabbitmq     22m
+scaledobject.keda.sh/notificaciones   apps/v1.Deployment   notificaciones    0     4     True    False    False      False    rabbitmq   keda-rabbitmq     22m
+scaledobject.keda.sh/rastreo          apps/v1.Deployment   rastreo           1     3     True    False    False      False    rabbitmq   keda-rabbitmq     22m
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+facturacion      0/0     0            0           35h
+notificaciones   0/0     0            0           35h
+orquestador      2/2     2            2           35h
+pedidos          2/2     2            2           35h
+rastreo          1/1     1            1           35h

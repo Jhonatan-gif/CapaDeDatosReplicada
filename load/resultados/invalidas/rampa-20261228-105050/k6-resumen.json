@@ -1,0 +1,22 @@
+{
+ "perfil": "rampa",
+ "solicitudes_api": 35233,
+ "tasa_media_por_s": 29.360523095096912,
+ "p50_ms": 93.283935,
+ "p95_ms": 839.2205636000006,
+ "p99_ms": 1672.9485976400006,
+ "max_ms": 8213.304607,
+ "tasa_error": 0,
+ "errores": 0,
+ "tokens_pedidos": 470,
+ "vus_max": 141,
+ "iteraciones_descartadas": 166,
+ "umbrales": {
+  "http_req_failed{api:si}": {
+   "rate<0.001": true
+  },
+  "http_req_duration{api:si}": {
+   "p(95)<400": false
+  }
+ }
+}

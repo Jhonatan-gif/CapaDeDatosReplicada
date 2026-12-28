@@ -1,0 +1,23 @@
+time="2026-12-28T05:21:19Z" level=warning msg="experimental-prometheus-rw output has been deprecated and is planned for removal in k6 v3. We recommend using opentelemetry for all your metrics output."
+{
+ "perfil": "moderada",
+ "solicitudes_api": 5099,
+ "tasa_media_por_s": 14.163771910414713,
+ "p50_ms": 23.52781,
+ "p95_ms": 70.60093309999996,
+ "p99_ms": 201.92155161999858,
+ "max_ms": 662.59613,
+ "tasa_error": 0,
+ "errores": 0,
+ "tokens_pedidos": 60,
+ "vus_max": 30,
+ "iteraciones_descartadas": null,
+ "umbrales": {
+  "http_req_duration{api:si}": {
+   "p(95)<400": true
+  },
+  "http_req_failed{api:si}": {
+   "rate<0.001": true
+  }
+ }
+}

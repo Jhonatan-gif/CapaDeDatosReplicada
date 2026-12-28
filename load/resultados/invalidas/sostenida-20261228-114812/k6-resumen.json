@@ -1,0 +1,22 @@
+{
+ "perfil": "sostenida",
+ "solicitudes_api": 39546,
+ "tasa_media_por_s": 27.46235933430548,
+ "p50_ms": 121.871803,
+ "p95_ms": 10034.90649725,
+ "p99_ms": 12426.151675100002,
+ "max_ms": 16035.549241,
+ "tasa_error": 0.06764274515753806,
+ "errores": 2675,
+ "tokens_pedidos": 1833,
+ "vus_max": 358,
+ "iteraciones_descartadas": 353,
+ "umbrales": {
+  "http_req_failed{api:si}": {
+   "rate<0.001": false
+  },
+  "http_req_duration{api:si}": {
+   "p(95)<400": false
+  }
+ }
+}

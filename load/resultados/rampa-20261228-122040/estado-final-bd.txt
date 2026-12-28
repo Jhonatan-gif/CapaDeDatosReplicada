@@ -1,0 +1,6 @@
+CONFIRMADO|-|22314
+CANCELADO|SIN_VEHICULO|4487
+CANCELADO|FACTURA_RECHAZADA: cliente con cartera vencida|441
+CANCELADO|TIEMPO_AGOTADO|23
+sagas no finales|0
+facturas duplicadas|0

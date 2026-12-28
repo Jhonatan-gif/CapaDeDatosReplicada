@@ -1,0 +1,18 @@
+perfil=pico etiqueta=pico nodo=172.19.0.7
+NAME                                                          REFERENCE                   TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/keda-hpa-facturacion      Deployment/facturacion      <unknown>/20 (avg)   1         5         0          12h
+horizontalpodautoscaler.autoscaling/keda-hpa-notificaciones   Deployment/notificaciones   <unknown>/20 (avg)   1         4         0          12h
+horizontalpodautoscaler.autoscaling/keda-hpa-rastreo          Deployment/rastreo          0/20 (avg)           1         3         1          12h
+horizontalpodautoscaler.autoscaling/pedidos                   Deployment/pedidos          cpu: 8%/60%, 0/10    2         5         5          12h
+
+NAME                                  SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+scaledobject.keda.sh/facturacion      apps/v1.Deployment   facturacion       0     5     True    False    False      False    rabbitmq   keda-rabbitmq     12h
+scaledobject.keda.sh/notificaciones   apps/v1.Deployment   notificaciones    0     4     True    True     False      False    rabbitmq   keda-rabbitmq     12h
+scaledobject.keda.sh/rastreo          apps/v1.Deployment   rastreo           1     3     True    False    False      False    rabbitmq   keda-rabbitmq     12h
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+facturacion      0/0     0            0           47h
+notificaciones   0/1     1            0           47h
+orquestador      2/2     2            2           47h
+pedidos          5/5     5            5           47h
+rastreo          1/1     1            1           47h
+flota: CUENCA 0/16000, GUAYAQUIL 0/24000, QUITO 0/24000

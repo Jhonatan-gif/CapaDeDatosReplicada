@@ -1,0 +1,22 @@
+{
+ "perfil": "pico-ajuste2",
+ "solicitudes_api": 22095,
+ "tasa_media_por_s": 18.265600190596494,
+ "p50_ms": 1145.424598,
+ "p95_ms": 14694.0305655,
+ "p99_ms": 15002.17439606,
+ "max_ms": 17081.784664,
+ "tasa_error": 0.3250056573885494,
+ "errores": 7181,
+ "tokens_pedidos": 2047,
+ "vus_max": 500,
+ "iteraciones_descartadas": 3104,
+ "umbrales": {
+  "http_req_duration{api:si}": {
+   "p(95)<400": false
+  },
+  "http_req_failed{api:si}": {
+   "rate<0.001": false
+  }
+ }
+}

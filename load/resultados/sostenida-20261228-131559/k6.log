@@ -1,0 +1,41 @@
+time="2026-12-28T18:16:03Z" level=warning msg="experimental-prometheus-rw output has been deprecated and is planned for removal in k6 v3. We recommend using opentelemetry for all your metrics output."
+time="2026-12-28T18:19:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:26Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:27Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:28Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+time="2026-12-28T18:19:29Z" level=warning msg="Request Failed" error="Post \"https://auth.logiandes.local/realms/logiandes/protocol/openid-connect/token\": request timeout"
+{
+ "perfil": "sostenida",
+ "solicitudes_api": 39730,
+ "tasa_media_por_s": 27.39829030800595,
+ "p50_ms": 147.60580299999998,
+ "p95_ms": 1608.6163051499993,
+ "p99_ms": 5613.381224499993,
+ "max_ms": 12892.177196,
+ "tasa_error": 0.004304052353385351,
+ "errores": 171,
+ "tokens_pedidos": 1094,
+ "vus_max": 200,
+ "iteraciones_descartadas": 170,
+ "umbrales": {
+  "http_req_failed{api:si}": {
+   "rate<0.001": false
+  },
+  "http_req_duration{api:si}": {
+   "p(95)<400": false
+  }
+ }
+}
+time="2026-12-28T18:40:14Z" level=error msg="thresholds on metrics 'http_req_duration{api:si}, http_req_failed{api:si}' have been crossed"

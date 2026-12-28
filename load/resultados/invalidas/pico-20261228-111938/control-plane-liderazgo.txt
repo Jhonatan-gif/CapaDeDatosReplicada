@@ -1,0 +1,8 @@
+== kube-controller-manager (ejecuta el controlador del HPA): reinicios y pérdida de liderazgo durante el pico
+kube-controller-manager-logiandes-control-plane   1/1   Running   17 (11m ago)   46h
+I1228 15:47:51.622989       1 leaderelection.go:272] "Successfully acquired lease" lock="kube-system/kube-controller-manager"
+I1228 15:47:51.622982       1 event.go:395] "Event occurred" object="kube-system/kube-controller-manager" fieldPath="" kind="Lease" apiVersion="coordination.k8s.io/v1" type="Normal" reason="LeaderElection" message="logiandes-control-plane_5cfd9584-4b70-4015-8d4b-b3a20ab7b57a became leader"
+E1228 16:36:26.205457       1 leaderelection.go:473] "Error retrieving lease lock" err="Get \"https://10.0.11.60:6443/apis/coordination.k8s.io/v1/namespaces/kube-system/leases/kube-controller-manager?timeout=5s\": context deadline exceeded" lock="kube-system/kube-controller-manager"
+I1228 16:36:26.214533       1 leaderelection.go:304] "Failed to renew lease" lock="kube-system/kube-controller-manager" err="context deadline exceeded"
+E1228 16:36:26.222753       1 controllermanager.go:413] "leaderelection lost/stopped"
+I1228 16:36:26.243719       1 event.go:395] "Event occurred" object="kube-system/kube-controller-manager" fieldPath="" kind="Lease" apiVersion="coordination.k8s.io/v1" type="Normal" reason="LeaderElection" message="logiandes-control-plane_5cfd9584-4b70-4015-8d4b-b3a20ab7b57a stopped leading"
