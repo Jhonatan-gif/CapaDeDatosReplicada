@@ -1,0 +1,28 @@
+# Prometheus Adapter (chart prometheus-community/prometheus-adapter 5.5.0, app v0.12.0).
+# Solo publica custom.metrics.k8s.io. metrics.k8s.io lo da metrics-server y
+# external.metrics.k8s.io lo da KEDA: los dos no pueden registrarse a la vez.
+prometheus:
+  url: http://prometheus-server.monitoreo.svc
+  port: 80
+metricsRelistInterval: 30s
+resources:
+  requests: { cpu: 30m, memory: 64Mi }
+  limits: { memory: 192Mi }
+rules:
+  default: false
+  custom:
+    # Solicitudes por segundo por Pod, a partir del histograma de duración que expone cada
+    # servicio (las sondas /salud y /listo no se cuentan). Lo usa el HPA de pedidos.
+    - seriesQuery: 'http_server_request_duration_seconds_count{namespace!="",pod!=""}'
+      resources:
+        overrides:
+          namespace: { resource: namespace }
+          pod: { resource: pod }
+      name:
+        matches: "^(.*)_seconds_count$"
+        as: "http_requests_per_second"
+      # Ventana [1m] (antes [2m], Tarea 7 Paso 5): la tasa sigue al pico la mitad de rápido con [2m]
+      # y el HPA reaccionaba ~1,5 min tarde en la rampa. Con scrape de 10 s, [1m] tiene 6 muestras.
+      metricsQuery: 'sum(rate(<<.Series>>{<<.LabelMatchers>>}[1m])) by (<<.GroupBy>>)'
+  external: []
+  resource: {}

@@ -1,0 +1,40 @@
+2026-12-28T05:46:08Z   notificaciones-8695fdc568-gsm86   Pulled                         Container image "docker.io/istio/proxyv2:1.32.2" already present on machine and can be accessed by the pod
+2026-12-28T05:46:08Z   notificaciones-8695fdc568-gsm86   Created                        Container created
+2026-12-28T05:46:09Z   notificaciones-8695fdc568-gsm86   Started                        Container started
+2026-12-28T05:46:09Z   facturacion-965979d7d-pdswq       Started                        Container started
+2026-12-28T05:46:16Z   facturacion-965979d7d-pdswq       Pulled                         Container image "logiandes/servicios:1.2" already present on machine and can be accessed by the pod
+2026-12-28T05:46:16Z   facturacion-965979d7d-pdswq       Created                        Container created
+2026-12-28T05:46:17Z   notificaciones-8695fdc568-gsm86   Pulled                         Container image "logiandes/servicios:1.2" already present on machine and can be accessed by the pod
+2026-12-28T05:46:18Z   facturacion-965979d7d-pdswq       Started                        Container started
+2026-12-28T05:46:18Z   notificaciones-8695fdc568-gsm86   Created                        Container created
+2026-12-28T05:46:18Z   notificaciones-8695fdc568-gsm86   Started                        Container started
+2026-12-28T05:48:24Z   facturacion                       ScalingReplicaSet              Scaled down replica set facturacion-965979d7d from 1 to 0
+2026-12-28T05:48:25Z   notificaciones-8695fdc568-gsm86   Killing                        Stopping container istio-proxy
+2026-12-28T05:48:25Z   facturacion-965979d7d-pdswq       Killing                        Stopping container facturacion
+2026-12-28T05:48:25Z   facturacion-965979d7d-pdswq       Killing                        Stopping container istio-proxy
+2026-12-28T05:48:25Z   notificaciones-8695fdc568-gsm86   Killing                        Stopping container notificaciones
+2026-12-28T05:48:25Z   notificaciones                    ScalingReplicaSet              Scaled down replica set notificaciones-8695fdc568 from 1 to 0
+2026-12-28T05:49:25Z   notificaciones                    ScalingReplicaSet              Scaled up replica set notificaciones-8695fdc568 from 0 to 1
+2026-12-28T05:49:26Z   notificaciones-8695fdc568-fjw2k   Scheduled                      Successfully assigned logiandes/notificaciones-8695fdc568-fjw2k to logiandes-control-plane
+2026-12-28T05:49:26Z   facturacion-965979d7d             SuccessfulCreate               Created pod: facturacion-965979d7d-6ml62
+2026-12-28T05:49:26Z   facturacion-965979d7d-6ml62       Scheduled                      Successfully assigned logiandes/facturacion-965979d7d-6ml62 to logiandes-control-plane
+2026-12-28T05:49:26Z   facturacion                       ScalingReplicaSet              Scaled up replica set facturacion-965979d7d from 0 to 1
+2026-12-28T05:49:26Z   notificaciones-8695fdc568         SuccessfulCreate               Created pod: notificaciones-8695fdc568-fjw2k
+2026-12-28T05:49:30Z   notificaciones-8695fdc568-fjw2k   Started                        Container started
+2026-12-28T05:49:30Z   notificaciones-8695fdc568-fjw2k   Created                        Container created
+2026-12-28T05:49:30Z   notificaciones-8695fdc568-fjw2k   Pulled                         Container image "docker.io/istio/proxyv2:1.32.2" already present on machine and can be accessed by the pod
+2026-12-28T05:49:30Z   facturacion-965979d7d-6ml62       Started                        Container started
+2026-12-28T05:49:30Z   facturacion-965979d7d-6ml62       Pulled                         Container image "docker.io/istio/proxyv2:1.32.2" already present on machine and can be accessed by the pod
+2026-12-28T05:49:30Z   facturacion-965979d7d-6ml62       Created                        Container created
+2026-12-28T05:49:31Z   facturacion-965979d7d-6ml62       Pulled                         Container image "docker.io/istio/proxyv2:1.32.2" already present on machine and can be accessed by the pod
+2026-12-28T05:49:31Z   facturacion-965979d7d-6ml62       Created                        Container created
+2026-12-28T05:49:31Z   notificaciones-8695fdc568-fjw2k   Created                        Container created
+2026-12-28T05:49:31Z   notificaciones-8695fdc568-fjw2k   Pulled                         Container image "docker.io/istio/proxyv2:1.32.2" already present on machine and can be accessed by the pod
+2026-12-28T05:49:32Z   notificaciones-8695fdc568-fjw2k   Started                        Container started
+2026-12-28T05:49:32Z   facturacion-965979d7d-6ml62       Started                        Container started
+2026-12-28T05:49:38Z   facturacion-965979d7d-6ml62       Pulled                         Container image "logiandes/servicios:1.2" already present on machine and can be accessed by the pod
+2026-12-28T05:49:39Z   notificaciones-8695fdc568-fjw2k   Created                        Container created
+2026-12-28T05:49:39Z   notificaciones-8695fdc568-fjw2k   Pulled                         Container image "logiandes/servicios:1.2" already present on machine and can be accessed by the pod
+2026-12-28T05:49:39Z   facturacion-965979d7d-6ml62       Created                        Container created
+2026-12-28T05:49:40Z   facturacion-965979d7d-6ml62       Started                        Container started
+2026-12-28T05:49:41Z   notificaciones-8695fdc568-fjw2k   Started                        Container started

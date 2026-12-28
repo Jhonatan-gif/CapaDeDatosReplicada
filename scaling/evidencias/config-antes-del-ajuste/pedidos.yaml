@@ -1,0 +1,42 @@
+# HPA de la API de pedidos (Tarea 7, Paso 2) — autoscaling/v2 con dos métricas:
+#  1) CPU del contenedor de la APLICACIÓN (ContainerResource «pedidos»): excluye el proxy de Istio,
+#     que consume del orden de la app y distorsionaría la utilización del Pod.
+#  2) solicitudes/s por Pod (http_requests_per_second), servida por Prometheus Adapter a partir del
+#     histograma http_server_request_duration_seconds que expone la propia app (regla en
+#     scaling/plataforma/prometheus-adapter.yaml).
+# El HPA toma, para cada métrica, réplicas = ceil(actuales × valor/objetivo) y usa la MAYOR.
+# min 2 (N+1: se pierde un Pod y la API sigue servida). max 5: presupuesto de conexiones a
+# PostgreSQL (max_connections=100; 5 Pods × PG_POOL_MAX 5 = 25) y CPU del único nodo; ver ADR 0008.
+# behavior: ver ADR 0008 (valores de la corrida «antes» y «después» del ajuste).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pedidos
+  namespace: logiandes
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: pedidos }
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: pedidos
+        target: { type: Utilization, averageUtilization: 60 }
+    - type: Pods
+      pods:
+        metric: { name: http_requests_per_second }
+        target: { type: AverageValue, averageValue: "10" }
+  behavior:
+    # CONFIGURACIÓN INICIAL («antes»): los valores por defecto de Kubernetes, explícitos.
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - { type: Percent, value: 100, periodSeconds: 15 }
+        - { type: Pods, value: 4, periodSeconds: 15 }
+    scaleDown:
+      stabilizationWindowSeconds: 300
+      selectPolicy: Max
+      policies:
+        - { type: Percent, value: 100, periodSeconds: 15 }

@@ -1,0 +1,14 @@
+# TriggerAuthentication de KEDA para RabbitMQ: TODO viene del Secret «keda-rabbitmq», que crea
+# scaling/scripts/crear-secreto-keda.sh a partir de messaging/.secretos/svc-keda (fuera de Git).
+# host = https://svc-keda:<contraseña>@10.0.13.11:15671/logiandes (API de gestión con TLS);
+# ca = CA del laboratorio para verificar el certificado de RabbitMQ (sin unsafeSsl).
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: keda-rabbitmq
+  namespace: logiandes
+spec:
+  secretTargetRef:
+    - { parameter: host, name: keda-rabbitmq, key: host }
+    - { parameter: tls,  name: keda-rabbitmq, key: tls }
+    - { parameter: ca,   name: keda-rabbitmq, key: ca }

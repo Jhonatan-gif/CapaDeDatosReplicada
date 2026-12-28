@@ -1,0 +1,45 @@
+# Prometheus (chart prometheus-community/prometheus 31.3.3, Prometheus v3.17.0).
+# Se usa este chart y no kube-prometheus-stack porque descubre los Pods por anotaciones
+# (prometheus.io/scrape), que es lo que Istio reescribe al fusionar las métricas de la
+# aplicación con las del sidecar (puerto 15020): así no hace falta atravesar el mTLS estricto.
+alertmanager: { enabled: false }
+prometheus-pushgateway: { enabled: false }
+prometheus-node-exporter:
+  enabled: true                       # CPU y memoria del nodo: saturación del clúster
+  resources: { requests: { cpu: 20m, memory: 32Mi }, limits: { memory: 64Mi } }
+kube-state-metrics:
+  enabled: true                       # réplicas deseadas/disponibles, Pods Pending, HPA
+  resources: { requests: { cpu: 20m, memory: 48Mi }, limits: { memory: 128Mi } }
+configmapReload:
+  prometheus: { enabled: false }
+server:
+  global:
+    scrape_interval: 10s              # muestras cada 10 s (la tarea pide <= 15 s)
+    evaluation_interval: 10s
+    scrape_timeout: 8s
+  retention: 7d
+  persistentVolume: { enabled: true, size: 4Gi }
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { memory: 1Gi }
+  extraSecretMounts:
+    - { name: ca-rabbitmq, mountPath: /etc/ca-rabbitmq, secretName: ca-rabbitmq, readOnly: true }
+  # k6 envía sus métricas (p95, errores, solicitudes) por remote write al NodePort 30090,
+  # accesible solo desde la red «kind» del laboratorio (no está publicado en el equipo).
+  extraFlags: [web.enable-lifecycle, web.enable-remote-write-receiver]
+  service:
+    type: NodePort
+    nodePort: 30090
+# Longitud de las colas de RabbitMQ (fuera del clúster, TLS verificado con la CA del laboratorio;
+# los certificados de los nodos incluyen la IP en el SAN). El endpoint de Prometheus de RabbitMQ
+# no requiere credenciales y solo expone métricas.
+extraScrapeConfigs: |
+  - job_name: rabbitmq-colas
+    scheme: https
+    metrics_path: /metrics/detailed
+    params:
+      vhost: [logiandes]
+      family: [queue_coarse_metrics, queue_consumer_count]
+    tls_config: { ca_file: /etc/ca-rabbitmq/ca.crt }
+    static_configs:
+      - targets: [10.0.13.11:15691, 10.0.13.12:15691, 10.0.13.13:15691]

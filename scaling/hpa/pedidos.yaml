@@ -1,0 +1,52 @@
+# HPA de la API de pedidos (Tarea 7, Paso 2) — autoscaling/v2 con dos métricas:
+#  1) CPU del contenedor de la APLICACIÓN (ContainerResource «pedidos»): excluye el proxy de Istio,
+#     que consume del orden de la app y distorsionaría la utilización del Pod.
+#  2) solicitudes/s por Pod (http_requests_per_second), servida por Prometheus Adapter a partir del
+#     histograma http_server_request_duration_seconds que expone la propia app (regla en
+#     scaling/plataforma/prometheus-adapter.yaml).
+# El HPA calcula, para cada métrica, réplicas = ceil(actuales × valor/objetivo) y usa la MAYOR.
+# min 2 (N+1: se pierde un Pod y la API sigue servida). max 5: presupuesto de conexiones a
+# PostgreSQL (max_connections=100; 5 Pods × PG_POOL_MAX 5 = 25) y CPU del único nodo; ver ADR 0008.
+# Configuración FINAL (Paso 5, ajuste 2). Historial en scaling/evidencias/:
+#   config-antes-del-ajuste/ : objetivo 10 sol/s, behavior por defecto (+100 % o +4 Pods cada 15 s;
+#                              bajada 100 % cada 15 s tras 300 s).
+#   config-ajuste-1/         : objetivo 8 sol/s, +2 Pods cada 15 s. Reaccionó antes (28 s frente a 67 s)
+#                              pero arrancó 3 Pods de golpe en un nodo saturado y los errores durante
+#                              el salto subieron de 8,1 % a 28,6 %: el arranque (Python + Envoy) roba CPU.
+#   final (este archivo)     : objetivo 10 sol/s y subida GRADUAL (+1 Pod cada 30 s).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: pedidos
+  namespace: logiandes
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: pedidos }
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: ContainerResource
+      containerResource:
+        name: cpu
+        container: pedidos
+        target: { type: Utilization, averageUtilization: 60 }
+    - type: Pods
+      pods:
+        metric: { name: http_requests_per_second }
+        # 10 sol/s por Pod: con 8 (ajuste 1) se escalaba antes, pero cada Pod extra cuesta CPU de
+        # arranque y de proxy en el mismo nodo; no compensó.
+        target: { type: AverageValue, averageValue: "10" }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0          # decidir en cuanto haga falta...
+      selectPolicy: Max
+      policies:
+        # ...pero de a UN Pod cada 30 s (antes +100 % o +4 Pods cada 15 s): cada arranque consume
+        # CPU del nodo que está sirviendo el pico; escalonarlo reparte ese costo.
+        - { type: Pods, value: 1, periodSeconds: 30 }
+    scaleDown:
+      stabilizationWindowSeconds: 300        # 5 min con la recomendación más alta (sin cambio)
+      selectPolicy: Min
+      policies:
+        # antes: 100 % cada 15 s (de 5 a 2 de golpe al vencer la ventana). Ahora 1 Pod por minuto:
+        # si la carga vuelve (otro pico) quedan réplicas calientes.
+        - { type: Pods, value: 1, periodSeconds: 60 }

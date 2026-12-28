@@ -27,3 +27,5 @@ services/.secretos/
 # Tarea 6 · borde, identidad y malla: secretos y certificados generados
 k8s/.secretos/
 k8s/tls/generados/
+scaling/.secretos/
+load/resultados/*/k6-*.csv

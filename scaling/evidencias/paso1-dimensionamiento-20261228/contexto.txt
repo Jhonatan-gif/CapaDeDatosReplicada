@@ -1,0 +1,8 @@
+perfil=moderada etiqueta=moderada nodo=172.19.0.7
+No resources found in logiandes namespace.
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+facturacion      1/1     1            1           35h
+notificaciones   1/1     1            1           35h
+orquestador      2/2     2            2           35h
+pedidos          2/2     2            2           35h
+rastreo          1/1     1            1           35h

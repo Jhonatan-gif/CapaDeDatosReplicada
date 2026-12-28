@@ -1,0 +1,9 @@
+== Estado inicial 2026-12-28 00:49:09
+NAME             SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+facturacion      apps/v1.Deployment   facturacion       0     5     True    False    False      False    rabbitmq   keda-rabbitmq     19m
+notificaciones   apps/v1.Deployment   notificaciones    0     4     True    False    False      False    rabbitmq   keda-rabbitmq     19m
+rastreo          apps/v1.Deployment   rastreo           1     3     True    False    False      False    rabbitmq   keda-rabbitmq     19m
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+facturacion      0/0     0            0           35h
+notificaciones   0/0     0            0           35h
+rastreo          1/1     1            1           35h

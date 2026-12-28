@@ -1,0 +1,21 @@
+# Grafana (chart grafana/grafana 10.5.15, Grafana 12.3.1). Acceso por port-forward:
+#   kubectl -n monitoreo port-forward svc/grafana 3000:80
+admin:
+  existingSecret: grafana-admin       # creado por scaling/scripts/instalar-plataforma.sh
+  userKey: usuario
+  passwordKey: clave
+resources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits: { memory: 256Mi }
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - { name: Prometheus, uid: prometheus, type: prometheus, url: "http://prometheus-server.monitoreo.svc", access: proxy, isDefault: true }
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - { name: logiandes, orgId: 1, folder: LogiAndes, type: file, disableDeletion: true, options: { path: /var/lib/grafana/dashboards/logiandes } }
+dashboardsConfigMaps:
+  logiandes: grafana-tablero-escalado

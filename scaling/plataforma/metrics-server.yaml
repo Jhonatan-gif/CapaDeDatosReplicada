@@ -1,0 +1,8 @@
+# metrics-server (chart metrics-server/metrics-server 3.14.0, app 0.9.0)
+# Alimenta metrics.k8s.io: `kubectl top` y la métrica de CPU (ContainerResource) del HPA.
+args:
+  - --kubelet-insecure-tls          # kind: el kubelet usa un certificado autofirmado (solo laboratorio)
+  - --metric-resolution=15s
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 128Mi }

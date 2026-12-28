@@ -1,0 +1,41 @@
+# ScaledObject de KEDA para «notificaciones» (Tarea 7, Paso 3; ajustado en el Paso 5).
+# Disparador rabbitmq en modo QueueLength: réplicas deseadas = ceil(mensajes / 20).
+# - minReplicaCount 0: escala a cero: solo consume eventos (no tiene API); un correo con ~25 s de retraso tras un periodo inactivo es aceptable.
+# - maxReplicaCount 4: presupuesto de conexiones a PostgreSQL (ADR 0008: 100 - 3 reservadas -
+#   Keycloak - Patroni ≈ 84 para la app) y CPU del nodo.
+# - protocol http, excludeUnacknowledged FALSE (antes true): cuenta listos + entregados sin confirmar.
+#   Con prefetch 10 × 2 canales, los consumidores se llevan la cola a memoria y «listos» marcaba 0
+#   aunque hubiera trabajo: KEDA desactivaba (N -> 0) y volvía a activar cada 1-2 min (oscilación
+#   medida en la rampa y el pico). Contando lo que está en proceso, 20 por réplica = lo que una
+#   réplica tiene en vuelo a plena capacidad.
+# - Credenciales: TriggerAuthentication «keda-rabbitmq» -> Secret «keda-rabbitmq» (usuario svc-keda,
+#   solo etiqueta monitoring y permisos ^$: puede leer la API de gestión pero no consumir ni publicar).
+# Configuración inicial: scaling/evidencias/config-antes-del-ajuste/.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: notificaciones
+  namespace: logiandes
+spec:
+  scaleTargetRef: { name: notificaciones }
+  minReplicaCount: 0
+  maxReplicaCount: 4
+  pollingInterval: 5        # antes 10: arranque en frío ~5 s antes (solo cuenta para 0 -> 1)
+  cooldownPeriod: 300       # antes 120: no desactivar (N -> 0) entre ráfagas
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 180   # antes 120
+          policies: [ { type: Pods, value: 1, periodSeconds: 30 } ]   # antes 100 % cada 15 s
+  triggers:
+    - type: rabbitmq
+      authenticationRef: { name: keda-rabbitmq }
+      metadata:
+        protocol: http
+        mode: QueueLength
+        value: "20"
+        activationValue: "0"
+        queueName: notificaciones.entrada
+        vhostName: logiandes
+        excludeUnacknowledged: "false"
